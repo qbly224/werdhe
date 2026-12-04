@@ -25,7 +25,7 @@ import {
   MessageCircle, CreditCard, Settings,
   Users, FileText, Wrench, Send, AlertTriangle,
   CheckCircle, XCircle, Clock, Key, Lock,
-  Plus, Pencil, Trash2, Download, Upload,
+  Pencil, Trash2, Download, Upload,
   Eye, Copy, Phone, Mail, MapPin,
   Star, RefreshCw, Building2, Camera,
   Banknote, TrendingUp, Receipt, Shield,
@@ -5653,15 +5653,7 @@ function chargerDonnees() {
           )}
           {renderOnglet}
         </div>
-        {/* Bouton + flottant mobile (proprio) */}  
-{isMobile && user && (user.role === 'proprietaire' || user.role === 'les_deux') && (
-  <button
-    onClick={function() { navigate('/logements/ajouter'); }}
-    style={{ position: 'fixed', bottom: 74, right: 16, width: 52, height: 52, borderRadius: '50%', background: 'var(--green)', border: 'none', boxShadow: 'var(--shadow-lg)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 499 }}>
-    <Plus size={24} color="#fff" strokeWidth={2.5} />
-  </button>
-)}
-{/* Barre navigation mobile */}
+        {/* Barre navigation mobile */}
 {isMobile && (
   <div style={{
     position: 'fixed', bottom: 0, left: 0, right: 0,
@@ -5674,7 +5666,7 @@ function chargerDonnees() {
       { path: '/dashboard',               icon: <LayoutDashboard size={22} strokeWidth={1.5} />, label: t('dashboardMain.nav.accueil')   },
       { path: '/dashboard/mes-locations', icon: <Home            size={22} strokeWidth={1.5} />, label: t('dashboardMain.nav.locations') },
             { path: '/dashboard/messages', icon: (
-        <div style={{ position: 'relative' }}>
+        <div style={{ position: 'relative', display: 'flex' }}>
           <MessageCircle size={22} strokeWidth={1.5} />
           {alertes && alertes.filter(function(a) { return !a.lu && a.type === 'message'; }).length > 0 && (
             <div style={{ position: 'absolute', top: -4, right: -4, width: 8, height: 8, background: 'var(--danger)', borderRadius: '50%' }} />
@@ -5689,7 +5681,7 @@ function chargerDonnees() {
       { path: '/dashboard/biens',         icon: <Home            size={22} strokeWidth={1.5} />, label: t('dashboardMain.nav.biens')     },
       { path: '/dashboard/reservations',  icon: <CalendarCheck   size={22} strokeWidth={1.5} />, label: t('dashboardMain.nav.resas')     },
             { path: '/dashboard/messages', icon: (
-        <div style={{ position: 'relative' }}>
+        <div style={{ position: 'relative', display: 'flex' }}>
           <MessageCircle size={22} strokeWidth={1.5} />
           {alertes && alertes.filter(function(a) { return !a.lu && a.type === 'message'; }).length > 0 && (
             <div style={{ position: 'absolute', top: -4, right: -4, width: 8, height: 8, background: 'var(--danger)', borderRadius: '50%' }} />

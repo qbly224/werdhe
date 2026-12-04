@@ -44,6 +44,15 @@ export default function ChatbotWidget() {
   var { t, i18n } = useTranslation('public');
   var { user } = useAuth();
   var [ouvert, setOuvert] = useState(false);
+  // Dans l'espace connecté sur mobile, une barre d'onglets occupe le bas de l'écran :
+  // la bulle se place au-dessus pour ne jamais cacher « Profil ».
+  var [petitEcran, setPetitEcran] = useState(typeof window !== 'undefined' && window.innerWidth <= 768);
+  useEffect(function() {
+    function maj() { setPetitEcran(window.innerWidth <= 768); }
+    window.addEventListener('resize', maj);
+    return function() { window.removeEventListener('resize', maj); };
+  }, []);
+  var surBarreMobile = petitEcran && /^\/dashboard/.test(location.pathname);
   var [vue, setVue] = useState('chat'); // 'chat' | 'historique'
   var [messages, setMessages] = useState([]);
   var [saisie, setSaisie] = useState('');
@@ -145,10 +154,10 @@ export default function ChatbotWidget() {
   var suggestions = [t('chatbot.suggestions.0'), t('chatbot.suggestions.1'), t('chatbot.suggestions.2')];
 
   return (
-    <div style={{ position: 'fixed', right: 'max(18px, env(safe-area-inset-right, 0px))', bottom: 'max(18px, env(safe-area-inset-bottom, 0px))', zIndex: 2000 }}>
+    <div style={{ position: 'fixed', right: 'max(18px, env(safe-area-inset-right, 0px))', bottom: surBarreMobile ? 'calc(84px + env(safe-area-inset-bottom, 0px))' : 'max(18px, env(safe-area-inset-bottom, 0px))', zIndex: 2000 }}>
       {ouvert && (
         <div style={{
-          width: 'min(360px, calc(100vw - 32px))', height: 'min(560px, calc(100vh - 110px))',
+          width: 'min(360px, calc(100vw - 32px))', height: surBarreMobile ? 'min(560px, calc(100vh - 190px))' : 'min(560px, calc(100vh - 110px))',
           background: 'var(--bg-secondary)', borderRadius: 16, boxShadow: '0 16px 48px rgba(0,0,0,0.22)',
           display: 'flex', flexDirection: 'column', marginBottom: 14, overflow: 'hidden',
           border: '1px solid #ECE7D9'
