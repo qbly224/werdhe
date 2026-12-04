@@ -32,20 +32,20 @@ export default function Navbar() {
         </Link>
         {user ? (
           <>
-            <Link to="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text-secondary)', textDecoration: 'none', fontWeight: 500 }}>
-              <LayoutDashboard size={15} strokeWidth={1.5} /> {t('nav.monEspace')}
+            <Link to="/dashboard" className="site-navbar-espace" aria-label={t('nav.monEspace')} title={t('nav.monEspace')} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text-secondary)', textDecoration: 'none', fontWeight: 500 }}>
+              <LayoutDashboard size={17} strokeWidth={1.5} /> <span className="site-navbar-espace-texte">{t('nav.monEspace')}</span>
             </Link>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', background: 'var(--surface-soft)', borderRadius: 16, fontSize: 13 }}>
-              <div style={{ width: 26, height: 26, background: 'var(--green)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 11, fontWeight: 700 }}>
+            <div className="site-navbar-user" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', background: 'var(--surface-soft)', borderRadius: 16, fontSize: 13 }}>
+              <div style={{ width: 26, height: 26, flexShrink: 0, background: 'var(--green)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 11, fontWeight: 700 }}>
                 {((user.prenom || '').charAt(0) + (user.nom || '').charAt(0)).toUpperCase()}
               </div>
-              <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{user.prenom}</span>
+              <span className="site-navbar-nom" style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{user.prenom}</span>
             </div>
-            <LanguageSwitcher />
-            <button onClick={handleLogout}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 8, border: 'none', background: 'var(--danger-soft)', color: 'var(--danger)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
-              <LogOut size={14} strokeWidth={1.5} /> {t('nav.deconnexion')}
+            <button type="button" onClick={handleLogout} className="site-navbar-deco" aria-label={t('nav.deconnexion')} title={t('nav.deconnexion')}
+              style={{ width: 36, height: 36, flexShrink: 0, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10, border: 'none', background: 'var(--danger-soft)', color: 'var(--danger)', cursor: 'pointer' }}>
+              <LogOut size={17} strokeWidth={1.75} aria-hidden="true" />
             </button>
+            <LanguageSwitcher />
           </>
         ) : (
           <>

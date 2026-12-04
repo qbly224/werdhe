@@ -50,3 +50,13 @@
   padding: 6px 12px;
   border-radius: 20px;
 }
+/* Barre publique connectée : sur petit écran, tout reste sur une seule ligne
+   (espace, profil, déconnexion en icône, langue). */
+.site-navbar-nom { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 520px) {
+  .site-navbar-actions { flex-wrap: nowrap !important; max-width: 100%; min-width: 0; }
+  .site-navbar-espace-texte { display: none; }
+  .site-navbar-espace { min-width: 36px; min-height: 36px; justify-content: center; }
+  .site-navbar-user { padding: 4px 10px 4px 6px !important; min-width: 0; }
+  .site-navbar-nom { max-width: 64px; }
+}
