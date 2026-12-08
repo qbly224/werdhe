@@ -1,5 +1,6 @@
 const db = require('../database');
 const { geocoderAdresse } = require('../services/geocodingService');
+const { verifierCoherence } = require('./localisationController');
 
 const CATEGORIES_VALIDES = [
   'villa_luxe', 'villa_standard',
@@ -41,6 +42,12 @@ const ajouterLogement = async (req, res) => {
       });
     }
 
+    // La région, la préfecture et la commune choisies doivent se correspondre (contrôle serveur).
+    const erreurLocalisation = await verifierCoherence(region_id, prefecture_id, commune_id);
+    if (erreurLocalisation) {
+      return res.status(400).json({ erreur: erreurLocalisation });
+    }
+
     const result = await db.query(
       `INSERT INTO logements
         (proprietaire_id, titre, description, adresse, ville, quartier,
@@ -71,7 +78,7 @@ const ajouterLogement = async (req, res) => {
 
     // Géocoder l'adresse automatiquement
     try {
-      const coords = await geocoderAdresse(adresse, ville);
+      const coords = await geocoderAdresse(quartier ? `${adresse}, ${quartier}` : adresse, ville);
       await db.query(
         'UPDATE logements SET latitude = $1, longitude = $2 WHERE id = $3',
         [coords.latitude, coords.longitude, result.rows[0].id]
