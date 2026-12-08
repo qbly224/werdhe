@@ -162,3 +162,19 @@
 .pm-apercu small { color: var(--text-muted); font-size: 13px; font-family: var(--font-mono); }
 .pm-bloc button:focus-visible, .pm-bloc input:focus-visible, .pm-bloc a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .pm-decl__infos .pm-numero { font-size: 14px; letter-spacing: 0; }
+
+/* Bandeau « votre loyer du mois » (locataire) : texte + icône + couleur, jamais la couleur seule */
+.pm-bandeaux { display: grid; gap: 10px; margin-bottom: 16px; }
+.pm-bandeau { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: var(--radius-lg); border: 1px solid transparent; flex-wrap: wrap; }
+.pm-bandeau__icone { flex-shrink: 0; display: inline-flex; margin-top: 1px; }
+.pm-bandeau__texte { flex: 1 1 200px; min-width: 0; display: grid; gap: 2px; font-size: 14px; line-height: 1.45; }
+.pm-bandeau__texte b { font-size: 15px; }
+.pm-bandeau__bouton { flex: 0 0 auto; min-height: 44px; background: #fff; }
+.pm-bandeau--retard { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.pm-bandeau--retard .pm-bandeau__texte span { color: var(--text-primary); }
+.pm-bandeau--aujourdhui { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+.pm-bandeau--aujourdhui .pm-bandeau__texte span { color: var(--text-primary); }
+.pm-bandeau--declare { background: var(--info-soft); border-color: var(--info); color: var(--info); }
+.pm-bandeau--declare .pm-bandeau__texte span { color: var(--text-primary); }
+.pm-chip--retard { background: var(--danger-soft); color: var(--danger); }
+@media (max-width: 480px) { .pm-bandeau__bouton { width: 100%; } }

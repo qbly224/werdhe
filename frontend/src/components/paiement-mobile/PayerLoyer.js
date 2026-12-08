@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Banknote, ChevronRight, FileCheck2 } from 'lucide-react';
+import { AlertTriangle, Banknote, ChevronRight, FileCheck2 } from 'lucide-react';
 import api from '../../services/api';
 import OperateurLogo from './OperateurLogo';
 import FeuilleOperateur from './FeuilleOperateur';
@@ -70,6 +70,16 @@ export default function PayerLoyer(props) {
         </div>
       </div>
 
+      {data.situation && data.situation.statut === 'en_retard' && (
+        <section className="pm-bandeau pm-bandeau--retard" role="alert">
+          <span className="pm-bandeau__icone" aria-hidden="true"><AlertTriangle size={22} strokeWidth={1.75} /></span>
+          <div className="pm-bandeau__texte">
+            <b>{t(P + 'situation.retardTitre', { mois: data.situation.libelle })}</b>
+            <span>{t(P + 'situation.retardTexte', { count: data.situation.jours_retard, montant: gnf(data.loyer), bien: data.bien })}</span>
+          </div>
+        </section>
+      )}
+
       {data.tout_paye ? (
         <p className="pm-carte-vide">{t(P + 'toutPaye')}</p>
       ) : (
@@ -78,7 +88,9 @@ export default function PayerLoyer(props) {
           <div className="pm-carte__montant">{gnf(data.loyer)}</div>
           <div className="pm-carte__pied">
             <span>{t(P + 'proprietaire', { nom: proprio })}</span>
-            <span className="pm-chip pm-chip--echeance">{t(P + 'avantLe', { date: echeance })}</span>
+            {data.situation && data.situation.statut === 'en_retard' && data.periode && data.situation.mois === String(data.periode.debut).slice(0, 7)
+              ? <span className="pm-chip pm-chip--retard">{t(P + 'situation.chipRetard', { count: data.situation.jours_retard })}</span>
+              : <span className="pm-chip pm-chip--echeance">{t(P + 'avantLe', { date: echeance })}</span>}
           </div>
         </section>
       )}

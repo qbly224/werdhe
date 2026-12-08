@@ -84,6 +84,14 @@ cron.schedule('0 8 * * *', async function() {
         []
       );
 
+      // Notification dans l'application pour le locataire (en plus de l'e-mail)
+      await db.query(
+        `INSERT INTO alertes (locataire_id, logement_id, destinataire_id, type, titre, description, priorite, statut, lu)
+         SELECT r.locataire_id, r.logement_id, r.locataire_id, 'loyer_retard', 'Rappel : loyer dû dans 3 jours', $2, 'normale', 'active', FALSE
+           FROM reservations r WHERE r.id = $1`,
+        [r.reservation_id, 'Votre loyer de ' + new Intl.NumberFormat('fr-FR').format(r.loyer) + ' GNF pour ' + r.logement_titre + ' est à régler avant le 1er du mois.']
+      ).catch(console.warn);
+
       // Email de rappel au locataire
 emailService.emailRappelLoyer(
   { prenom: r.locataire_prenom, email: r.locataire_email },
@@ -410,6 +418,14 @@ cron.schedule('0 7 * * *', async function() {
           console.warn('[CRON J+5] Email:', emailErr.message);
         }
       }
+
+      // Notification dans l'application pour le locataire
+      await db.query(
+        `INSERT INTO alertes (locataire_id, logement_id, destinataire_id, type, titre, description, priorite, statut, lu)
+         SELECT r.locataire_id, r.logement_id, r.locataire_id, 'loyer_retard', 'Loyer impayé : à régler immédiatement', $2, 'haute', 'active', FALSE
+           FROM reservations r WHERE r.id = $1`,
+        [loc.reservation_id, 'Votre loyer de ' + new Intl.NumberFormat('fr-FR').format(loc.loyer) + ' GNF pour ' + loc.logement_titre + ' n\'a pas été reçu ce mois-ci.']
+      ).catch(console.warn);
 
       // Alerte dans le dashboard propriétaire
       await db.query(

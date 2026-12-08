@@ -525,6 +525,24 @@ const emailDemandeAbonnementRefusee = async (user, d) => {
     </div>`, 'Demande non validée'));
 };
 
+// ─── RELANCE DU LOYER PAR LE PROPRIÉTAIRE ─────────────────────────
+// situation.statut : 'en_retard' (jours_retard) ou 'a_payer' (échéance aujourd'hui)
+const emailRelanceLoyer = async (locataire, proprio, logement, situation) => {
+  var enRetard = situation.statut === 'en_retard';
+  var retard = situation.jours_retard + ' jour' + (situation.jours_retard > 1 ? 's' : '');
+  var qui = echapperHtml((proprio.prenom + ' ' + proprio.nom).trim() || 'Votre propriétaire');
+  return envoyer(locataire.email, (enRetard ? 'Loyer en retard' : 'Rappel de loyer') + ' : ' + logement.titre, templateBase(`
+    ${hdr(enRetard ? '#B71C1C' : '#E65100', '', enRetard ? 'Loyer en retard' : 'Rappel de loyer', 'Relance de ' + qui)}
+    <div style="padding:24px;">
+      <p style="font-size:14px;color:#555;line-height:1.7;margin:0 0 12px;">Bonjour ${echapperHtml(locataire.prenom)}, ${qui} vous rappelle que votre loyer de <b>${echapperHtml(situation.libelle)}</b> n'a pas encore été reçu${enRetard ? ' (' + retard + ' de retard)' : ''}.</p>
+      <div style="background:${enRetard ? '#FFEBEE' : '#FFF3E0'};border-radius:10px;padding:14px 18px;margin:0 0 16px;border-left:4px solid ${enRetard ? '#B71C1C' : '#E65100'};">
+        ${ligne('Logement', echapperHtml(logement.titre))}${ligne('Loyer de', echapperHtml(situation.libelle))}${ligne('Montant', gnf(situation.montant))}${enRetard ? ligne('Retard', retard) : ''}
+      </div>
+      <p style="font-size:13px;color:#777;line-height:1.6;margin:0;">Si vous avez déjà payé, déclarez votre paiement depuis votre espace Werdhe pour que votre propriétaire le confirme.</p>
+      ${btn('Voir mon loyer', FRONT_URL + '/dashboard/paiements', enRetard ? '#B71C1C' : '#E65100')}
+    </div>`, 'Relance de loyer'));
+};
+
 module.exports = {
   envoyerEmailReset,
   envoyerEmailDocument,
@@ -549,4 +567,5 @@ module.exports = {
   emailDemandeAbonnementAdmin,
   emailDemandeAbonnementRecue,
   emailDemandeAbonnementRefusee,
+  emailRelanceLoyer,
 };

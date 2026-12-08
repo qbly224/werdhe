@@ -1152,7 +1152,8 @@
       "paye": "Payé",
       "nonPaye": "Non paye",
       "enRetard": "En retard",
-      "enAttente": "En attente"
+      "enAttente": "En attente",
+      "declare": "À vérifier"
     },
     "locataire": {
       "titre": "Mes paiements",
@@ -1185,12 +1186,19 @@
       "loyerMensuel": "Loyer mensuel",
       "situation": "Situation",
       "payeCeMois": "Paye ce mois",
-      "retardJours": "Retard : {{jours}} jours",
+      "retardJours_one": "Retard : {{count}} jour",
+      "retardJours_other": "Retard : {{count}} jours",
       "nonPaye": "Non paye",
       "voirQuittance": "Voir quittance",
       "contacter": "Contacter",
       "enregistrerPaiement": "Enregistrer le paiement",
-      "relancer": "Relancer"
+      "relancer": "Relancer",
+      "relanceEnvoyee": "Relance envoyée à {{prenom}} (e-mail et notification).",
+      "relanceErreur": "Impossible d'envoyer la relance. Réessayez.",
+      "relanceEnCours": "Envoi…",
+      "relanceFaite": "Relancé ✓",
+      "relanceDeclare": "Le locataire a déclaré un paiement : vérifiez-le avant de relancer.",
+      "declareAVerifier": "Paiement déclaré, à vérifier"
     },
     "modal": {
       "titre": "Enregistrer un paiement",
@@ -1953,6 +1961,20 @@
     }
   },
   "paiementMobile": {
+    "situation": {
+      "retardTitre": "Loyer de {{mois}} en retard",
+      "retardTexte_one": "Votre loyer de {{montant}} pour {{bien}} n'a pas été reçu : {{count}} jour de retard.",
+      "retardTexte_other": "Votre loyer de {{montant}} pour {{bien}} n'a pas été reçu : {{count}} jours de retard.",
+      "chipRetard_one": "En retard de {{count}} jour",
+      "chipRetard_other": "En retard de {{count}} jours",
+      "aujourdhuiTitre": "Loyer de {{mois}} à régler aujourd'hui",
+      "aujourdhuiTexte": "Votre loyer de {{montant}} pour {{bien}} est à régler aujourd'hui.",
+      "declareTitre": "Paiement de {{mois}} déclaré : en attente de confirmation",
+      "declareTexte": "{{proprio}} doit confirmer votre paiement de {{montant}}. Votre loyer n'est pas marqué payé tant qu'il n'est pas confirmé.",
+      "votrProprio": "Votre propriétaire",
+      "regler": "Régler mon loyer",
+      "voirPaiement": "Voir mon paiement"
+    },
     "proprio": {
       "verifier": {
         "titre": "À vérifier",
