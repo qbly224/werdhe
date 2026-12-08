@@ -55,23 +55,6 @@ var CATEGORIES = [
     ]
   },
 ];
-// Sous-préfectures par préfecture (liste statique)
-var SOUS_PREFECTURES = {
-  // Kindia
-  'Kindia':     ['Bantignel', 'Damakania', 'Fermessadou Pompo', 'Friguiagbé', 'Kolente', 'Mambia', 'Molota', 'Souguéta'],
-  // Boké
-  'Boké':       ['Boké centre', 'Dabiss', 'Kolaboui', 'Malapouyah', 'Sangarédi', 'Sansalé'],
-  // Kankan
-  'Kankan':     ['Balandougou', 'Djankana', 'Gbérédou-Baranama', 'Karifamoriah', 'Koumana', 'Missamana', 'Sabadou-Baranama'],
-  // Labé
-  'Labé':       ['Dalaba', 'Hafia', 'Komba', 'Laïné', 'Lélouma', 'Mali', 'Pita', 'Tougué'],
-  // Mamou
-  'Mamou':      ['Dounet', 'Konkouré', 'Mamou centre', 'Niagara', 'Saramoussayah', 'Soyah', 'Tolo'],
-  // Faranah
-  'Faranah':    ['Banian', 'Faranah centre', 'Kobikoro', 'Passayah', 'Sandenia', 'Songoyah', 'Tiro'],
-  // N'Zérékoré
-  'N\'Zérékoré': ['Bossou', 'Gouécké', 'Laine', 'Nzoo', 'Palé', 'Samoé', 'Yalenzou'],
-};
 const AjouterLogement = () => {
   const navigate = useNavigate();
   const { t } = useTranslation('profil');
@@ -85,19 +68,20 @@ const AjouterLogement = () => {
   const [logementCree, setLogementCree] = useState(null);
   const [photosAjoutees, setPhotosAjoutees] = useState([]);
 
-  // Localisation
+  // Localisation : région → préfecture → commune / sous-préfecture → quartier → secteur
   const [regions, setRegions] = useState([]);
   const [prefectures, setPrefectures] = useState([]);
-  const [communes, setCommunes]             = useState([]);
-  const [sousPrefectures, setSousPrefectures] = useState([]);
+  const [communes, setCommunes] = useState([]);
+  const [quartiersSuggeres, setQuartiersSuggeres] = useState([]);
+  const [erreurLocalisation, setErreurLocalisation] = useState('');
 
   // Estimation de loyer (étape Détails)
   const [estimation, setEstimation] = useState(null);
   const [estimationLoading, setEstimationLoading] = useState(false);
 
   const [formData, setFormData] = useState({
-    titre: '', description: '', adresse: '', quartier: '', point_repere: '',
-    region_id: '', prefecture_id: '', commune_id: '', sous_prefecture: '',
+    titre: '', description: '', adresse: '', quartier: '',
+    region_id: '', prefecture_id: '', commune_id: '', commune_libre: '',
     ville: '', pays: 'Guinée', prix_mensuel: '',
     nb_chambres: '', nb_salles_bain: '', superficie: '',
     categorie: '', etat: 'bon_etat', type_toit: '',
@@ -112,43 +96,36 @@ const AjouterLogement = () => {
       .catch(console.error);
   }, []);
 
-  useEffect(() => {
-    if (formData.region_id) {
-      api.get(`/localisation/prefectures/${formData.region_id}`)
-        .then(res => {
-          setPrefectures(res.data.prefectures);
-          setCommunes([]);
-          setFormData(prev => ({ ...prev, prefecture_id: '', commune_id: '' }));
-        }).catch(console.error);
-    }
-  }, [formData.region_id]);
+  // Chaque niveau remet à zéro les niveaux inférieurs.
+  const choisirRegion = (e) => {
+    const region_id = e.target.value;
+    setFormData(prev => ({ ...prev, region_id, prefecture_id: '', commune_id: '', commune_libre: '', quartier: '' }));
+    setPrefectures([]); setCommunes([]); setQuartiersSuggeres([]); setErreurLocalisation('');
+    if (!region_id) return;
+    api.get('/localisation/prefectures/' + region_id)
+      .then(res => setPrefectures(res.data.prefectures || []))
+      .catch(console.error);
+  };
 
-  useEffect(() => {
-    if (formData.prefecture_id) {
-      api.get(`/localisation/communes/${formData.prefecture_id}`)
-        .then(res => {
-          setCommunes(res.data.communes);
-          setFormData(prev => ({ ...prev, commune_id: '' }));
-        }).catch(console.error);
-    }
-  }, [formData.prefecture_id, formData.region_id]);
-    // Charger sous-préfectures quand préfecture change (hors Conakry)
-    useEffect(function() {
-    if (!formData.prefecture_id || formData.region_id === '1') {
-      setSousPrefectures([]);
-      return;
-    }
-    // Chercher le nom de la préfecture sélectionnée
-    var prefNom = prefectures.find(function(p) { return String(p.id) === String(formData.prefecture_id); });
-    if (prefNom && SOUS_PREFECTURES[prefNom.nom]) {
-      setSousPrefectures(SOUS_PREFECTURES[prefNom.nom].map(function(nom, i) { return { id: i, nom: nom }; }));
-    } else {
-      // Fallback API
-      api.get('/localisation/sous-prefectures/' + formData.prefecture_id)
-        .then(function(res) { setSousPrefectures(res.data.sous_prefectures || []); })
-        .catch(function() { setSousPrefectures([]); });
-    }
-  }, [formData.prefecture_id, formData.region_id, prefectures]);
+  const choisirPrefecture = (e) => {
+    const prefecture_id = e.target.value;
+    setFormData(prev => ({ ...prev, prefecture_id, commune_id: '', commune_libre: '', quartier: '' }));
+    setCommunes([]); setQuartiersSuggeres([]); setErreurLocalisation('');
+    if (!prefecture_id) return;
+    api.get('/localisation/communes/' + prefecture_id)
+      .then(res => setCommunes(res.data.communes || []))
+      .catch(console.error);
+  };
+
+  const choisirCommune = (e) => {
+    const valeur = e.target.value; // identifiant, '__autre' (saisie libre) ou ''
+    setFormData(prev => ({ ...prev, commune_id: valeur, commune_libre: '', quartier: '' }));
+    setQuartiersSuggeres([]); setErreurLocalisation('');
+    if (!valeur || valeur === '__autre') return;
+    api.get('/localisation/quartiers/' + valeur)
+      .then(res => setQuartiersSuggeres((res.data.quartiers || []).map(q => q.nom)))
+      .catch(console.error);
+  };
 
   const handleSelectCategorie = (cat) => {
     setCategorieSelectionnee(cat);
@@ -169,11 +146,35 @@ const AjouterLogement = () => {
     }));
   };
 
-  // Estimer le loyer à partir de la ville résolue + catégorie + taille
-  const villeResolue = () => {
-    const region = regions.find(r => r.id === parseInt(formData.region_id));
-    const prefecture = prefectures.find(p => p.id === parseInt(formData.prefecture_id));
-    return prefecture?.nom || region?.nom || '';
+  // Éléments choisis (noms) pour la ville enregistrée, l'estimation et l'adresse récapitulative
+  const regionChoisie = regions.find(r => String(r.id) === String(formData.region_id));
+  const prefectureChoisie = prefectures.find(p => String(p.id) === String(formData.prefecture_id));
+  const communeChoisie = communes.find(c => String(c.id) === String(formData.commune_id));
+  const communeNom = communeChoisie ? communeChoisie.nom : (formData.commune_libre || '').trim();
+  const saisieLibreCommune = communes.length === 0 || formData.commune_id === '__autre';
+
+  // « ville » = commune / sous-préfecture si connue, sinon préfecture (comme avant pour Conakry : Matam, Ratoma…)
+  const villeResolue = () => communeNom || (prefectureChoisie && prefectureChoisie.nom) || (regionChoisie && regionChoisie.nom) || '';
+
+  // Ex. « Kolaboui, Boké, région de Boké, Guinée. » puis « Babadia — Près de la gare »
+  const adresseRecap = () => {
+    const parties = [communeNom, prefectureChoisie && prefectureChoisie.nom,
+      regionChoisie && (regionChoisie.type === 'zone_speciale' ? regionChoisie.nom : t('ajouterLogement.etape2.regionDe', { nom: regionChoisie.nom }))]
+      .filter(Boolean)
+      .filter((x, i, tab) => i === 0 || x !== tab[i - 1]);
+    const ligne1 = parties.length ? parties.concat([formData.pays || 'Guinée']).join(', ') + '.' : '';
+    const ligne2 = [formData.quartier.trim(), formData.adresse.trim()].filter(Boolean).join(' — ');
+    return { ligne1, ligne2 };
+  };
+
+  const localisationComplete = () =>
+    formData.region_id && formData.prefecture_id && communeNom && formData.quartier.trim() && formData.adresse.trim();
+
+  const continuerLocalisation = () => {
+    if (!localisationComplete()) { setErreurLocalisation(t('ajouterLogement.etape2.erreurChamps')); return; }
+    setErreurLocalisation('');
+    setEtape(3);
+    lancerEstimation();
   };
 
   const lancerEstimation = () => {
@@ -198,11 +199,11 @@ const AjouterLogement = () => {
     setLoading(true);
 
     try {
-      const region = regions.find(r => r.id === parseInt(formData.region_id));
-      const prefecture = prefectures.find(p => p.id === parseInt(formData.prefecture_id));
+      const { commune_libre, ...donnees } = formData;
       const payload = {
-        ...formData,
-        ville: prefecture?.nom || region?.nom || formData.ville || 'Guinée'
+        ...donnees,
+        commune_id: /^\d+$/.test(String(formData.commune_id)) ? formData.commune_id : '',
+        ville: villeResolue() || 'Guinée'
       };
 
       const res = await api.post('/logements', payload);
@@ -302,10 +303,10 @@ const AjouterLogement = () => {
                   </div>
                 </div>
               )}
-              {/* Région */}
+              {/* Région administrative */}
               <div className="form-group">
-                <label>{t('ajouterLogement.etape2.region')}</label>
-                <select name="region_id" value={formData.region_id} onChange={handleChange} required>
+                <label htmlFor="loc-region">{t('ajouterLogement.etape2.region')}</label>
+                <select id="loc-region" name="region_id" value={formData.region_id} onChange={choisirRegion} required>
                   <option value="">{t('ajouterLogement.etape2.selectionnezRegion')}</option>
                   {regions.map(function(r) {
                     return <option key={r.id} value={r.id}>{r.nom}</option>;
@@ -313,71 +314,86 @@ const AjouterLogement = () => {
                 </select>
               </div>
 
-              {/* Ville / Préfecture */}
-              {prefectures.length > 0 && (
-                <div className="form-group">
-                  <label>{formData.region_id === '1' ? t('ajouterLogement.etape2.ville') : t('ajouterLogement.etape2.prefecture')}</label>
-                  <select name="prefecture_id" value={formData.prefecture_id} onChange={handleChange} required>
-                    <option value="">{t('ajouterLogement.etape2.selectionnez')}</option>
-                    {prefectures.map(function(p) {
-                      return <option key={p.id} value={p.id}>{p.nom}</option>;
-                    })}
-                  </select>
-                </div>
-              )}
-              {/* Sous-préfecture (hors Conakry) */}
-              {sousPrefectures.length > 0 && (
-                <div className="form-group">
-                  <label>{t('ajouterLogement.etape2.sousPrefecture')}</label>
-                  <select name="sous_prefecture" value={formData.sous_prefecture} onChange={handleChange}>
-                    <option value="">{t('ajouterLogement.etape2.selectionnezSousPrefecture')}</option>
-                    {sousPrefectures.map(function(sp) {
-                      return <option key={sp.id} value={sp.nom}>{sp.nom}</option>;
-                    })}
-                  </select>
-                </div>
-              )}
+              {/* Préfecture */}
+              <div className="form-group">
+                <label htmlFor="loc-prefecture">{t('ajouterLogement.etape2.prefecture')}</label>
+                <select id="loc-prefecture" name="prefecture_id" value={formData.prefecture_id} onChange={choisirPrefecture} required disabled={!formData.region_id}>
+                  <option value="">{t('ajouterLogement.etape2.selectionnez')}</option>
+                  {prefectures.map(function(p) {
+                    return <option key={p.id} value={p.id}>{p.nom}</option>;
+                  })}
+                </select>
+              </div>
 
-              {/* Commune */}
-              {communes.length > 0 && (
-                <div className="form-group">
-                  <label>{t('ajouterLogement.etape2.commune')}</label>
-                  <select name="commune_id" value={formData.commune_id} onChange={handleChange}>
+              {/* Commune / sous-préfecture : liste du référentiel, ou saisie libre si elle manque */}
+              <div className="form-group">
+                <label htmlFor="loc-commune">{t('ajouterLogement.etape2.commune')}</label>
+                {communes.length > 0 && (
+                  <select id="loc-commune" name="commune_id" value={formData.commune_id} onChange={choisirCommune} required>
                     <option value="">{t('ajouterLogement.etape2.selectionnezCommune')}</option>
                     {communes.map(function(c) {
                       return <option key={c.id} value={c.id}>{c.nom}</option>;
                     })}
+                    <option value="__autre">{t('ajouterLogement.etape2.communeAutre')}</option>
                   </select>
-                </div>
-              )}
-
-              {/* Quartier */}
-              <div className="form-group">
-                <label>{t('ajouterLogement.etape2.quartier')}</label>
-                <input type="text" name="quartier" value={formData.quartier}
-                  onChange={handleChange}
-                  placeholder={t('ajouterLogement.etape2.quartierPlaceholder')} required />
+                )}
+                {formData.prefecture_id && saisieLibreCommune && (
+                  <input id={communes.length > 0 ? 'loc-commune-libre' : 'loc-commune'} type="text" name="commune_libre" value={formData.commune_libre}
+                    onChange={handleChange} maxLength={100} required
+                    aria-label={t('ajouterLogement.etape2.commune')}
+                    placeholder={t('ajouterLogement.etape2.communeLibrePlaceholder')}
+                    style={communes.length > 0 ? { marginTop: 8 } : undefined} />
+                )}
+                {!formData.prefecture_id && (
+                  <select id="loc-commune" disabled><option>{t('ajouterLogement.etape2.selectionnezCommune')}</option></select>
+                )}
+                {formData.prefecture_id && (
+                  <small style={{ display: 'block', marginTop: 6, color: 'var(--text-muted)' }}>
+                    {communes.length > 0 ? t('ajouterLogement.etape2.communeAide') : t('ajouterLogement.etape2.communeListeIndispo')}
+                  </small>
+                )}
               </div>
 
-              {/* Point de repère */}
+              {/* Quartier / district : suggestions de la commune, saisie libre */}
               <div className="form-group">
-                <label>{t('ajouterLogement.etape2.pointRepere')}</label>
-                <input type="text" name="point_repere" value={formData.point_repere || ''}
-                  onChange={handleChange}
-                  placeholder={t('ajouterLogement.etape2.pointReperePlaceholder')} />
+                <label htmlFor="loc-quartier">{t('ajouterLogement.etape2.quartier')}</label>
+                <input id="loc-quartier" type="text" name="quartier" value={formData.quartier}
+                  onChange={handleChange} maxLength={100} required autoComplete="off"
+                  list={quartiersSuggeres.length > 0 ? 'loc-quartiers' : undefined}
+                  placeholder={t('ajouterLogement.etape2.quartierPlaceholder')} />
+                {quartiersSuggeres.length > 0 && (
+                  <datalist id="loc-quartiers">
+                    {quartiersSuggeres.map(function(q) { return <option key={q} value={q} />; })}
+                  </datalist>
+                )}
               </div>
 
-              {/* Adresse détaillée */}
+              {/* Secteur / point de repère (enregistré dans « adresse ») */}
               <div className="form-group">
-                <label>{t('ajouterLogement.etape2.adresse')}</label>
-                <input type="text" name="adresse" value={formData.adresse}
-                  onChange={handleChange}
-                  placeholder={t('ajouterLogement.etape2.adressePlaceholder')} required />
+                <label htmlFor="loc-secteur">{t('ajouterLogement.etape2.secteur')}</label>
+                <input id="loc-secteur" type="text" name="adresse" value={formData.adresse}
+                  onChange={handleChange} maxLength={200} required
+                  placeholder={t('ajouterLogement.etape2.secteurPlaceholder')} />
               </div>
+
+              {/* Adresse récapitulative */}
+              <div className="adresse-recap" aria-live="polite"
+                style={{ background: 'var(--surface-soft)', border: '1px solid var(--line, #E5E7EB)', borderRadius: 14, padding: '14px 16px', margin: '4px 0 16px' }}>
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>{t('ajouterLogement.etape2.recapTitre')}</div>
+                {adresseRecap().ligne1 ? (
+                  <>
+                    <div style={{ fontSize: 15, color: 'var(--text-primary)', lineHeight: 1.5 }}>{adresseRecap().ligne1}</div>
+                    {adresseRecap().ligne2 && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{adresseRecap().ligne2}</div>}
+                  </>
+                ) : (
+                  <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('ajouterLogement.etape2.recapVide')}</div>
+                )}
+              </div>
+
+              {erreurLocalisation && <div className="error" role="alert" style={{ marginBottom: 12 }}>{erreurLocalisation}</div>}
               <div className="form-actions">
                 <button type="button" className="btn btn-secondary" onClick={() => setEtape(1)}>{t('ajouterLogement.etape2.retour')}</button>
-                <button type="button" className="btn btn-primary"
-                  onClick={() => { setEtape(3); lancerEstimation(); }}>{t('ajouterLogement.etape2.continuer')}</button>
+                <button type="button" className="btn btn-primary" onClick={continuerLocalisation}>{t('ajouterLogement.etape2.continuer')}</button>
               </div>
               {erreur && <div className="error" style={{marginTop:'12px'}}>{erreur}</div>}
             </div>

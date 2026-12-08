@@ -102,7 +102,7 @@ app.use(function(req, res, next) {
   } else if (req.path.startsWith('/logements') && req.method === 'GET') {
     res.setHeader('Cache-Control', 'public, max-age=120'); // 2 minutes
   } else if (req.path.startsWith('/localisation') && req.method === 'GET') {
-    res.setHeader('Cache-Control', 'public, max-age=86400'); // régions/préfectures/communes de Guinée : quasi statiques
+    res.setHeader('Cache-Control', 'public, max-age=3600'); // régions/préfectures/communes de Guinée : quasi statiques (1 h pour voir vite une mise à jour du référentiel)
   } else {
     res.setHeader('Cache-Control', 'no-cache');
   }
