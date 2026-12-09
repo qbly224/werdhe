@@ -24,6 +24,7 @@ import CookieBanner from './components/CookieBanner';
 import ChatbotWidget from './components/ChatbotWidget';
 import ConnexionBanner from './components/ConnexionBanner';
 import InstallPwaBanner from './components/InstallPwaBanner';
+import InactiviteSession from './components/InactiviteSession';
 import Logo from './components/Logo';
 import i18n from './i18n';
 import api from './services/api';
@@ -113,6 +114,7 @@ function App() {
           <InstallPwaBanner />
           <CookieBanner />
           <ChatbotWidget />
+          <InactiviteSession />
   <Suspense fallback={
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', fontFamily: 'var(--font-body)' }}>
      <div style={{ textAlign: 'center' }}>

@@ -179,7 +179,7 @@ export default function CommentCaMarche() {
       </div>
 
       <div className="ccm-cta">
-        <button onClick={function() { navigate(profil === 0 ? '/inscription' : '/logements'); }}>
+        <button onClick={function() { navigate(profil === 0 ? '/inscription?role=proprietaire' : '/logements'); }}>
           {profil === 0 ? t(PREFIX + 'ctaProprio') : t(PREFIX + 'ctaLocataire')} <ChevronRight size={16} strokeWidth={2} />
         </button>
       </div>

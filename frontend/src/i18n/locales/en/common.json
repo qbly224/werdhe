@@ -36,5 +36,12 @@
   "langue": {
     "francais": "French",
     "anglais": "English"
+  },
+  "session": {
+    "avertissementTitre": "Still there?",
+    "avertissementTexte": "With no activity, you are about to be signed out to protect your account.",
+    "rester": "Stay signed in",
+    "seDeconnecter": "Sign me out",
+    "expiree": "You were signed out after a period of inactivity. Sign in again to continue."
   }
 }
