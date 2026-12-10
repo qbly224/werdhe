@@ -516,6 +516,7 @@
       "google": "Google sign-in failed. Please try again.",
       "google_email": "Your Google address is not verified: verify it with Google or sign in by e-mail.",
       "suspendu": "Account suspended. Please contact support.",
+      "superviseur": "This account signs in only with e-mail, password and a verification code.",
       "serveur": "Something went wrong. Please try again in a moment."
     },
     "continuerTelephone": "Continue with phone",

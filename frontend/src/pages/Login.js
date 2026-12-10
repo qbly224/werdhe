@@ -45,7 +45,7 @@ export default function Login() {
   var [loading, setLoading]     = useState(false);
   // Retour de Google en échec : /login?error=google | google_email | suspendu | serveur
   var erreurGoogle = params.get('error');
-  var [erreur, setErreur]       = useState(erreurGoogle ? t('login.erreursGoogle.' + (['google', 'google_email', 'suspendu', 'serveur'].indexOf(erreurGoogle) !== -1 ? erreurGoogle : 'google')) : '');
+  var [erreur, setErreur]       = useState(erreurGoogle ? t('login.erreursGoogle.' + (['google', 'google_email', 'suspendu', 'superviseur', 'serveur'].indexOf(erreurGoogle) !== -1 ? erreurGoogle : 'google')) : '');
   var [remember, setRemember]   = useState(false);
   var [slideActif, setSlideActif] = useState(0);
   var [compteurs, setCompteurs] = useState({ logements: 0, utilisateurs: 0, villes: 0 });

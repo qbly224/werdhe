@@ -516,6 +516,7 @@
       "google": "La connexion avec Google a échoué. Réessayez.",
       "google_email": "Votre adresse Google n'est pas vérifiée : vérifiez-la auprès de Google ou connectez-vous par e-mail.",
       "suspendu": "Compte suspendu. Contactez le support.",
+      "superviseur": "Ce compte se connecte uniquement par e-mail, mot de passe et code de vérification.",
       "serveur": "Une erreur est survenue. Réessayez dans un instant."
     },
     "continuerTelephone": "Continuer par téléphone",
