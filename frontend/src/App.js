@@ -16,6 +16,7 @@ import LoginTelephone from './pages/LoginTelephone';
 import LandingPage from './pages/LandingPage';
 import ProfilPublic from './pages/ProfilPublic';
 import AuthCallback from './pages/AuthCallback';
+import GoogleProfil from './pages/GoogleProfil';
 import Login2FA from './pages/Login2FA';
 import { HelmetProvider } from 'react-helmet-async';
 import NotFound from './pages/NotFound';
@@ -147,6 +148,7 @@ function App() {
           <Route path="/login-telephone" element={<LoginTelephone />} />
           <Route path="/proprietaire/:id" element={<ProfilPublic />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/auth/google/profil" element={<GoogleProfil />} />
           <Route path="/admin/2fa" element={<Login2FA />} />
           <Route path="/cgu" element={<CGU />} />
           <Route path="/confidentialite" element={<Confidentialite />} />
