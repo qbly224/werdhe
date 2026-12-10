@@ -36,5 +36,12 @@
   "langue": {
     "francais": "Français",
     "anglais": "Anglais"
+  },
+  "session": {
+    "avertissementTitre": "Toujours là ?",
+    "avertissementTexte": "Sans activité de votre part, vous allez être déconnecté(e) pour protéger votre compte.",
+    "rester": "Rester connecté(e)",
+    "seDeconnecter": "Me déconnecter",
+    "expiree": "Vous avez été déconnecté(e) après une période d'inactivité. Reconnectez-vous pour continuer."
   }
 }

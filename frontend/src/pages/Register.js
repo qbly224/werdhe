@@ -16,7 +16,7 @@ export default function Register() {
   var navigate      = useNavigate();
   var { login }     = useAuth();
   var [params]      = useSearchParams();
-  var roleInitial   = params.get('role') || 'locataire';
+  var roleInitial   = params.get('role') === 'proprietaire' ? 'proprietaire' : 'locataire';
   var refCode       = params.get('ref')  || '';
   var planInitial   = params.get('plan') || '';
 

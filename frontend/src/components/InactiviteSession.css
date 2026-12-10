@@ -1,0 +1,11 @@
+/* Avertissement avant déconnexion automatique pour inactivité */
+.ins { position: fixed; inset: 0; z-index: 10002; background: rgba(20, 37, 26, .6); display: flex; align-items: center; justify-content: center; padding: 16px; font-family: var(--font-body); }
+.ins__fenetre { width: 100%; max-width: 400px; background: var(--bg-secondary, #fff); border-radius: 20px; padding: 24px 22px 20px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .3); }
+.ins__fenetre h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--ink, #14251A); }
+.ins__fenetre p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-secondary, #555); }
+.ins__compte { margin: 12px 0 18px !important; font-family: var(--font-mono); font-size: 34px !important; font-weight: 600; color: var(--green, #1B6B3A) !important; letter-spacing: 1px; }
+.ins__actions { display: grid; gap: 10px; }
+.ins__actions button { min-height: 48px; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.ins__principal { border: none; background: var(--green, #1B6B3A); color: #fff; }
+.ins__principal:focus-visible, .ins__secondaire:focus-visible { outline: 2px solid var(--gold, #C9A24B); outline-offset: 2px; }
+.ins__secondaire { border: 1px solid var(--line, #E5E7EB); background: transparent; color: var(--text-secondary, #555); }
