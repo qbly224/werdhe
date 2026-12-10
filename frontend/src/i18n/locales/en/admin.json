@@ -17,13 +17,16 @@
       "blog": "Blog",
       "logs": "Audit Logs",
       "alertes": "Alerts",
-      "avis": "Reviews"
+      "avis": "Reviews",
+      "superviseurs": "Supervisors"
     },
     "sidebar": {
       "panneauAdmin": "Admin Panel",
       "syncInfo": "Syncs every 30s",
       "actualiserMaintenant": "Refresh now",
-      "retourDashboard": "← Back to dashboard"
+      "retourDashboard": "← Back to dashboard",
+      "panneauSuperviseur": "Supervisor area",
+      "deconnexion": "Log out"
     },
     "statutsReservation": {
       "enAttente": "Pending",
@@ -284,6 +287,15 @@
       "toastReponse": "Reply saved",
       "toastSupprime": "Review deleted",
       "erreur": "Action failed, please try again."
+    },
+    "superviseur": {
+      "bandeauTitre": "View-only mode.",
+      "bandeauTexte": "You can view everything but change nothing.",
+      "coordonnees": "Contact details",
+      "revenus": "Revenue",
+      "documents": "Documents",
+      "ouvert": "open",
+      "masque": "hidden"
     }
   },
   "blogPage": {

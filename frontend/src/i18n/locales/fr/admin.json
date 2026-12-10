@@ -17,13 +17,16 @@
       "blog": "Blog",
       "logs": "Logs Audit",
       "alertes": "Alertes",
-      "avis": "Avis"
+      "avis": "Avis",
+      "superviseurs": "Superviseurs"
     },
     "sidebar": {
       "panneauAdmin": "Panneau Admin",
       "syncInfo": "Sync toutes les 30s",
       "actualiserMaintenant": "Actualiser maintenant",
-      "retourDashboard": "← Retour dashboard"
+      "retourDashboard": "← Retour dashboard",
+      "panneauSuperviseur": "Espace superviseur",
+      "deconnexion": "Se déconnecter"
     },
     "statutsReservation": {
       "enAttente": "En attente",
@@ -284,6 +287,15 @@
       "toastReponse": "Réponse enregistrée",
       "toastSupprime": "Avis supprimé",
       "erreur": "Action impossible, réessayez."
+    },
+    "superviseur": {
+      "bandeauTitre": "Mode consultation.",
+      "bandeauTexte": "Vous pouvez tout consulter mais rien modifier.",
+      "coordonnees": "Coordonnées",
+      "revenus": "Revenus",
+      "documents": "Documents",
+      "ouvert": "ouvert",
+      "masque": "masqué"
     }
   },
   "blogPage": {

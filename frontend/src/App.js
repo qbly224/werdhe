@@ -73,8 +73,11 @@ var SignerActe = lazy(function() { return import('./pages/SignerActe'); });
 
 function RoutePrivee(props) {
   var auth = useAuth();
+  var loc = useLocation();
   if (auth.loading) return null;
   if (!auth.user) return <Navigate to="/login" />;
+  // Un superviseur n'a pas d'espace locataire/propriétaire : seul l'espace admin (consultation) lui est ouvert.
+  if (auth.user.role === 'superviseur' && !loc.pathname.startsWith('/admin')) return <Navigate to="/admin" replace />;
   return props.children;
 }
 

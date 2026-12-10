@@ -23,6 +23,11 @@ module.exports = function verifierToken(req, res, next) {
     var decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decoded;
 
+    // Compte superviseur : consultation seule. Aucune écriture, nulle part, quelle que soit la route.
+    if (decoded.role === 'superviseur' && METHODES_ECRITURE.includes(req.method)) {
+      return res.status(403).json({ erreur: 'Compte superviseur : consultation seule, aucune modification possible', code: 'LECTURE_SEULE' });
+    }
+
     // Abonnement impayé (bloqué au J+5) : lecture seule — aucune nouvelle
     // action n'est autorisée, quelle qu'elle soit, à l'exception du compte
     // de test, des comptes admin, et des routes de paiement/renouvellement

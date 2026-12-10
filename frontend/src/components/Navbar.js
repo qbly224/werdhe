@@ -32,7 +32,7 @@ export default function Navbar() {
         </Link>
         {user ? (
           <>
-            <Link to="/dashboard" className="site-navbar-espace" aria-label={t('nav.monEspace')} title={t('nav.monEspace')} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text-secondary)', textDecoration: 'none', fontWeight: 500 }}>
+            <Link to={user.role === 'superviseur' ? '/admin' : '/dashboard'} className="site-navbar-espace" aria-label={t('nav.monEspace')} title={t('nav.monEspace')} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text-secondary)', textDecoration: 'none', fontWeight: 500 }}>
               <LayoutDashboard size={17} strokeWidth={1.5} /> <span className="site-navbar-espace-texte">{t('nav.monEspace')}</span>
             </Link>
             <div className="site-navbar-user" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', background: 'var(--surface-soft)', borderRadius: 16, fontSize: 13 }}>

@@ -196,6 +196,7 @@ app.use('/alertes',           alerteRoutes);
 app.use('/messages',          messagesRoutes);
 app.use('/reclamations',      reclamationsRoutes);
 app.use('/scores',            scoresRoutes);
+app.use('/admin/superviseurs', require('./routes/adminSuperviseurs'));
 app.use('/admin',             adminRoutes);
 app.use('/admin',             adminAbonnementsRoutes);
 app.use('/preavis',           preavisRoutes);
