@@ -1,0 +1,45 @@
+/* « Quel est votre profil ? » — même fond, même en-tête et même carte que l'inscription et la connexion */
+.gp { min-height: 100vh; background: #F7F8F7; display: flex; flex-direction: column; font-family: var(--font-body); }
+.gp__entete { background: #fff; border-bottom: .5px solid #E0E0E0; padding: 0 24px; height: 56px; display: flex; align-items: center; }
+.gp__logo { display: inline-flex; align-items: center; text-decoration: none; }
+.gp__page { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 32px 16px 48px; }
+.gp__carte { width: 100%; max-width: 460px; background: #fff; border-radius: 16px; padding: 28px 24px; box-shadow: 0 4px 20px rgba(0, 0, 0, .07); }
+.gp__muted { margin: 0; text-align: center; color: #888; font-size: 14px; }
+
+.gp__identite { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 20px; background: #F7F8F7; border: 1px solid #ECECEC; border-radius: 12px; }
+.gp__avatar { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; object-fit: cover; }
+.gp__avatar--initiales { display: inline-flex; align-items: center; justify-content: center; background: #1B6B3A; color: #fff; font-weight: 700; font-size: 16px; }
+.gp__identite-texte { min-width: 0; display: grid; gap: 1px; }
+.gp__identite-texte b { font-size: 15px; color: #1B2B22; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gp__identite-texte span { font-size: 13px; color: #666; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.gp__titre { margin: 0 0 6px; font-family: var(--font-display); font-size: 22px; font-weight: 700; color: #1B2B22; letter-spacing: -.5px; }
+.gp__texte { margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #666; }
+
+.gp__roles { display: grid; gap: 12px; margin-bottom: 16px; }
+.gp__role { width: 100%; min-height: 76px; display: flex; align-items: center; gap: 14px; padding: 14px 16px; text-align: left; border: 1.5px solid #E0E0E0; border-radius: 12px; background: #FAFAFA; cursor: pointer; font: inherit; color: inherit; transition: border-color .15s, background .15s; }
+.gp__role:hover { border-color: #1B6B3A; }
+.gp__role.on { border: 2px solid #1B6B3A; background: #E8F5E9; padding: 13.5px 15.5px; }
+.gp__role:focus-visible, .gp__bouton:focus-visible, .gp__lien:focus-visible { outline: 2px solid var(--gold, #C9A24B); outline-offset: 2px; }
+.gp__role-icone { flex-shrink: 0; width: 44px; height: 44px; border-radius: 10px; background: #fff; border: 1px solid #ECECEC; color: #1B6B3A; display: inline-flex; align-items: center; justify-content: center; }
+.gp__role.on .gp__role-icone { background: #fff; border-color: #1B6B3A; }
+.gp__role-texte { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.gp__role-texte b { font-size: 15px; color: #1B2B22; }
+.gp__role-texte small { font-size: 12.5px; line-height: 1.45; color: #666; }
+.gp__radio { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #C9CFCB; background: #fff; position: relative; }
+.gp__role.on .gp__radio { border-color: #1B6B3A; }
+.gp__role.on .gp__radio::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: #1B6B3A; }
+
+.gp__mention { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; background: #E8F5E9; color: #1B5E20; font-size: 12.5px; line-height: 1.5; }
+.gp__mention svg { flex-shrink: 0; margin-top: 1px; }
+.gp__erreur { margin: 0 0 14px; padding: 10px 12px; border-radius: 8px; background: #FFEBEE; border: 1px solid #FFCDD2; color: #B71C1C; font-size: 13px; }
+
+.gp__bouton { width: 100%; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 14px; border: none; border-radius: 12px; background: #1B6B3A; color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; }
+.gp__bouton:disabled { background: #D6DAD7; color: #7A817C; cursor: not-allowed; }
+.gp__liens { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.gp__lien { min-height: 44px; padding: 0 4px; border: none; background: none; color: #1B6B3A; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.gp__lien:hover { text-decoration: underline; }
+.gp__expire { display: grid; gap: 6px; }
+.gp__expire .gp__texte { margin-bottom: 14px; }
+
+@media (max-width: 480px) { .gp__carte { padding: 22px 18px; } .gp__page { padding: 20px 12px 40px; } }

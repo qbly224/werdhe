@@ -12,10 +12,15 @@ export default function AuthCallback() {
   var auth           = useAuth();
 
   useEffect(function() {
-    var token  = params.get('token');
-    var error  = params.get('error');
-    var prenom = params.get('prenom');
-    var role   = params.get('role');
+    // Le jeton arrive dans le fragment de l'adresse (#token=…) : il n'est pas envoyé aux serveurs. Repli sur ?token=.
+    var frag   = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+    var lire   = function(cle) { return frag.get(cle) || params.get(cle); };
+    var token  = lire('token');
+    var error  = lire('error');
+    var prenom = lire('prenom');
+    var role   = lire('role');
+    var nouveau = lire('nouveau') === '1';
+    if (window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname);
 
     if (error) {
       toast.error(t('authCallback.connexionEchouee'));
@@ -46,8 +51,14 @@ export default function AuthCallback() {
 
       if (auth.login) auth.login(user, token);
 
-      toast.success(t('authCallback.bienvenue', { prenom: prenom || user.prenom }));
-      navigate('/dashboard');
+      if (nouveau) {
+        // Compte créé à l'instant avec le profil choisi : mêmes premiers pas que l'inscription par e-mail
+        toast.success(t(user.role === 'proprietaire' ? 'authCallback.compteCreeProprietaire' : 'authCallback.compteCreeLocataire'));
+        navigate(user.role === 'proprietaire' ? '/onboarding/proprietaire' : '/onboarding/locataire');
+      } else {
+        toast.success(t('authCallback.bienvenue', { prenom: prenom || user.prenom }));
+        navigate('/dashboard');
+      }
 
     } catch (err) {
       console.error('[AuthCallback]', err.message);

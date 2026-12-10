@@ -1,6 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import toast from 'react-hot-toast';
@@ -37,12 +37,15 @@ function getSlidesLogin(t) {
 export default function Login() {
   var t         = useTranslation('public').t;
   var navigate  = useNavigate();
+  var [params]  = useSearchParams();
   var { login } = useAuth();
   var [email, setEmail]         = useState('');
   var [password, setPassword]   = useState('');
   var [showPwd, setShowPwd]     = useState(false);
   var [loading, setLoading]     = useState(false);
-  var [erreur, setErreur]       = useState('');
+  // Retour de Google en échec : /login?error=google | google_email | suspendu | serveur
+  var erreurGoogle = params.get('error');
+  var [erreur, setErreur]       = useState(erreurGoogle ? t('login.erreursGoogle.' + (['google', 'google_email', 'suspendu', 'serveur'].indexOf(erreurGoogle) !== -1 ? erreurGoogle : 'google')) : '');
   var [remember, setRemember]   = useState(false);
   var [slideActif, setSlideActif] = useState(0);
   var [compteurs, setCompteurs] = useState({ logements: 0, utilisateurs: 0, villes: 0 });
@@ -167,7 +170,7 @@ export default function Login() {
         </p>
 
         {/* Google */}
-        <button onClick={function() { window.location.href = 'https://api.werdhe.com/auth/google'; }}
+        <button onClick={function() { window.location.href = 'https://api.werdhe.com/auth/google?flux=connexion'; }}
           style={{ width: '100%', padding: '12px', borderRadius: 8, border: '1.5px solid #E0E0E0', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 13, fontWeight: 600, color: '#1B2B22', cursor: 'pointer', marginBottom: 18 }}>
           <svg width="17" height="17" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
