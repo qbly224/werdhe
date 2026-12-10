@@ -3,6 +3,7 @@ const router  = express.Router();
 const db      = require('../database');
 const verifierToken = require('../middleware/auth');
 const { PRIX_MENSUEL } = require('../config/plans');
+const { lectureAdmin, exigerPermission } = require('../services/superviseurService');
 
 // ════════════════════════════════════════════════════════
 // MIDDLEWARE — Accès admin uniquement
@@ -13,10 +14,15 @@ function verifierAdmin(req, res, next) {
   return res.status(403).json({ erreur: 'Accès réservé à l\'administrateur Werdhe' });
 }
 
+// Qui suis-je ? Rôle et droits effectifs (relus en base) : l'interface s'adapte, le serveur reste le garde.
+router.get('/moi', verifierToken, lectureAdmin, function(req, res) {
+  res.json({ role: req.droits.role, lecture_seule: req.droits.lectureSeule, permissions: req.droits.permissions });
+});
+
 // ════════════════════════════════════════════════════════
 // STATISTIQUES GÉNÉRALES
 // ════════════════════════════════════════════════════════
-router.get('/stats', verifierToken, verifierAdmin, async (req, res) => {
+router.get('/stats', verifierToken, lectureAdmin, async (req, res) => {
   try {
     var [
       users, logements, reservations,
@@ -150,7 +156,7 @@ router.get('/stats', verifierToken, verifierAdmin, async (req, res) => {
 // ════════════════════════════════════════════════════════
 // UTILISATEURS
 // ════════════════════════════════════════════════════════
-router.get('/users', verifierToken, verifierAdmin, async (req, res) => {
+router.get('/users', verifierToken, lectureAdmin, async (req, res) => {
   try {
     var { role, statut, search, source } = req.query;
     var page  = Math.max(1, parseInt(req.query.page, 10) || 1);
@@ -170,7 +176,9 @@ router.get('/users', verifierToken, verifierAdmin, async (req, res) => {
       conditions.push('(u.suspendu IS NULL OR u.suspendu = FALSE)');
     }
     if (search) {
-      conditions.push(`(LOWER(u.nom) LIKE LOWER($${idx}) OR LOWER(u.prenom) LIKE LOWER($${idx}) OR LOWER(u.email) LIKE LOWER($${idx}))`);
+      conditions.push(req.droits.permissions.voir_coordonnees
+        ? `(LOWER(u.nom) LIKE LOWER($${idx}) OR LOWER(u.prenom) LIKE LOWER($${idx}) OR LOWER(u.email) LIKE LOWER($${idx}))`
+        : `(LOWER(u.nom) LIKE LOWER($${idx}) OR LOWER(u.prenom) LIKE LOWER($${idx}))`);
       params.push('%' + search + '%'); idx++;
     }
     if (['paye', 'essai', 'offert'].includes(source)) {
@@ -254,7 +262,7 @@ router.patch('/users/:id/verifier', verifierToken, verifierAdmin, async (req, re
 });
 
 // Détail d'un utilisateur
-router.get('/users/:id', verifierToken, verifierAdmin, async (req, res) => {
+router.get('/users/:id', verifierToken, lectureAdmin, async (req, res) => {
   try {
     var user = await db.query(
       `SELECT u.*,
@@ -279,7 +287,7 @@ router.get('/users/:id', verifierToken, verifierAdmin, async (req, res) => {
 // ════════════════════════════════════════════════════════
 // LOGEMENTS
 // ════════════════════════════════════════════════════════
-router.get('/logements', verifierToken, verifierAdmin, async (req, res) => {
+router.get('/logements', verifierToken, lectureAdmin, async (req, res) => {
   try {
     var { statut, search, ville } = req.query;
     var page  = Math.max(1, parseInt(req.query.page, 10) || 1);
@@ -369,7 +377,7 @@ router.delete('/logements/:id', verifierToken, verifierAdmin, async (req, res) =
 // ════════════════════════════════════════════════════════
 // PAIEMENTS
 // ════════════════════════════════════════════════════════
-router.get('/paiements', verifierToken, verifierAdmin, async (req, res) => {
+router.get('/paiements', verifierToken, lectureAdmin, exigerPermission('voir_revenus', 'Les paiements ne sont pas ouverts à votre compte'), async (req, res) => {
   try {
     var { mode, search, page = 1 } = req.query;
     var conditions = ['1=1'];
@@ -381,7 +389,9 @@ router.get('/paiements', verifierToken, verifierAdmin, async (req, res) => {
       params.push(mode); idx++;
     }
     if (search) {
-      conditions.push(`(LOWER(u_loc.nom) LIKE LOWER($${idx}) OR LOWER(u_loc.email) LIKE LOWER($${idx}) OR LOWER(l.titre) LIKE LOWER($${idx}))`);
+      conditions.push(req.droits.permissions.voir_coordonnees
+        ? `(LOWER(u_loc.nom) LIKE LOWER($${idx}) OR LOWER(u_loc.email) LIKE LOWER($${idx}) OR LOWER(l.titre) LIKE LOWER($${idx}))`
+        : `(LOWER(u_loc.nom) LIKE LOWER($${idx}) OR LOWER(l.titre) LIKE LOWER($${idx}))`);
       params.push('%' + search + '%'); idx++;
     }
 
@@ -427,7 +437,7 @@ router.get('/paiements', verifierToken, verifierAdmin, async (req, res) => {
 // ════════════════════════════════════════════════════════
 // DOCUMENTS / FACTURES
 // ════════════════════════════════════════════════════════
-router.get('/documents', verifierToken, verifierAdmin, async (req, res) => {
+router.get('/documents', verifierToken, lectureAdmin, exigerPermission('voir_documents', 'Les documents ne sont pas ouverts à votre compte'), async (req, res) => {
   try {
     var { type, search } = req.query;
     var conditions = ['1=1'];
@@ -439,7 +449,9 @@ router.get('/documents', verifierToken, verifierAdmin, async (req, res) => {
       params.push(type); idx++;
     }
     if (search) {
-      conditions.push(`(LOWER(d.titre) LIKE LOWER($${idx}) OR LOWER(u_loc.email) LIKE LOWER($${idx}))`);
+      conditions.push(req.droits.permissions.voir_coordonnees
+        ? `(LOWER(d.titre) LIKE LOWER($${idx}) OR LOWER(u_loc.email) LIKE LOWER($${idx}))`
+        : `LOWER(d.titre) LIKE LOWER($${idx})`);
       params.push('%' + search + '%'); idx++;
     }
 
@@ -465,7 +477,7 @@ router.get('/documents', verifierToken, verifierAdmin, async (req, res) => {
 });
 
 // Télécharger un document (admin)
-router.get('/documents/:id/telecharger', verifierToken, verifierAdmin, async (req, res) => {
+router.get('/documents/:id/telecharger', verifierToken, lectureAdmin, exigerPermission('voir_documents', 'Les documents ne sont pas ouverts à votre compte'), async (req, res) => {
   try {
     var result = await db.query('SELECT * FROM documents WHERE id = $1', [req.params.id]);
     if (result.rows.length === 0) return res.status(404).json({ erreur: 'Document non trouvé' });
@@ -481,7 +493,7 @@ router.get('/documents/:id/telecharger', verifierToken, verifierAdmin, async (re
 // ════════════════════════════════════════════════════════
 // SIGNALEMENTS
 // ════════════════════════════════════════════════════════
-router.get('/signalements', verifierToken, verifierAdmin, async (req, res) => {
+router.get('/signalements', verifierToken, lectureAdmin, async (req, res) => {
   try {
     var { statut } = req.query;
     var conditions = statut && statut !== 'tous' ? 's.statut = $1' : '1=1';
@@ -530,7 +542,7 @@ router.patch('/signalements/:id/traiter', verifierToken, verifierAdmin, async (r
   }
 });
 
-router.get('/reservations', verifierToken, verifierAdmin, async (req, res) => {
+router.get('/reservations', verifierToken, lectureAdmin, async (req, res) => {
   try {
     var result = await db.query(
       `SELECT r.*,
@@ -556,7 +568,7 @@ router.get('/reservations', verifierToken, verifierAdmin, async (req, res) => {
 });
 
 // Tous les préavis
-router.get('/preavis', verifierToken, verifierAdmin, async (req, res) => {
+router.get('/preavis', verifierToken, lectureAdmin, async (req, res) => {
   try {
     var result = await db.query(
       `SELECT p.*,
@@ -578,7 +590,7 @@ router.get('/preavis', verifierToken, verifierAdmin, async (req, res) => {
 });
 
 // Revenus et statistiques financières
-router.get('/revenus', verifierToken, verifierAdmin, async (req, res) => {
+router.get('/revenus', verifierToken, lectureAdmin, exigerPermission('voir_revenus', 'Les revenus ne sont pas ouverts à votre compte'), async (req, res) => {
   try {
     var [paiements, abonnements, comptes, offerts, evolutionPaiements, evolutionAbonnements] = await Promise.all([
 
@@ -717,7 +729,7 @@ router.patch('/codes-promo/:id/toggle', verifierToken, verifierAdmin, async (req
 });
 
 // ─── LOGS D'AUDIT ─────────────────────────────────────────────────
-router.get('/logs', verifierToken, verifierAdmin, async (req, res) => {
+router.get('/logs', verifierToken, lectureAdmin, async (req, res) => {
   try {
     var result = await db.query(
       `SELECT l.*, u.nom, u.prenom, u.email, u.role
@@ -733,7 +745,7 @@ router.get('/logs', verifierToken, verifierAdmin, async (req, res) => {
 });
 
 // ─── STATS TEMPS RÉEL ────────────────────────────────────────────
-router.get('/stats/live', verifierToken, verifierAdmin, async (req, res) => {
+router.get('/stats/live', verifierToken, lectureAdmin, async (req, res) => {
   try {
     var [activite, alertesCritiques, inscriptionsAujourdhui, paiementsAujourdhui, candidaturesAujourdhui] = await Promise.all([
 
@@ -781,15 +793,16 @@ router.get('/stats/live', verifierToken, verifierAdmin, async (req, res) => {
       `),
     ]);
 
+    var voirRevenus = req.droits.permissions.voir_revenus;
     res.json({
       timestamp:              new Date().toISOString(),
-      activite:               activite.rows,
+      activite:               voirRevenus ? activite.rows : activite.rows.filter(function(a) { return a.type !== 'paiement'; }),
       alertes_critiques:      Number(alertesCritiques.rows[0].nb),
       inscriptions_aujourdhui: Number(inscriptionsAujourdhui.rows[0].nb),
-      paiements_aujourdhui:   {
+      paiements_aujourdhui:   voirRevenus ? {
         nb:    Number(paiementsAujourdhui.rows[0].nb),
         total: Number(paiementsAujourdhui.rows[0].total),
-      },
+      } : null,
       candidatures_aujourdhui: Number(candidaturesAujourdhui.rows[0].nb),
     });
 

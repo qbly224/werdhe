@@ -95,8 +95,8 @@ async function connexionHandler(req, res) {
 
     // Logger la connexion
 await audit.log(user.id, 'connexion', { email: user.email, role: user.role }, req.ip);
-    // Si compte admin → envoyer OTP avant de donner le JWT
-if (user.role === 'admin') {
+    // Si compte admin ou superviseur → envoyer OTP avant de donner le JWT
+if (user.role === 'admin' || user.role === 'superviseur') {
   var codeOTP = Math.floor(100000 + Math.random() * 900000).toString();
   var expireAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
@@ -117,7 +117,7 @@ if (user.role === 'admin') {
       await resend.emails.send({
         from:    process.env.EMAIL_FROM || 'Werdhe <onboarding@resend.dev>',
         to:      user.email,
-        subject: 'Votre code de vérification admin Werdhe',
+        subject: user.role === 'superviseur' ? 'Votre code de vérification Werdhe (superviseur)' : 'Votre code de vérification admin Werdhe',
         html: `
           <!DOCTYPE html>
           <html>
@@ -578,6 +578,8 @@ router.get('/google/callback', limiteurGoogle, verifierRetourGoogle,
       // a) adresse déjà liée à un compte : connexion directe à son espace
       if (user) {
         if (user.suspendu) return res.redirect(FRONT + '/login?error=suspendu');
+        // Le compte superviseur se connecte uniquement par e-mail + mot de passe + code reçu par e-mail
+        if (user.role === 'superviseur') return res.redirect(FRONT + '/login?error=superviseur');
         await googleAuth.lierGoogle(user, profil.googleId);
         await audit.log(user.id, 'connexion', { email: user.email, role: user.role, via: 'google' }, req.ip);
         return res.redirect(FRONT + '/auth/callback#token=' + googleAuth.emettreSession(user) +
@@ -666,8 +668,8 @@ router.post('/admin/verifier-2fa', async (req, res) => {
 
     // Récupérer l'admin
     var userResult = await db.query(
-      'SELECT * FROM users WHERE id = $1 AND role = $2',
-      [user_id, 'admin']
+      `SELECT * FROM users WHERE id = $1 AND role IN ('admin', 'superviseur')`,
+      [user_id]
     );
 
     if (userResult.rows.length === 0) {
@@ -675,6 +677,10 @@ router.post('/admin/verifier-2fa', async (req, res) => {
     }
 
     var user = userResult.rows[0];
+    if (user.suspendu) {
+      return res.status(403).json({ erreur: 'Compte suspendu. Contactez le support.' });
+    }
+    var estSuperviseur = user.role === 'superviseur';
 
     // Générer le JWT
     var token = jwt.sign(
@@ -684,23 +690,23 @@ router.post('/admin/verifier-2fa', async (req, res) => {
         role:               user.role,
         nom:                user.nom,
         prenom:             user.prenom,
-        plan:               user.plan || 'agence',
+        plan:               user.plan || (estSuperviseur ? 'gratuit' : 'agence'),
         onboarding_termine: true,
         admin_2fa_verified: true
       },
       process.env.JWT_SECRET,
-      { expiresIn: '24h' }
+      { expiresIn: estSuperviseur ? '12h' : '24h' }
     );
 
     // Logger la connexion
     await db.query(
       `INSERT INTO logs_audit (user_id, action, details)
-       VALUES ($1, 'admin_login_2fa', $2)`,
+       VALUES ($1, '` + (estSuperviseur ? 'superviseur_login_2fa' : 'admin_login_2fa') + `', $2)`,
       [user.id, JSON.stringify({ ip: otpResult.rows[0].ip_address })]
     ).catch(console.warn);
 
     res.json({
-      message: 'Connexion admin réussie',
+      message: estSuperviseur ? 'Connexion superviseur réussie' : 'Connexion admin réussie',
       token,
       user: {
         id:     user.id,
@@ -708,7 +714,7 @@ router.post('/admin/verifier-2fa', async (req, res) => {
         prenom: user.prenom,
         email:  user.email,
         role:   user.role,
-        plan:   user.plan || 'agence'
+        plan:   user.plan || (estSuperviseur ? 'gratuit' : 'agence')
       }
     });
 

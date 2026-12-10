@@ -501,6 +501,17 @@ const emailDemandeAbonnementAdmin = async (user, d) => {
     </div>`, 'Demande d’abonnement'));
 };
 
+// Vers un nouveau superviseur : invitation avec lien pour choisir son mot de passe (aucun mot de passe envoyé).
+const emailInvitationSuperviseur = async (user, lien, expireHeures) => {
+  return envoyer(user.email, 'Invitation : accès superviseur Werdhe', templateBase(`
+    ${hdr('#1B6B3A', '', 'Accès superviseur Werdhe', 'Consultation seule')}
+    <div style="padding:24px;">
+      <p style="font-size:14px;color:#555;line-height:1.7;margin:0 0 16px;">Bonjour ${echapperHtml(user.prenom)}, un compte superviseur Werdhe a été créé pour vous. Il permet de consulter l’espace d’administration, sans pouvoir rien modifier. Choisissez votre mot de passe avec le bouton ci-dessous.</p>
+      ${btn('Choisir mon mot de passe', lien, '#1B6B3A')}
+      <p style="font-size:13px;color:#777;line-height:1.6;margin:16px 0 0;">Ce lien expire dans ${expireHeures} heures et ne sert qu’une fois. À chaque connexion, un code de vérification vous sera envoyé par e-mail. Si vous n’attendiez pas ce message, ignorez-le.</p>
+    </div>`, 'Invitation superviseur'));
+};
+
 // Vers le propriétaire : demande bien reçue (aucun délai promis).
 const emailDemandeAbonnementRecue = async (user, d) => {
   return envoyer(user.email, 'Demande d’abonnement reçue (' + d.code + ')', templateBase(`
@@ -549,4 +560,5 @@ module.exports = {
   emailDemandeAbonnementAdmin,
   emailDemandeAbonnementRecue,
   emailDemandeAbonnementRefusee,
+  emailInvitationSuperviseur,
 };
