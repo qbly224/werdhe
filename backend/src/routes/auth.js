@@ -95,8 +95,8 @@ async function connexionHandler(req, res) {
 
     // Logger la connexion
 await audit.log(user.id, 'connexion', { email: user.email, role: user.role }, req.ip);
-    // Si compte admin → envoyer OTP avant de donner le JWT
-if (user.role === 'admin') {
+    // Si compte admin ou superviseur → envoyer OTP avant de donner le JWT
+if (user.role === 'admin' || user.role === 'superviseur') {
   var codeOTP = Math.floor(100000 + Math.random() * 900000).toString();
   var expireAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
@@ -117,7 +117,7 @@ if (user.role === 'admin') {
       await resend.emails.send({
         from:    process.env.EMAIL_FROM || 'Werdhe <onboarding@resend.dev>',
         to:      user.email,
-        subject: 'Votre code de vérification admin Werdhe',
+        subject: user.role === 'superviseur' ? 'Votre code de vérification Werdhe (superviseur)' : 'Votre code de vérification admin Werdhe',
         html: `
           <!DOCTYPE html>
           <html>
@@ -515,50 +515,130 @@ router.get('/profil-public/:id', async (req, res) => {
     res.status(500).json({ erreur: err.message });
   }
 });
-// ─── GOOGLE OAUTH ─────────────────────────────────────────────────
+// ─── GOOGLE OAUTH ────────────────────────────────────────────────
+// Connexion : adresse déjà liée → connexion directe. Inscription avec profil déjà choisi → création directe.
+// Connexion avec adresse inconnue → AUCUN compte créé : la page « Quel est votre profil ? » demande le profil,
+// puis POST /auth/google/complete crée le compte. Voir services/googleAuthService.js.
+const rateLimit = require('express-rate-limit');
+const googleAuth = require('../services/googleAuthService');
+const FRONT = 'https://werdhe.com';
+// Départ / retour de Google : large (plusieurs personnes peuvent partager la même adresse IP sur un réseau mobile).
+const limiteurGoogle = rateLimit({
+  windowMs: 15 * 60 * 1000, max: 300, standardHeaders: true, legacyHeaders: false,
+  message: { erreur: 'Trop de tentatives. Réessayez plus tard.' },
+});
+// Vérification / création / annulation du compte à partir du jeton : plus strict.
+const limiteurGoogleCompte = rateLimit({
+  windowMs: 15 * 60 * 1000, max: 60, standardHeaders: true, legacyHeaders: false,
+  message: { erreur: 'Trop de tentatives. Réessayez plus tard.' },
+});
+function cookieEtat(valeur, maxAgeS) {
+  return 'werdhe_oauth=' + encodeURIComponent(valeur) + '; Max-Age=' + maxAgeS + '; Path=/auth/google; HttpOnly; Secure; SameSite=Lax';
+}
+function repondreGoogle(action) {
+  return async function(req, res) {
+    try { await action(req, res); }
+    catch (err) {
+      if (err.statutHttp) return res.status(err.statutHttp).json({ erreur: err.message, code: err.code });
+      console.error('[Google OAuth]', req.method, req.originalUrl, err.message);
+      res.status(500).json({ erreur: 'Erreur serveur' });
+    }
+  };
+}
 
-// Initier la connexion Google
-router.get('/google',
-  passport.authenticate('google', { scope: ['profile', 'email'] })
-);
+// Initier la connexion Google. ?flux=inscription&role=proprietaire|locataire (page d'inscription) ou ?flux=connexion
+router.get('/google', limiteurGoogle, function(req, res, next) {
+  var role = googleAuth.ROLES_AUTORISES.indexOf(req.query.role) !== -1 ? req.query.role : null;
+  var flux = req.query.flux === 'inscription' && role ? 'inscription' : 'connexion';
+  var e = googleAuth.creerEtat(flux, flux === 'inscription' ? role : null);
+  res.setHeader('Set-Cookie', cookieEtat(e.nonce, 600));
+  var options = { scope: ['profile', 'email'], state: e.etat, session: false };
+  if (req.query.autre === '1') options.prompt = 'select_account';   // « Utiliser un autre compte »
+  passport.authenticate('google', options)(req, res, next);
+});
 
-// Callback après authentification Google
-router.get('/google/callback',
-  passport.authenticate('google', { session: false, failureRedirect: 'https://werdhe.com/login?error=google' }),
+// Retour de Google : l'état doit être signé ET correspondre au cookie posé à l'aller (anti-CSRF).
+function verifierRetourGoogle(req, res, next) {
+  var nonce = googleAuth.lireCookie(req, 'werdhe_oauth');
+  res.setHeader('Set-Cookie', cookieEtat('', 0));   // le cookie ne sert qu'une fois
+  try { req.etatGoogle = googleAuth.verifierEtat(req.query.state, nonce); }
+  catch (e) { return res.redirect(FRONT + '/login?error=google'); }
+  next();
+}
+
+router.get('/google/callback', limiteurGoogle, verifierRetourGoogle,
+  passport.authenticate('google', { session: false, failureRedirect: FRONT + '/login?error=google' }),
   async function(req, res) {
     try {
-      var user = req.user;
+      var profil = req.user;   // { googleId, email, emailVerifie, prenom, nom, photo }
+      if (!profil || !profil.emailVerifie) return res.redirect(FRONT + '/login?error=google_email');
 
-      // Générer le JWT
-      var token = jwt.sign(
-        {
-          id:                 user.id,
-          email:              user.email,
-          role:               user.role,
-          nom:                user.nom,
-          prenom:             user.prenom,
-          plan:               user.plan || 'gratuit',
-          onboarding_termine: user.onboarding_termine || false
-        },
-        process.env.JWT_SECRET,
-        { expiresIn: '7d' }
-      );
+      var user = await googleAuth.trouverUtilisateur(profil.googleId, profil.email);
 
-      // Rediriger vers le frontend avec le token
-      res.redirect(
-        'https://werdhe.com/auth/callback?token=' + token +
-        '&nom=' + encodeURIComponent(user.nom || '') +
-        '&prenom=' + encodeURIComponent(user.prenom || '') +
-        '&role=' + (user.role || 'locataire')
-      );
+      // a) adresse déjà liée à un compte : connexion directe à son espace
+      if (user) {
+        if (user.suspendu) return res.redirect(FRONT + '/login?error=suspendu');
+        // Le compte superviseur se connecte uniquement par e-mail + mot de passe + code reçu par e-mail
+        if (user.role === 'superviseur') return res.redirect(FRONT + '/login?error=superviseur');
+        await googleAuth.lierGoogle(user, profil.googleId);
+        await audit.log(user.id, 'connexion', { email: user.email, role: user.role, via: 'google' }, req.ip);
+        return res.redirect(FRONT + '/auth/callback#token=' + googleAuth.emettreSession(user) +
+          '&prenom=' + encodeURIComponent(user.prenom || '') + '&role=' + encodeURIComponent(user.role || 'locataire'));
+      }
 
+      // b) adresse inconnue + profil déjà choisi sur la page d'inscription : création directe
+      if (req.etatGoogle.flux === 'inscription' && req.etatGoogle.role) {
+        var jetonDirect = { google_id: profil.googleId, email: profil.email, prenom: profil.prenom, nom: profil.nom };
+        var cree = await googleAuth.creerCompte(jetonDirect, req.etatGoogle.role, req.ip);
+        return res.redirect(FRONT + '/auth/callback#token=' + googleAuth.emettreSession(cree) +
+          '&prenom=' + encodeURIComponent(cree.prenom || '') + '&role=' + encodeURIComponent(cree.role) + '&nouveau=1');
+      }
+
+      // c) adresse inconnue depuis la page de connexion : on ne crée RIEN, on demande le profil
+      return res.redirect(FRONT + '/auth/google/profil#token=' + googleAuth.creerJetonProfil(profil));
     } catch (err) {
       console.error('[Google OAuth callback]', err.message);
-      res.redirect('https://werdhe.com/login?error=serveur');
+      res.redirect(FRONT + '/login?error=serveur');
     }
   }
 );
-// ─── VÉRIFIER LE CODE 2FA ADMIN ──────────────────────────────────
+
+// Identité à afficher sur la page « Quel est votre profil ? » (ne consomme pas le jeton)
+router.post('/google/verifier', limiteurGoogleCompte, repondreGoogle(async function(req, res) {
+  var p = googleAuth.lireJetonProfil(req.body && req.body.token);
+  res.json({ profil: googleAuth.apercuProfil(p) });
+}));
+
+// « Annuler » : le jeton est invalidé, aucun compte n'a été créé
+router.post('/google/annuler', limiteurGoogleCompte, repondreGoogle(async function(req, res) {
+  try { googleAuth.consommer(googleAuth.lireJetonProfil(req.body && req.body.token)); } catch (e) { /* déjà expiré ou utilisé */ }
+  res.json({ message: 'Annulé' });
+}));
+
+// Création du compte après le choix du profil
+router.post('/google/complete', limiteurGoogleCompte, repondreGoogle(async function(req, res) {
+  var b = req.body || {};
+  var p = googleAuth.lireJetonProfil(b.token);
+  if (googleAuth.ROLES_AUTORISES.indexOf(b.role) === -1) {
+    return res.status(400).json({ erreur: 'Profil invalide', code: 'role_invalide' });
+  }
+  // Un compte a pu être créé entre-temps avec cette adresse : on ne crée rien et on ne connecte personne.
+  var existant = await googleAuth.trouverUtilisateur(p.google_id, p.email);
+  if (existant) {
+    googleAuth.consommer(p);
+    return res.status(409).json({ erreur: 'Un compte existe déjà avec cette adresse. Connectez-vous.', code: 'compte_existant' });
+  }
+  googleAuth.consommer(p);   // usage unique, avant tout await : deux requêtes simultanées ne passent pas toutes les deux
+  var user;
+  try { user = await googleAuth.creerCompte(p, b.role, req.ip); }
+  catch (err) {
+    if (err.code === '23505') return res.status(409).json({ erreur: 'Un compte existe déjà avec cette adresse. Connectez-vous.', code: 'compte_existant' });
+    googleAuth.rendre(p);   // échec technique : l'utilisateur peut réessayer avec le même jeton
+    throw err;
+  }
+  res.status(201).json({ message: 'Compte créé', token: googleAuth.emettreSession(user), user: googleAuth.utilisateurPublic(user) });
+}));
+
 router.post('/admin/verifier-2fa', async (req, res) => {
   try {
     var { user_id, code } = req.body;
@@ -588,8 +668,8 @@ router.post('/admin/verifier-2fa', async (req, res) => {
 
     // Récupérer l'admin
     var userResult = await db.query(
-      'SELECT * FROM users WHERE id = $1 AND role = $2',
-      [user_id, 'admin']
+      `SELECT * FROM users WHERE id = $1 AND role IN ('admin', 'superviseur')`,
+      [user_id]
     );
 
     if (userResult.rows.length === 0) {
@@ -597,6 +677,10 @@ router.post('/admin/verifier-2fa', async (req, res) => {
     }
 
     var user = userResult.rows[0];
+    if (user.suspendu) {
+      return res.status(403).json({ erreur: 'Compte suspendu. Contactez le support.' });
+    }
+    var estSuperviseur = user.role === 'superviseur';
 
     // Générer le JWT
     var token = jwt.sign(
@@ -606,23 +690,23 @@ router.post('/admin/verifier-2fa', async (req, res) => {
         role:               user.role,
         nom:                user.nom,
         prenom:             user.prenom,
-        plan:               user.plan || 'agence',
+        plan:               user.plan || (estSuperviseur ? 'gratuit' : 'agence'),
         onboarding_termine: true,
         admin_2fa_verified: true
       },
       process.env.JWT_SECRET,
-      { expiresIn: '24h' }
+      { expiresIn: estSuperviseur ? '12h' : '24h' }
     );
 
     // Logger la connexion
     await db.query(
       `INSERT INTO logs_audit (user_id, action, details)
-       VALUES ($1, 'admin_login_2fa', $2)`,
+       VALUES ($1, '` + (estSuperviseur ? 'superviseur_login_2fa' : 'admin_login_2fa') + `', $2)`,
       [user.id, JSON.stringify({ ip: otpResult.rows[0].ip_address })]
     ).catch(console.warn);
 
     res.json({
-      message: 'Connexion admin réussie',
+      message: estSuperviseur ? 'Connexion superviseur réussie' : 'Connexion admin réussie',
       token,
       user: {
         id:     user.id,
@@ -630,7 +714,7 @@ router.post('/admin/verifier-2fa', async (req, res) => {
         prenom: user.prenom,
         email:  user.email,
         role:   user.role,
-        plan:   user.plan || 'agence'
+        plan:   user.plan || (estSuperviseur ? 'gratuit' : 'agence')
       }
     });
 

@@ -16,6 +16,7 @@ import LoginTelephone from './pages/LoginTelephone';
 import LandingPage from './pages/LandingPage';
 import ProfilPublic from './pages/ProfilPublic';
 import AuthCallback from './pages/AuthCallback';
+import GoogleProfil from './pages/GoogleProfil';
 import Login2FA from './pages/Login2FA';
 import { HelmetProvider } from 'react-helmet-async';
 import NotFound from './pages/NotFound';
@@ -24,6 +25,7 @@ import CookieBanner from './components/CookieBanner';
 import ChatbotWidget from './components/ChatbotWidget';
 import ConnexionBanner from './components/ConnexionBanner';
 import InstallPwaBanner from './components/InstallPwaBanner';
+import InactiviteSession from './components/InactiviteSession';
 import Logo from './components/Logo';
 import i18n from './i18n';
 import api from './services/api';
@@ -71,8 +73,11 @@ var SignerActe = lazy(function() { return import('./pages/SignerActe'); });
 
 function RoutePrivee(props) {
   var auth = useAuth();
+  var loc = useLocation();
   if (auth.loading) return null;
   if (!auth.user) return <Navigate to="/login" />;
+  // Un superviseur n'a pas d'espace locataire/propriétaire : seul l'espace admin (consultation) lui est ouvert.
+  if (auth.user.role === 'superviseur' && !loc.pathname.startsWith('/admin')) return <Navigate to="/admin" replace />;
   return props.children;
 }
 
@@ -113,6 +118,7 @@ function App() {
           <InstallPwaBanner />
           <CookieBanner />
           <ChatbotWidget />
+          <InactiviteSession />
   <Suspense fallback={
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', fontFamily: 'var(--font-body)' }}>
      <div style={{ textAlign: 'center' }}>
@@ -145,6 +151,7 @@ function App() {
           <Route path="/login-telephone" element={<LoginTelephone />} />
           <Route path="/proprietaire/:id" element={<ProfilPublic />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/auth/google/profil" element={<GoogleProfil />} />
           <Route path="/admin/2fa" element={<Login2FA />} />
           <Route path="/cgu" element={<CGU />} />
           <Route path="/confidentialite" element={<Confidentialite />} />

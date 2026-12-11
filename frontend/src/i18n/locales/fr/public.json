@@ -512,6 +512,13 @@
     "titre": "Connectez-vous",
     "sousTitre": "Accédez à votre espace Werdhe",
     "continuerGoogle": "Continuer avec Google",
+    "erreursGoogle": {
+      "google": "La connexion avec Google a échoué. Réessayez.",
+      "google_email": "Votre adresse Google n'est pas vérifiée : vérifiez-la auprès de Google ou connectez-vous par e-mail.",
+      "suspendu": "Compte suspendu. Contactez le support.",
+      "superviseur": "Ce compte se connecte uniquement par e-mail, mot de passe et code de vérification.",
+      "serveur": "Une erreur est survenue. Réessayez dans un instant."
+    },
     "continuerTelephone": "Continuer par téléphone",
     "ouParEmail": "ou par email",
     "champEmail": "Email",
@@ -521,6 +528,8 @@
     "placeholderMotDePasse": "Votre mot de passe",
     "seSouvenir": "Se souvenir de moi",
     "connexionEnCours": "Connexion...",
+    "compteCreeProprietaire": "Votre compte propriétaire est créé",
+    "compteCreeLocataire": "Votre compte locataire est créé",
     "seConnecter": "Se connecter",
     "pasDeCompte": "Pas encore de compte ?",
     "creerCompteGratuit": "Créer un compte gratuit",
@@ -715,6 +724,36 @@
     "reinitialiser": "Réinitialiser mon mot de passe",
     "retourConnexion": "Retour à la connexion"
   },
+    "googleProfil": {
+      "chargement": "Vérification en cours…",
+      "titre": "Quel est votre profil ?",
+      "texte": "Aucun compte Werdhè n'est lié à cette adresse. Choisissez votre profil pour créer votre compte.",
+      "roles": {
+        "proprietaire": {
+          "titre": "Propriétaire",
+          "desc": "Je loue un ou plusieurs logements et je veux suivre mes biens et mes loyers."
+        },
+        "locataire": {
+          "titre": "Locataire",
+          "desc": "Je loue un logement et je veux suivre mon loyer et recevoir mes quittances."
+        }
+      },
+      "mention": "Aucun compte n'est créé tant que vous n'avez pas choisi votre profil.",
+      "choisirProfil": "Choisissez un profil pour continuer",
+      "creerProprietaire": "Créer mon compte propriétaire",
+      "creerLocataire": "Créer mon compte locataire",
+      "creation": "Création du compte…",
+      "annuler": "Annuler",
+      "autreCompte": "Utiliser un autre compte",
+      "expireTitre": "Session expirée",
+      "expire": "La session a expiré, reconnectez-vous avec Google.",
+      "retourConnexion": "Retour à la connexion",
+      "compteExistantTitre": "Un compte existe déjà",
+      "compteExistantTexte": "Un compte Werdhè existe déjà avec cette adresse. Connectez-vous pour y accéder.",
+      "compteCreeProprietaire": "Votre compte propriétaire est créé",
+      "compteCreeLocataire": "Votre compte locataire est créé",
+      "erreur": "Impossible de créer le compte. Réessayez."
+    },
   "authCallback": {
     "connexionEchouee": "Connexion Google échouée. Réessayez.",
     "bienvenue": "Bienvenue {{prenom}} !",

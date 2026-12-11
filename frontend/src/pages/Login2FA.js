@@ -63,7 +63,7 @@ export default function Login2FA() {
         localStorage.setItem('user',  JSON.stringify(res.data.user));
         if (auth.login) auth.login(res.data.user, res.data.token);
         toast.success(t('login2fa.connexionReussie'));
-        navigate('/dashboard');
+        navigate(res.data.user && res.data.user.role === 'superviseur' ? '/admin' : '/dashboard');
       })
       .catch(function(err) {
         toast.error(err.response && err.response.data ? err.response.data.erreur : t('login2fa.codeInvalide'));

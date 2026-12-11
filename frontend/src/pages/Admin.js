@@ -9,11 +9,12 @@ import {
   BarChart3, Users, Home, CalendarCheck, CreditCard, Ticket, Newspaper, ScrollText, Bell,
   UserPlus, Wallet, HelpCircle, KeyRound, Building2, CheckCircle2, DoorOpen, Clock,
   ClipboardList, Star, Zap, AlertTriangle, Trash2, RefreshCw, LayoutDashboard, Search,
-  Lock, Ban, Unlock, Pause, Play, FileText, Flag, Download, EyeOff, Eye, MessageSquare, Pin, PinOff, Check,
+  Lock, Ban, Unlock, Pause, Play, FileText, Flag, Download, EyeOff, Eye, MessageSquare, Pin, PinOff, Check, ShieldCheck,
 } from 'lucide-react';
 import Logo from '../components/Logo';
 import PanneauAbonnement, { BadgeSource } from '../components/admin/PanneauAbonnement';
 import DemandesAbonnement from '../components/admin/DemandesAbonnement';
+import Superviseurs from '../components/admin/Superviseurs';
 
 var GNF = function(n) { return new Intl.NumberFormat('fr-FR').format(n) + ' GNF'; };
 
@@ -22,6 +23,13 @@ export default function Admin() {
   var auth      = useAuth();
   var user      = auth.user;
   var t         = useTranslation('admin').t;
+
+  // Superviseur : mêmes écrans en consultation seule. Les droits viennent du serveur (/admin/moi),
+  // qui reste le seul garde : ici on ne fait qu'adapter l'affichage.
+  var estSuperviseur = !!(user && user.role === 'superviseur');
+  var [droits, setDroits] = useState(null);
+  var perms = (droits && droits.permissions) || { voir_coordonnees: false, voir_revenus: false, voir_documents: false };
+  var peut = function(k) { return !estSuperviseur || !!perms[k]; };
 
   var [onglet, setOnglet]           = useState('stats');
   var [stats, setStats]             = useState(null);
@@ -60,7 +68,7 @@ export default function Admin() {
   var [reponses, setReponses] = useState({});
 
   useEffect(function() {
-    if (user && user.role !== 'admin') {
+    if (user && user.role !== 'admin' && user.role !== 'superviseur') {
       navigate('/dashboard');
       return;
     }
@@ -101,21 +109,33 @@ export default function Admin() {
 }, [autoRefresh]);
 
   function charger() {
-    Promise.all([
+    var moi = estSuperviseur
+      ? api.get('/admin/moi').then(function(r) { return r.data; }).catch(function() { return null; })
+      : Promise.resolve(null);
+    moi.then(function(m) {
+    if (m) setDroits(m);
+    var P = estSuperviseur ? ((m && m.permissions) || {}) : { voir_coordonnees: true, voir_revenus: true, voir_documents: true };
+    // Un superviseur ne demande pas ce qui lui est fermé (le serveur le refuserait de toute façon).
+    var lire = function(url, vide, autorise) {
+      if (autorise === false) return Promise.resolve({ data: vide });
+      return api.get(url).catch(function() { return { data: vide }; });
+    };
+    return Promise.all([
       api.get('/admin/stats').catch(function(err) { console.error('[Admin] /admin/stats:', err.message); return { data: null }; }),
       api.get('/admin/users').catch(function(err) { console.error('[Admin] /admin/users:', err.message); return { data: { users: [] } }; }),
       api.get('/admin/logements').catch(function(err) { console.error('[Admin] /admin/logements:', err.message); return { data: { logements: [] } }; }),
       api.get('/admin/reservations').catch(function(err) { console.error('[Admin] /admin/reservations:', err.message); return { data: { reservations: [] } }; }),
-      api.get('/admin/preavis').catch(function() { return { data: { preavis: [] } }; }),
-      api.get('/admin/revenus').catch(function() { return { data: null }; }),
-      api.get('/alertes').catch(function() { return { data: { alertes: [] } }; }),
-      api.get('/admin/codes-promo').catch(function() { return { data: { codes: [] } }; }),
-      api.get('/admin/logs').catch(function() { return { data: { logs: [] } }; }),
-      api.get('/blog/admin/tous').catch(function() { return { data: { articles: [] } }; }),
-      api.get('/admin/documents').catch(function() { return { data: { documents: [] } }; }),
-      api.get('/admin/signalements').catch(function() { return { data: { signalements: [] } }; }),
-      api.get('/avis/admin/liste').catch(function() { return { data: { avis: [], compte: { en_attente: 0, approuve: 0, masque: 0 } } }; }),
-    ]).then(function(results) {
+      lire('/admin/preavis', { preavis: [] }),
+      lire('/admin/revenus', null, P.voir_revenus),
+      lire('/alertes', { alertes: [] }, !estSuperviseur),
+      lire('/admin/codes-promo', { codes: [] }, !estSuperviseur),
+      lire('/admin/logs', { logs: [] }),
+      lire('/blog/admin/tous', { articles: [] }, !estSuperviseur),
+      lire('/admin/documents', { documents: [] }, P.voir_documents),
+      lire('/admin/signalements', { signalements: [] }),
+      lire('/avis/admin/liste', { avis: [], compte: { en_attente: 0, approuve: 0, masque: 0 } }, !estSuperviseur),
+    ]);
+    }).then(function(results) {
       setStats(results[0].data);
       setUsers(results[1].data.users || []);
       setLogements(results[2].data.logements || []);
@@ -275,7 +295,16 @@ var NAV = [
   { id: 'blog',         label: t('admin.nav.blog'),         icon: Newspaper },
   { id: 'logs',         label: t('admin.nav.logs'),         icon: ScrollText },
   { id: 'alertes',      label: t('admin.nav.alertes'),      icon: Bell },
-];
+  { id: 'superviseurs', label: t('admin.nav.superviseurs'), icon: ShieldCheck },
+].filter(function(n) {
+  // Superviseur : jamais d'abonnements, avis, promos, blog, alertes ni de gestion des superviseurs ;
+  // Finances et Documents seulement si l'administrateur les a ouverts.
+  if (!estSuperviseur) return true;
+  if (['abonnements', 'avis', 'promos', 'blog', 'alertes', 'superviseurs'].indexOf(n.id) !== -1) return false;
+  if (n.id === 'revenus') return !!perms.voir_revenus;
+  if (n.id === 'documents') return !!perms.voir_documents;
+  return true;
+});
 
   var cfgStatuts = {
     en_attente:         { label: t('admin.statutsReservation.enAttente'),     color: 'var(--warn)', bg: 'var(--warn-soft)' },
@@ -308,7 +337,7 @@ var NAV = [
       <div className="admin-sidebar" style={{ width: 220, background: '#1B2B22', minHeight: '100vh', padding: '0', flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: '20px 16px', borderBottom: '0.5px solid rgba(255,255,255,0.1)' }}>
           <Logo size={26} showText={true} darkBg={true} />
-          <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 11, marginTop: 3 }}>{t('admin.sidebar.panneauAdmin')}</div>
+          <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 11, marginTop: 3 }}>{estSuperviseur ? t('admin.sidebar.panneauSuperviseur') : t('admin.sidebar.panneauAdmin')}</div>
           <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
             <div style={{ width: 8, height: 8, background: 'var(--green)', borderRadius: '50%' }} />
             <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 11 }}>{t('admin.sidebar.syncInfo')}</span>
@@ -336,15 +365,27 @@ var NAV = [
             style={{ width: '100%', background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.7)', border: 'none', borderRadius: 8, padding: '8px 0', fontSize: 12, cursor: 'pointer', marginBottom: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
             <RefreshCw size={13} strokeWidth={1.8} /> {t('admin.sidebar.actualiserMaintenant')}
           </button>
-          <button onClick={function() { navigate('/dashboard'); }}
+          <button onClick={function() { if (estSuperviseur) { auth.logout(); navigate('/'); } else { navigate('/dashboard'); } }}
             style={{ width: '100%', background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.5)', border: 'none', borderRadius: 8, padding: '8px 0', fontSize: 12, cursor: 'pointer' }}>
-            {t('admin.sidebar.retourDashboard')}
+            {estSuperviseur ? t('admin.sidebar.deconnexion') : t('admin.sidebar.retourDashboard')}
           </button>
         </div>
       </div>
 
       {/* ── CONTENU ───────────────────────────────────────────── */}
       <div style={{ flex: 1, padding: 'clamp(12px, 3vw, 24px)', overflowY: 'auto', width: '100%', minWidth: 0 }}>
+  {estSuperviseur && (
+    <div role="note" style={{ background: 'var(--info-soft)', color: 'var(--info)', borderRadius: 10, padding: '10px 14px', marginBottom: 14, fontSize: 13, lineHeight: 1.5, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      <Eye size={16} strokeWidth={1.8} />
+      <strong>{t('admin.superviseur.bandeauTitre')}</strong>
+      <span>{t('admin.superviseur.bandeauTexte')}</span>
+      <span style={{ marginLeft: 'auto', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        {[['voir_coordonnees', 'coordonnees'], ['voir_revenus', 'revenus'], ['voir_documents', 'documents']].map(function(c) {
+          return <span key={c[0]} style={{ background: 'var(--bg-secondary)', borderRadius: 999, padding: '2px 10px', fontSize: 11, fontWeight: 600, color: perms[c[0]] ? 'var(--green)' : 'var(--text-muted)' }}>{t('admin.superviseur.' + c[1])} : {perms[c[0]] ? t('admin.superviseur.ouvert') : t('admin.superviseur.masque')}</span>;
+        })}
+      </span>
+    </div>
+  )}
   {/* Menu mobile admin */}
   <div style={{ display: 'none' }} className="admin-mobile-menu">
     <div style={{ background: '#1B2B22', padding: '12px 16px', display: 'flex', gap: 8, overflowX: 'auto', marginBottom: 16, borderRadius: 8 }}>
@@ -407,9 +448,9 @@ var NAV = [
     {[
       { label: t('admin.stats.kpi.inscriptionsAujourdhui'), val: liveData.inscriptions_aujourdhui, icon: UserPlus, color: 'var(--green)', bg: 'var(--green-light)' },
       { label: t('admin.stats.kpi.candidaturesAujourdhui'), val: liveData.candidatures_aujourdhui, icon: CalendarCheck, color: 'var(--green)', bg: 'var(--green-light)' },
-      { label: t('admin.stats.kpi.paiementsAujourdhui'),    val: liveData.paiements_aujourdhui.nb, icon: CreditCard, color: 'var(--green)', bg: 'var(--green-light)' },
-      { label: t('admin.stats.kpi.volumeAujourdhui'),       val: new Intl.NumberFormat('fr-FR').format(liveData.paiements_aujourdhui.total) + ' GNF', icon: Wallet, color: 'var(--green)', bg: 'var(--green-light)' },
-    ].map(function(k, i) {
+      { label: t('admin.stats.kpi.paiementsAujourdhui'),    val: liveData.paiements_aujourdhui ? liveData.paiements_aujourdhui.nb : null, icon: CreditCard, color: 'var(--green)', bg: 'var(--green-light)', masque: !liveData.paiements_aujourdhui },
+      { label: t('admin.stats.kpi.volumeAujourdhui'),       val: liveData.paiements_aujourdhui ? new Intl.NumberFormat('fr-FR').format(liveData.paiements_aujourdhui.total) + ' GNF' : null, icon: Wallet, color: 'var(--green)', bg: 'var(--green-light)', masque: !liveData.paiements_aujourdhui },
+    ].filter(function(k) { return !k.masque; }).map(function(k, i) {
       return (
         <div key={i} style={{ background: k.bg, borderRadius: 12, padding: '14px 16px', borderLeft: '4px solid ' + k.color }}>
           <div style={{ marginBottom: 6 }}><k.icon size={22} strokeWidth={1.5} color={k.color} /></div>
@@ -486,8 +527,8 @@ var NAV = [
                 { label: t('admin.stats.kpiPrincipaux.logementsLoues'),   val: stats.logements_loues,     icon: CheckCircle2, color: 'var(--green)', bg: 'var(--green-light)' },
                 { label: t('admin.stats.kpiPrincipaux.reservations'),      val: stats.total_reservations,  icon: CalendarCheck, color: 'var(--green)', bg: 'var(--green-light)' },
                 { label: t('admin.stats.kpiPrincipaux.locationsActives'), val: stats.total_confirmees,    icon: DoorOpen, color: 'var(--green)', bg: 'var(--green-light)' },
-                { label: t('admin.stats.kpiPrincipaux.revenus'),      val: GNF(stats.revenus_plateforme || 0), icon: Wallet, color: 'var(--green)', bg: 'var(--green-light)' },
-              ].map(function(s, i) {
+                { label: t('admin.stats.kpiPrincipaux.revenus'),      val: GNF(stats.revenus_plateforme || 0), icon: Wallet, color: 'var(--green)', bg: 'var(--green-light)', masque: !peut('voir_revenus') },
+              ].filter(function(k) { return !k.masque; }).map(function(s, i) {
                 return (
                   <div key={i} style={{ background: s.bg, borderRadius: 12, padding: 16, borderLeft: '4px solid ' + s.color }}>
                     <div style={{ marginBottom: 6 }}><s.icon size={24} strokeWidth={1.5} color={s.color} /></div>
@@ -662,20 +703,20 @@ var NAV = [
                       <span style={{ background: roleColor + '20', color: roleColor, borderRadius: 16, padding: '3px 12px', fontSize: 11, fontWeight: 700 }}>
                         {u.role}
                       </span>
-                      {(u.role === 'proprietaire' || u.role === 'les_deux') && (
+                      {(u.role === 'proprietaire' || u.role === 'les_deux') && !estSuperviseur && (
                         <button onClick={function() { setPanneauUserId(u.id); }}
                           style={{ padding: '6px 12px', borderRadius: 8, border: '0.5px solid var(--green-border)', background: 'var(--bg-secondary)', color: 'var(--green)', fontSize: 11, cursor: 'pointer', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           <CreditCard size={12} strokeWidth={2} /> Abonnement
                         </button>
                       )}
-                      {u.role !== 'admin' && (
+                      {u.role !== 'admin' && !estSuperviseur && (
                         <button onClick={function() { suspendreUser(u.id, u.suspendu); }}
                           style={{ padding: '6px 12px', borderRadius: 8, border: u.suspendu ? '0.5px solid var(--green-border)' : '0.5px solid var(--danger)', background: u.suspendu ? 'var(--green-light)' : 'var(--danger-soft)', color: u.suspendu ? 'var(--green)' : 'var(--danger)', fontSize: 11, cursor: 'pointer', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           {u.suspendu ? <CheckCircle2 size={12} strokeWidth={2} /> : <Ban size={12} strokeWidth={2} />}
                           {u.suspendu ? t('admin.users.reactiver') : t('admin.users.suspendre')}
                         </button>
                       )}
-                      {u.abonnement_bloque && (
+                      {u.abonnement_bloque && !estSuperviseur && (
                         <button onClick={function() { debloquerAbonnement(u.id); }}
                           style={{ padding: '6px 12px', borderRadius: 8, border: '0.5px solid #FFCC80', background: 'var(--warn-soft)', color: 'var(--warn)', fontSize: 11, cursor: 'pointer', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           <Unlock size={12} strokeWidth={2} /> {t('admin.users.debloquer')}
@@ -724,12 +765,13 @@ var NAV = [
                       <span style={{ background: l.statut === 'loue' ? 'var(--green-light)' : 'var(--info-soft)', color: l.statut === 'loue' ? 'var(--green)' : 'var(--info)', borderRadius: 16, padding: '3px 10px', fontSize: 11, fontWeight: 700 }}>
                         {l.statut}
                       </span>
-                      {!l.verifie && (
+                      {!l.verifie && !estSuperviseur && (
                         <button onClick={function() { verifierLogement(l.id); }}
                           style={{ padding: '6px 12px', borderRadius: 8, background: 'var(--green)', color: '#fff', border: 'none', fontSize: 11, cursor: 'pointer', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           <CheckCircle2 size={12} strokeWidth={2} /> {t('admin.logements.verifier')}
                         </button>
                       )}
+                      {!estSuperviseur && (<>
                       <button onClick={function() { masquerLogement(l.id); }}
                         style={{ padding: '6px 12px', borderRadius: 8, border: '0.5px solid var(--border)', background: 'var(--bg-secondary)', fontSize: 11, cursor: 'pointer', fontWeight: 600, color: l.masque ? 'var(--green)' : 'var(--warn)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                         {l.masque ? <Eye size={12} strokeWidth={2} /> : <EyeOff size={12} strokeWidth={2} />}
@@ -739,6 +781,7 @@ var NAV = [
                         style={{ padding: '6px 12px', borderRadius: 8, background: 'var(--danger-soft)', color: 'var(--danger)', border: '0.5px solid var(--danger)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
                         <Trash2 size={14} strokeWidth={1.8} />
                       </button>
+                      </>)}
                     </div>
                   </div>
                 );
@@ -783,7 +826,7 @@ var NAV = [
                         <td style={{ padding: '10px 14px', fontWeight: 600, color: 'var(--text-primary)' }}>{r.locataire_prenom} {r.locataire_nom}</td>
                         <td style={{ padding: '10px 14px', color: 'var(--text-secondary)' }}>{r.logement_titre}</td>
                         <td style={{ padding: '10px 14px', color: 'var(--text-muted)', fontSize: 12 }}>{r.prop_prenom} {r.prop_nom}</td>
-                        <td style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--green)' }}>{GNF(r.montant_total || 0)}</td>
+                        <td style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--green)' }}>{r.montant_total == null && estSuperviseur ? '—' : GNF(r.montant_total || 0)}</td>
                         <td style={{ padding: '10px 14px' }}>
                           <span style={{ background: cfg.bg, color: cfg.color, borderRadius: 16, padding: '3px 10px', fontSize: 11, fontWeight: 700 }}>
                             {cfg.label}
@@ -1236,6 +1279,10 @@ var NAV = [
 )}
 
 {/* ═══ LOGS AUDIT ══════════════════════════════════════════ */}
+{onglet === 'superviseurs' && !estSuperviseur && (
+  <Superviseurs />
+)}
+
 {onglet === 'logs' && (
   <div>
     <div style={{ marginBottom: 20 }}>
@@ -1451,6 +1498,7 @@ var NAV = [
             <span style={{ background: couleur + '20', color: couleur, borderRadius: 16, padding: '3px 10px', fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
               {s.statut}
             </span>
+            {!estSuperviseur && (
             <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
               {s.statut !== 'en_cours' && s.statut !== 'resolu' && (
                 <button onClick={function() { traiterSignalement(s.id, 'en_cours'); }}
@@ -1471,6 +1519,7 @@ var NAV = [
                 </button>
               )}
             </div>
+            )}
           </div>
         );
       })}

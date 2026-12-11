@@ -512,6 +512,13 @@
     "titre": "Log in",
     "sousTitre": "Access your Werdhe account",
     "continuerGoogle": "Continue with Google",
+    "erreursGoogle": {
+      "google": "Google sign-in failed. Please try again.",
+      "google_email": "Your Google address is not verified: verify it with Google or sign in by e-mail.",
+      "suspendu": "Account suspended. Please contact support.",
+      "superviseur": "This account signs in only with e-mail, password and a verification code.",
+      "serveur": "Something went wrong. Please try again in a moment."
+    },
     "continuerTelephone": "Continue with phone",
     "ouParEmail": "or with email",
     "champEmail": "Email",
@@ -521,6 +528,8 @@
     "placeholderMotDePasse": "Your password",
     "seSouvenir": "Remember me",
     "connexionEnCours": "Logging in...",
+    "compteCreeProprietaire": "Your landlord account has been created",
+    "compteCreeLocataire": "Your tenant account has been created",
     "seConnecter": "Log in",
     "pasDeCompte": "Don't have an account yet?",
     "creerCompteGratuit": "Create a free account",
@@ -715,6 +724,36 @@
     "reinitialiser": "Reset my password",
     "retourConnexion": "Back to login"
   },
+    "googleProfil": {
+      "chargement": "Checking…",
+      "titre": "What is your profile?",
+      "texte": "No Werdhè account is linked to this address. Choose your profile to create your account.",
+      "roles": {
+        "proprietaire": {
+          "titre": "Landlord",
+          "desc": "I rent out one or more properties and want to track my properties and rent."
+        },
+        "locataire": {
+          "titre": "Tenant",
+          "desc": "I rent a home and want to track my rent and receive my receipts."
+        }
+      },
+      "mention": "No account is created until you have chosen your profile.",
+      "choisirProfil": "Choose a profile to continue",
+      "creerProprietaire": "Create my landlord account",
+      "creerLocataire": "Create my tenant account",
+      "creation": "Creating your account…",
+      "annuler": "Cancel",
+      "autreCompte": "Use another account",
+      "expireTitre": "Session expired",
+      "expire": "The session has expired, sign in with Google again.",
+      "retourConnexion": "Back to sign in",
+      "compteExistantTitre": "An account already exists",
+      "compteExistantTexte": "A Werdhè account already exists with this address. Sign in to access it.",
+      "compteCreeProprietaire": "Your landlord account has been created",
+      "compteCreeLocataire": "Your tenant account has been created",
+      "erreur": "Could not create the account. Please try again."
+    },
   "authCallback": {
     "connexionEchouee": "Google sign-in failed. Please try again.",
     "bienvenue": "Welcome {{prenom}}!",
