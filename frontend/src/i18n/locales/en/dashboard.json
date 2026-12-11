@@ -1152,7 +1152,8 @@
       "paye": "Paid",
       "nonPaye": "Unpaid",
       "enRetard": "Overdue",
-      "enAttente": "Pending"
+      "enAttente": "Pending",
+      "declare": "To check"
     },
     "locataire": {
       "titre": "My payments",
@@ -1185,12 +1186,19 @@
       "loyerMensuel": "Monthly rent",
       "situation": "Status",
       "payeCeMois": "Paid this month",
-      "retardJours": "Overdue: {{jours}} days",
+      "retardJours_one": "Late: {{count}} day",
+      "retardJours_other": "Late: {{count}} days",
       "nonPaye": "Unpaid",
       "voirQuittance": "View receipt",
       "contacter": "Contact",
       "enregistrerPaiement": "Record payment",
-      "relancer": "Send reminder"
+      "relancer": "Send reminder",
+      "relanceEnvoyee": "Reminder sent to {{prenom}} (e-mail and notification).",
+      "relanceErreur": "Could not send the reminder. Please try again.",
+      "relanceEnCours": "Sending…",
+      "relanceFaite": "Reminder sent ✓",
+      "relanceDeclare": "The tenant declared a payment: check it before sending a reminder.",
+      "declareAVerifier": "Payment declared, to check"
     },
     "modal": {
       "titre": "Record a payment",
@@ -1953,6 +1961,20 @@
     }
   },
   "paiementMobile": {
+    "situation": {
+      "retardTitre": "{{mois}} rent is overdue",
+      "retardTexte_one": "Your rent of {{montant}} for {{bien}} has not been received: {{count}} day late.",
+      "retardTexte_other": "Your rent of {{montant}} for {{bien}} has not been received: {{count}} days late.",
+      "chipRetard_one": "{{count}} day late",
+      "chipRetard_other": "{{count}} days late",
+      "aujourdhuiTitre": "{{mois}} rent is due today",
+      "aujourdhuiTexte": "Your rent of {{montant}} for {{bien}} is due today.",
+      "declareTitre": "{{mois}} payment declared: awaiting confirmation",
+      "declareTexte": "{{proprio}} must confirm your payment of {{montant}}. Your rent is not marked as paid until it is confirmed.",
+      "votrProprio": "Your landlord",
+      "regler": "Pay my rent",
+      "voirPaiement": "View my payment"
+    },
     "proprio": {
       "verifier": {
         "titre": "To verify",

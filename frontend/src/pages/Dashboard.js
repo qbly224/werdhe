@@ -11,6 +11,7 @@ import OngletPreavisComponent from '../components/OngletPreavis';
 import EtatDesLieux from '../components/EtatDesLieux';
 import ActesSignature from '../components/ActesSignature';
 import OngletPaiementsComponent from '../components/OngletPaiements';
+import SituationLoyer from '../components/paiement-mobile/SituationLoyer';
 import AbonnementOrangeMoney from '../components/AbonnementOrangeMoney';
 import PayerLoyer from '../components/paiement-mobile/PayerLoyer';
 import AVerifier from '../components/paiement-mobile/AVerifier';
@@ -215,6 +216,9 @@ function OngletOverviewLocataire(props) {
 
   return (
     <div>
+      {/* Situation du loyer du mois : en retard / à régler / paiement déclaré */}
+      <SituationLoyer onVoir={function() { setOnglet('/dashboard/paiements'); }} />
+
       {/* KPIs */}
       <div className="stats-grid-4" style={{ marginBottom: 24 }}>
         {[
@@ -2079,35 +2083,42 @@ function OngletPaiements(props) {
   return <PaiementsProprietaire stats={stats} />;
 }
 
-// Statut du loyer du mois en cours pour un bail. Un paiement se rattache au bail
-// (reservation_id) ; seuls ceux du mois comptent : payé s'il existe un paiement
-// complet ce mois-ci, en retard si un paiement est en attente, impayé sinon.
-function statutLoyerDuMois(paiements, reservationId) {
+// Statut du loyer du mois en cours pour un bail (même règle que le serveur : « loyerService »).
+// Le loyer est payable le 1er du mois (ou à la date de début du bail s'il commence en cours de mois).
+//   paye      : paiement complet / confirmé ce mois-ci
+//   declare   : paiement mobile déclaré par le locataire, pas encore confirmé (jamais compté comme payé)
+//   en_retard : rien de payé et l'échéance est dépassée (jours = jours de retard)
+//   impaye    : rien de payé, échéance aujourd'hui
+function statutLoyerDuMois(paiements, reservationId, dateDebutBail) {
   var maintenant = new Date();
   var moisCourant = maintenant.getFullYear() * 12 + maintenant.getMonth();
   var duBail = (paiements || []).filter(function(p) {
     return reservationId && String(p.reservation_id) === String(reservationId);
   });
-  // Un paiement mobile CONFIRMÉ couvre [periode_debut, periode_debut + nb_mois[. Une déclaration
-  // non confirmée (« declare ») ou contestée ne compte jamais comme payée.
-  var couvertParMobile = duBail.some(function(p) {
-    if (p.mode_paiement !== 'mobile_money_declare' || p.statut !== 'confirme') return false;
-    var debut = String(p.periode_debut_txt || p.periode_debut || '').slice(0, 7);
-    if (!/^\d{4}-\d{2}$/.test(debut)) return false;
-    var n = parseInt(debut.slice(0, 4), 10) * 12 + parseInt(debut.slice(5, 7), 10) - 1;
-    return moisCourant >= n && moisCourant < n + (p.nb_mois || 1);
-  });
+  // Mois couverts par un paiement mobile : [periode_debut, periode_debut + nb_mois[
+  function couvertParMobile(statut) {
+    return duBail.some(function(p) {
+      if (p.mode_paiement !== 'mobile_money_declare' || p.statut !== statut) return false;
+      var debut = String(p.periode_debut_txt || p.periode_debut || '').slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(debut)) return false;
+      var n = parseInt(debut.slice(0, 4), 10) * 12 + parseInt(debut.slice(5, 7), 10) - 1;
+      return moisCourant >= n && moisCourant < n + (p.nb_mois || 1);
+    });
+  }
   var duMois = duBail.filter(function(p) {
     if (p.mode_paiement === 'mobile_money_declare') return false;
     var d = new Date(p.date_paiement || p.created_at);
     return d.getFullYear() === maintenant.getFullYear() && d.getMonth() === maintenant.getMonth();
   });
-  if (couvertParMobile || duMois.some(function(p) { return p.statut === 'complete'; })) return { statut: 'paye', jours: 0 };
-  var attente = duMois.filter(function(p) { return p.statut === 'en_attente'; })[0];
-  if (attente) {
-    return { statut: 'en_retard', jours: Math.max(0, Math.floor((maintenant - new Date(attente.created_at)) / 86400000)) };
+  if (couvertParMobile('confirme') || duMois.some(function(p) { return p.statut === 'complete'; })) return { statut: 'paye', jours: 0 };
+  if (couvertParMobile('declare')) return { statut: 'declare', jours: 0 };
+  var jourEcheance = 1;
+  var debutBail = dateDebutBail ? new Date(dateDebutBail) : null;
+  if (debutBail && !isNaN(debutBail) && debutBail.getFullYear() === maintenant.getFullYear() && debutBail.getMonth() === maintenant.getMonth()) {
+    jourEcheance = debutBail.getDate();
   }
-  return { statut: 'impaye', jours: 0 };
+  var jours = maintenant.getDate() - jourEcheance;
+  return jours > 0 ? { statut: 'en_retard', jours: jours } : { statut: 'impaye', jours: 0 };
 }
 
 function PaiementsProprietaire(props) {
@@ -2119,6 +2130,7 @@ function PaiementsProprietaire(props) {
   var [processing, setProcessing] = useState(false);
   var [done, setDone] = useState(false);
   var [biensList, setBiensList] = useState(null);
+  var [relances, setRelances] = useState({});   // reservation_id -> 'envoi' | 'ok'
   var PAY_MODES = [
     { id: 'om', label: t('ongletPaiementsDash.payModes.om.label'), sub: t('ongletPaiementsDash.payModes.om.sub'), color: '#FF6600', text: '#fff', abbr: 'OM', bientot: true },
     { id: 'mtn', label: t('ongletPaiementsDash.payModes.mtn.label'), sub: t('ongletPaiementsDash.payModes.mtn.sub'), color: '#FFCC00', text: 'var(--text-primary)', abbr: 'MM', bientot: true },
@@ -2131,7 +2143,7 @@ function PaiementsProprietaire(props) {
     var bl = (stats.logements || []).filter(function(l) { return l.statut === 'loue'; }).map(function(l) {
       var resaActive = (stats.reservations || []).find(function(r) { return String(r.logement_id) === String(l.id) && r.statut === 'confirmee'; });
       var etat = resaActive
-        ? statutLoyerDuMois(stats.paiements, resaActive.id)
+        ? statutLoyerDuMois(stats.paiements, resaActive.id, resaActive.date_debut)
         : { statut: 'impaye', jours: 0 };
       return {
         id:            l.id,
@@ -2148,6 +2160,21 @@ function PaiementsProprietaire(props) {
     setBiensList(bl);
   }, [stats]);
   if (!biensList) return null;
+  // Relance du locataire : e-mail + notification dans son espace (une relance par bail et par 24 h, contrôlée par le serveur)
+  function relancer(b) {
+    if (!b.reservation_id || relances[b.reservation_id] === 'envoi') return;
+    setRelances(function(r) { var n = Object.assign({}, r); n[b.reservation_id] = 'envoi'; return n; });
+    api.post('/relances/relancer', { reservation_id: b.reservation_id })
+      .then(function(res) {
+        toast.success(t('ongletPaiementsDash.proprio.relanceEnvoyee', { prenom: res.data.locataire_prenom }));
+        setRelances(function(r) { var n = Object.assign({}, r); n[b.reservation_id] = 'ok'; return n; });
+      })
+      .catch(function(err) {
+        var d = err.response && err.response.data;
+        toast.error((d && d.erreur) || t('ongletPaiementsDash.proprio.relanceErreur'));
+        setRelances(function(r) { var n = Object.assign({}, r); if (d && d.code === 'deja_relance') n[b.reservation_id] = 'ok'; else delete n[b.reservation_id]; return n; });
+      });
+  }
   function ouvrirModal(b) { setModal(b); setSelectedMode('cash'); setProcessing(false); setDone(false); }
   function fermerModal() { setModal(null); setDone(false); }
   function confirmerPaiement() {
@@ -2201,7 +2228,7 @@ function PaiementsProprietaire(props) {
   var tauxRecouv = totalAttendu > 0 ? Math.round(totalPercu / totalAttendu * 100) : 0;
   var moisActuel = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
   var filtered = filterStatut === 'tous' ? biensList : biensList.filter(function(b) { return b.statut === filterStatut; });
-  var SCFG = { paye: { label: t('ongletPaiementsDash.statuts.paye'), bg: 'var(--green-light)', color: 'var(--green)', border: 'var(--green-border)', bar: 'var(--green)' }, impaye: { label: t('ongletPaiementsDash.statuts.nonPaye'), bg: 'var(--danger-soft)', color: 'var(--danger)', border: 'var(--danger)', bar: 'var(--danger)' }, en_retard: { label: t('ongletPaiementsDash.statuts.enRetard'), bg: 'var(--warn-soft)', color: 'var(--warn)', border: 'var(--warn)', bar: '#C8860A' } };
+  var SCFG = { paye: { label: t('ongletPaiementsDash.statuts.paye'), bg: 'var(--green-light)', color: 'var(--green)', border: 'var(--green-border)', bar: 'var(--green)' }, impaye: { label: t('ongletPaiementsDash.statuts.nonPaye'), bg: 'var(--danger-soft)', color: 'var(--danger)', border: 'var(--danger)', bar: 'var(--danger)' }, en_retard: { label: t('ongletPaiementsDash.statuts.enRetard'), bg: 'var(--warn-soft)', color: 'var(--warn)', border: 'var(--warn)', bar: '#C8860A' }, declare: { label: t('ongletPaiementsDash.statuts.declare'), bg: 'var(--info-soft)', color: 'var(--info)', border: 'var(--info)', bar: 'var(--info)' } };
   return (
     <div style={{fontFamily: 'var(--font-body)'}}>
       <div style={{background:'#1B6B3A',borderRadius: '12px',padding:'14px 18px',marginBottom:'18px'}}>
@@ -2228,9 +2255,9 @@ function PaiementsProprietaire(props) {
           </div>
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px',marginBottom:'12px'}}>
             <div style={{background:'var(--surface-soft)',borderRadius:'8px',padding:'8px 10px'}}><div style={{fontSize:'10px',color:'var(--text-muted)'}}>{t('ongletPaiementsDash.proprio.loyerMensuel')}</div><div style={{fontSize:'14px',fontWeight:'700',color:'var(--green)'}}>{GNF(b.loyer)}</div></div>
-            <div style={{background:'var(--surface-soft)',borderRadius:'8px',padding:'8px 10px'}}><div style={{fontSize:'10px',color:'var(--text-muted)'}}>{t('ongletPaiementsDash.proprio.situation')}</div><div style={{fontSize:'13px',fontWeight:'600',color:s.color}}>{b.statut==='paye'?t('ongletPaiementsDash.proprio.payeCeMois'):b.statut==='en_retard'?t('ongletPaiementsDash.proprio.retardJours', { jours: b.jours }):t('ongletPaiementsDash.proprio.nonPaye')}</div></div>
+            <div style={{background:'var(--surface-soft)',borderRadius:'8px',padding:'8px 10px'}}><div style={{fontSize:'10px',color:'var(--text-muted)'}}>{t('ongletPaiementsDash.proprio.situation')}</div><div style={{fontSize:'13px',fontWeight:'600',color:s.color}}>{b.statut==='paye'?t('ongletPaiementsDash.proprio.payeCeMois'):b.statut==='en_retard'?t('ongletPaiementsDash.proprio.retardJours', { count: b.jours, jours: b.jours }):b.statut==='declare'?t('ongletPaiementsDash.proprio.declareAVerifier'):t('ongletPaiementsDash.proprio.nonPaye')}</div></div>
           </div>
-          {b.statut==='paye'?(<div style={{display:'flex',gap:'8px'}}><button type="button" style={{flex:1,background:'var(--surface-soft)',color:'var(--green)',border:'0.5px solid var(--green-border)',borderRadius: '8px',padding:'9px',fontSize:'13px',cursor:'pointer',fontWeight:'600'}}>{t('ongletPaiementsDash.proprio.voirQuittance')}</button><button type="button" style={{flex:1,background:'var(--surface-soft)',color:'var(--text-secondary)',border:'0.5px solid var(--border)',borderRadius: '8px',padding:'9px',fontSize:'13px',cursor:'pointer'}}>{t('ongletPaiementsDash.proprio.contacter')}</button></div>):(<div style={{display:'flex',gap:'8px'}}><button type="button" onClick={function(){ouvrirModal(b);}} style={{flex:2,background:'var(--green)',color:'#fff',border:'none',borderRadius: '8px',padding:'10px',fontSize:'13px',fontWeight:'700',cursor:'pointer'}}>{t('ongletPaiementsDash.proprio.enregistrerPaiement')}</button><button type="button" style={{flex:1,background:'var(--danger-soft)',color:'var(--danger)',border:'0.5px solid var(--danger)',borderRadius: '8px',padding:'10px',fontSize:'13px',cursor:'pointer',fontWeight:'600'}}>{t('ongletPaiementsDash.proprio.relancer')}</button></div>)}
+          {b.statut==='paye'?(<div style={{display:'flex',gap:'8px'}}><button type="button" style={{flex:1,background:'var(--surface-soft)',color:'var(--green)',border:'0.5px solid var(--green-border)',borderRadius: '8px',padding:'9px',fontSize:'13px',cursor:'pointer',fontWeight:'600'}}>{t('ongletPaiementsDash.proprio.voirQuittance')}</button><button type="button" style={{flex:1,background:'var(--surface-soft)',color:'var(--text-secondary)',border:'0.5px solid var(--border)',borderRadius: '8px',padding:'9px',fontSize:'13px',cursor:'pointer'}}>{t('ongletPaiementsDash.proprio.contacter')}</button></div>):(<div style={{display:'flex',gap:'8px'}}><button type="button" onClick={function(){ouvrirModal(b);}} style={{flex:2,background:'var(--green)',color:'#fff',border:'none',borderRadius: '8px',padding:'10px',fontSize:'13px',fontWeight:'700',cursor:'pointer'}}>{t('ongletPaiementsDash.proprio.enregistrerPaiement')}</button><button type="button" onClick={function(){relancer(b);}} disabled={!b.reservation_id||b.statut==='declare'||relances[b.reservation_id]==='envoi'||relances[b.reservation_id]==='ok'} title={b.statut==='declare'?t('ongletPaiementsDash.proprio.relanceDeclare'):undefined} style={{flex:1,minHeight:'44px',background:'var(--danger-soft)',color:'var(--danger)',border:'0.5px solid var(--danger)',borderRadius: '8px',padding:'10px',fontSize:'13px',cursor:(!b.reservation_id||b.statut==='declare'||relances[b.reservation_id])?'default':'pointer',fontWeight:'600',opacity:(b.statut==='declare'||relances[b.reservation_id]==='ok')?0.6:1}}>{relances[b.reservation_id]==='envoi'?t('ongletPaiementsDash.proprio.relanceEnCours'):relances[b.reservation_id]==='ok'?t('ongletPaiementsDash.proprio.relanceFaite'):t('ongletPaiementsDash.proprio.relancer')}</button></div>)}
         </div>);})}
       </div>
       <ParametresPaiementMobile />
@@ -2973,6 +3000,22 @@ function OngletAlertes() {
       .finally(function() { setLoading(false); });
   }, []);
 
+  // « Relancer » sur une alerte de loyer : envoie réellement la relance au locataire (e-mail + notification),
+  // puis seulement ensuite marque l'alerte comme traitée. Sans locataire Werdhe sur le bien, l'alerte reste ouverte.
+  function relancerAlerte(a) {
+    api.post('/relances/relancer', { logement_id: a.logement_id })
+      .then(function(res) {
+        toast.success(t('ongletPaiementsDash.proprio.relanceEnvoyee', { prenom: res.data.locataire_prenom }));
+        traiter(a.id, 'traitee');
+      })
+      .catch(function(err) {
+        var d = err.response && err.response.data;
+        toast.error((d && d.erreur) || t('ongletPaiementsDash.proprio.relanceErreur'));
+        // Déjà relancé aujourd'hui : l'alerte peut être considérée comme traitée.
+        if (d && d.code === 'deja_relance') traiter(a.id, 'traitee');
+      });
+  }
+
   function traiter(id, statut) {
     api.patch('/alertes/' + id, { statut: statut })
       .then(function() {
@@ -3009,7 +3052,7 @@ function OngletAlertes() {
               <div className="alerte-card-title">{a.titre}</div>
               <div className="alerte-card-sub">{a.description}</div>
             </div>
-            <button className="alerte-card-btn" onClick={function() { traiter(a.id, 'traitee'); }}>
+            <button className="alerte-card-btn" onClick={function() { if (a.type === 'loyer_retard' && a.logement_id) relancerAlerte(a); else traiter(a.id, 'traitee'); }}>
               {btnLabel}
             </button>
           </div>

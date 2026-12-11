@@ -61,6 +61,7 @@ const equipeRoutes = require('./routes/equipe');
 const supportRoutes = require('./routes/support');
 const chatbotRoutes = require('./routes/chatbot');
 const adminAbonnementsRoutes = require('./routes/adminAbonnements');
+const relancesLoyerRoutes = require('./routes/relancesLoyer');
 
 // ── Vérifier les variables d'environnement obligatoires ──────────
 var ENV_REQUISES = ['JWT_SECRET', 'DATABASE_URL'];
@@ -189,6 +190,7 @@ app.use('/logements',         photoRoutes);
 app.use('/reservations',      reservationRoutes);
 app.use('/paiements/mobile',  require('./routes/paiementsMobile'));
 app.use('/paiements',         paiementRoutes);
+app.use('/relances',          relancesLoyerRoutes);
 app.use('/localisation',      localisationRoutes);
 app.use('/documents',         documentRoutes);
 app.use('/locataires-manuels', locataireRoutes);

@@ -8,6 +8,7 @@ const resoudreProprietaireEffectif = require('../middleware/equipe');
 const { uploadCapturePaiement, uploaderCapturePaiement } = require('../services/cloudinaryService');
 const cfg = require('../config/paiementMobile');
 const svc = require('../services/paiementMobileService');
+const loyerService = require('../services/loyerService');
 
 // ═══════════════════════════════════════════════════════════════════
 // PAIEMENT MOBILE DÉCLARÉ (Orange Money / MTN Mobile Money)
@@ -122,9 +123,10 @@ router.get('/ecran/:reservationId', verifierToken, exigerLocataire, async (req, 
     if (!ctx || ctx.locataire_id !== req.user.id) return res.status(404).json({ erreur: 'Bail introuvable' });
     if (ctx.statut !== 'confirmee') return res.status(409).json({ erreur: 'Ce bail n\'est pas actif.' });
 
-    var [params, mois, decl, attente] = await Promise.all([
+    var [params, mois, situation, decl, attente] = await Promise.all([
       parametresDe(ctx.proprietaire_id),
       svc.premierMoisAPayer(ctx.id),
+      loyerService.situationLoyerDuMois(ctx.id, ctx),
       db.query(
         `SELECT id, statut, montant, operateur, nb_mois, to_char(periode_debut, 'YYYY-MM-DD') AS periode_debut, declare_le
            FROM paiements WHERE reservation_id = $1 AND mode_paiement = 'mobile_money_declare'
@@ -140,6 +142,7 @@ router.get('/ecran/:reservationId', verifierToken, exigerLocataire, async (req, 
       periode: mois ? { debut: mois.debut, libelle: svc.libellePeriode(mois.debut, 1) } : null,
       echeance: mois ? mois.debut : null, // le loyer est payable le 1er du mois
       tout_paye: !mois,
+      situation: situation,   // 'paye' | 'declare' | 'a_payer' | 'en_retard' (+ jours_retard)
       operateurs: operateursActifs(params),
       direct_actif: cfg.PAIEMENT_MOBILE_DIRECT_ACTIF,
       attente: attente.rows.map(function(a) { return a.operateur; }),
