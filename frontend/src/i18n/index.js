@@ -31,6 +31,11 @@ i18n.use(initReactI18next).init({
   returnEmptyString: false,
 });
 
+// La page déclare toujours la langue réellement affichée (lecteurs d'écran, navigateurs, traduction automatique).
+function declarerLangue(l) { try { document.documentElement.lang = l === 'en' ? 'en' : 'fr'; } catch (e) {} }
+declarerLangue(i18n.language);
+i18n.on('languageChanged', declarerLangue);
+
 export function changerLangue(langue) {
   i18n.changeLanguage(langue);
   try { localStorage.setItem('werdhe_langue', langue); } catch (e) {}

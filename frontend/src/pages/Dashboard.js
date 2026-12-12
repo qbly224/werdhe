@@ -4669,6 +4669,8 @@ function OngletParametres(props) {
   var [formMdp, setFormMdp] = useState({ ancien: '', nouveau: '', confirmer: '' });
   var [notifs, setNotifs] = useState({ email: true, sms: true, loyers: true, bails: true, pannes: false });
   var [langue, setLangue] = useState(i18n.language === 'en' ? 'en' : 'fr');
+  // Le choix proposé part toujours de la langue réellement active (et non d'une valeur gardée d'une ouverture précédente).
+  useEffect(function() { if (section === 'langue') setLangue(i18n.language === 'en' ? 'en' : 'fr'); }, [section]);
   var [saving, setSaving] = useState(false);
   var [scoreData, setScoreData] = useState(null);
   var [monAbonnement, setMonAbonnement] = useState(null);
@@ -5093,19 +5095,18 @@ function OngletParametres(props) {
       {section === 'langue' && (
         <div className="dash-form-card" style={{ maxWidth: 480 }}>
           <h3>{t('ongletParametres.langueInterface')}</h3>
-          {[{ code: 'fr', label: t('ongletParametres.langueFrGuinee'), flag: '🇬🇳' }, { code: 'fr-fr', label: t('ongletParametres.langueFrFrance'), flag: '🇫🇷' }, { code: 'en', label: 'English', flag: '🇬🇧' }].map(function(l) {
+          {[{ code: 'fr', label: 'Français' }, { code: 'en', label: 'English' }].map(function(l) {
             return (
               <div key={l.code} onClick={function() { setLangue(l.code); }}
                 style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 8, cursor: 'pointer', border: langue === l.code ? '2px solid var(--green)' : '1px solid var(--border)', background: langue === l.code ? 'var(--green-light)' : 'var(--bg-secondary)', marginBottom: 8, transition: 'all 0.15s' }}>
-                <span style={{ fontSize: 24 }}>{l.flag}</span>
-                <span style={{ fontSize: 14, fontWeight: langue === l.code ? 600 : 400 }}>{l.label}</span>
+                <span lang={l.code} style={{ fontSize: 14, fontWeight: langue === l.code ? 600 : 400 }}>{l.label}</span>
                 {langue === l.code && <Check size={16} strokeWidth={2} color="var(--green)" style={{ marginLeft: 'auto' }} />}
               </div>
             );
           })}
           <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
             <button className="btn-green" onClick={function() {
-              changerLangue(langue === 'fr-fr' ? 'fr' : langue);
+              changerLangue(langue);
               toast.success(t('ongletParametres.toastLangueSauvegardee'));
               setSection(null);
             }}>{t('ongletLocataires.form.sauvegarder')}</button>
