@@ -32,6 +32,7 @@ function optimiserImage(url, width, quality) {
 export default function Logements() {
   var navigate = useNavigate();
   var t = useTranslation('logements').t;
+  var tSeo = useTranslation('seo').t;
   var { user } = useAuth();
   var [searchParams] = useSearchParams();
   var [logements, setLogements]   = useState([]);
@@ -90,6 +91,7 @@ export default function Logements() {
 
   return (
     <div style={{ fontFamily: 'var(--font-body)', background: '#F7F8F7', minHeight: '100vh' }}>
+      <SEO titre={tSeo('logements.titre')} description={tSeo('logements.description')} />
       <SiteHeader />
 
       {/* HERO PHOTOGRAPHIQUE */}

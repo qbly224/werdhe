@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
+import { SITE_URL } from '../config/site';
 import api from '../services/api';
 import { Sparkles, ArrowRight, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -53,7 +54,7 @@ export default function Estimation() {
       <SEO
         titre={t('estimation.seoTitre')}
         description={t('estimation.seoDescription')}
-        url="https://werdhe.com/estimation"
+        url={SITE_URL + '/estimation'}
       />
 
       <SiteHeader />

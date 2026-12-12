@@ -1,6 +1,7 @@
 /* eslint-disable */
 import { useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
+import { SITE_URL } from '../config/site';
 import { ChevronLeft, Shield, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SiteHeader from '../components/SiteHeader';
@@ -23,7 +24,7 @@ export default function Confidentialite() {
       <SEO
         titre={t('confidentialite.seo.titre')}
         description={t('confidentialite.seo.description')}
-        url="https://werdhe.com/confidentialite"
+        url={SITE_URL + '/confidentialite'}
       />
 
       <SiteHeader />

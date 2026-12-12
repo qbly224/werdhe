@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
+import { SITE_URL } from '../config/site';
 import api from '../services/api';
 import toast from 'react-hot-toast';
 import {
@@ -112,7 +113,7 @@ export default function Contact() {
       <SEO
         titre={t('contact.seo.titre')}
         description={t('contact.seo.description')}
-        url="https://werdhe.com/contact"
+        url={SITE_URL + '/contact'}
       />
 
       <SiteHeader />

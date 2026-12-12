@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import SEO from '../components/SEO';
+import { SITE_URL } from '../config/site';
 import api from '../services/api';
 import {
   ChevronLeft, Home, Users, Shield, TrendingUp,
@@ -97,7 +98,7 @@ export default function APropos() {
       <SEO
         titre={t('apropos.seo.titre')}
         description={t('apropos.seo.description')}
-        url="https://werdhe.com/a-propos"
+        url={SITE_URL + '/a-propos'}
       />
 
       {/* Header */}

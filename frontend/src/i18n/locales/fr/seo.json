@@ -1,0 +1,185 @@
+{
+  "commun": {
+    "voirLogements": "Voir les logements disponibles",
+    "creerCompteLocataire": "Créer un compte gratuit",
+    "publierBien": "Publier mon premier bien",
+    "voirTarifs": "Voir les tarifs",
+    "faqTitre": "Questions fréquentes",
+    "voirAussi": "À lire aussi",
+    "filAriane": "Accueil",
+    "liens": {
+      "locationGuinee": "Location en Guinée",
+      "locationConakry": "Location immobilière à Conakry",
+      "gestion": "Gestion immobilière en Guinée",
+      "blog": "Blog : guides et actualités immobilières",
+      "estimation": "Estimer un loyer gratuitement",
+      "tarifs": "Tarifs propriétaires"
+    }
+  },
+  "locationGuinee": {
+    "titre": "Location en Guinée : appartements, villas et studios",
+    "description": "Trouvez un logement à louer en Guinée avec Werdhe : appartements, villas et studios à Conakry et dans les régions. Candidatez en ligne, gratuit pour les locataires.",
+    "h1": "Location en Guinée : trouvez votre logement",
+    "intro": "Werdhe réunit des annonces de logements à louer en Guinée, publiées par des propriétaires et des gestionnaires. Parcourez les appartements, villas et studios disponibles à Conakry et dans les autres régions, comparez les loyers et envoyez votre candidature en ligne.",
+    "sections": [
+      {
+        "titre": "Comment trouver un logement à louer en Guinée",
+        "texte": "La recherche se fait en quelques étapes, depuis votre téléphone ou votre ordinateur :",
+        "points": [
+          "Parcourez les annonces avec photos, loyer mensuel et localisation (région, préfecture, commune, quartier).",
+          "Filtrez par ville, type de bien, budget et nombre de chambres, ou affichez les annonces sur la carte.",
+          "Envoyez votre candidature au propriétaire directement depuis l'annonce.",
+          "Suivez l'avancement de votre demande, puis retrouvez votre bail, vos quittances de loyer et vos échanges dans votre espace."
+        ]
+      },
+      {
+        "titre": "Gratuit pour les locataires",
+        "texte": "Créer un compte locataire, chercher un logement et envoyer des candidatures est gratuit. Les abonnements concernent uniquement les propriétaires et les gestionnaires qui publient et gèrent des biens."
+      },
+      {
+        "titre": "Louer partout en Guinée",
+        "texte": "Les annonces couvrent Conakry et les autres régions du pays : Kindia, Boké, Labé, Mamou, Faranah, Kankan et N'Zérékoré. Les logements disponibles dépendent des propriétaires inscrits : la liste est mise à jour en continu."
+      },
+      {
+        "titre": "Bien préparer sa location",
+        "texte": "Quelques réflexes simples avant de s'engager :",
+        "points": [
+          "Visitez le logement et vérifiez son état avant de vous engager.",
+          "Demandez un bail écrit et conservez-en un exemplaire.",
+          "Faites établir un état des lieux d'entrée.",
+          "Gardez vos quittances de loyer : elles prouvent vos paiements."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Comment louer un logement en Guinée avec Werdhe ?",
+        "a": "Créez un compte locataire gratuit, parcourez les annonces, puis envoyez votre candidature au propriétaire depuis l'annonce. Une fois votre demande acceptée, le bail et les quittances sont gérés depuis votre espace."
+      },
+      {
+        "q": "Werdhe est-il gratuit pour les locataires ?",
+        "a": "Oui. Créer un compte, chercher un logement et candidater est gratuit pour les locataires."
+      },
+      {
+        "q": "Dans quelles villes de Guinée trouve-t-on des annonces ?",
+        "a": "Les annonces concernent Conakry et les autres régions de Guinée. Les biens disponibles dépendent des propriétaires inscrits ; la liste des logements est mise à jour en continu."
+      },
+      {
+        "q": "Quels documents faut-il fournir pour candidater ?",
+        "a": "Cela dépend du propriétaire. Il peut demander un dossier : Werdhe vous indique ce qui est attendu et vous permet de l'envoyer depuis votre compte."
+      }
+    ]
+  },
+  "locationConakry": {
+    "titre": "Location immobilière à Conakry : logements à louer",
+    "description": "Cherchez un appartement, une villa ou un studio à louer à Conakry : Kaloum, Dixinn, Matam, Ratoma, Matoto. Annonces avec photos et candidature en ligne, gratuit pour les locataires.",
+    "h1": "Location immobilière à Conakry",
+    "intro": "Appartement, villa ou studio : trouvez un logement à louer à Conakry avec Werdhe. Les annonces indiquent le loyer, les photos et la localisation précise (commune et quartier) pour comparer facilement avant de candidater.",
+    "sections": [
+      {
+        "titre": "Chercher un logement par commune et par quartier",
+        "texte": "Conakry est organisée en communes : Kaloum, Dixinn, Matam, Ratoma et Matoto, auxquelles s'ajoutent les zones périphériques comme Gbessia, Sonfonia, Lambanyi ou Kagbélén. Chaque annonce Werdhe précise la commune et le quartier, ce qui permet de cibler la zone qui vous convient, près de votre travail, de l'école ou de votre famille."
+      },
+      {
+        "titre": "Comparer avant de contacter",
+        "texte": "Pour gagner du temps, comparez les annonces sur ces critères :",
+        "points": [
+          "le loyer mensuel et le type de bien (studio, appartement, villa) ;",
+          "le nombre de chambres et la superficie ;",
+          "la localisation : commune, quartier et point de repère ;",
+          "les photos et la description publiées par le propriétaire."
+        ]
+      },
+      {
+        "titre": "Avant de signer un bail à Conakry",
+        "texte": "Quelques questions à poser au propriétaire et à faire figurer par écrit dans le bail :",
+        "points": [
+          "Que comprend le loyer, et quelles charges restent à votre compte ?",
+          "Quel est le montant de la caution et combien de mois faut-il payer à l'avance ?",
+          "À quelle date le loyer est-il dû chaque mois ?",
+          "Dans quel état le logement est-il remis : un état des lieux d'entrée évite les litiges à la sortie."
+        ]
+      },
+      {
+        "titre": "Candidater en ligne",
+        "texte": "Depuis l'annonce, envoyez votre candidature au propriétaire. Vous suivez votre demande dans votre espace, puis le bail, les quittances de loyer et les messages restent au même endroit. L'estimation de loyer gratuite de Werdhe peut aussi vous aider à situer un prix par rapport au marché."
+      }
+    ],
+    "faq": [
+      {
+        "q": "Où trouver un appartement à louer à Conakry ?",
+        "a": "Sur Werdhe, ouvrez la liste des logements et filtrez par ville et par budget : chaque annonce précise la commune et le quartier. Vous pouvez aussi afficher les annonces sur une carte."
+      },
+      {
+        "q": "Quelles sont les communes de Conakry ?",
+        "a": "Conakry compte cinq communes principales : Kaloum, Dixinn, Matam, Ratoma et Matoto. Les zones périphériques comme Gbessia, Sonfonia, Lambanyi ou Kagbélén sont aussi couvertes par le référentiel de localisation de Werdhe."
+      },
+      {
+        "q": "Est-ce payant de chercher un logement à Conakry sur Werdhe ?",
+        "a": "Non. La recherche et les candidatures sont gratuites pour les locataires."
+      },
+      {
+        "q": "Puis-je publier mon logement à Conakry ?",
+        "a": "Oui. Les propriétaires créent un compte, publient leur bien avec photos et localisation, puis reçoivent les candidatures dans leur espace."
+      }
+    ]
+  },
+  "gestion": {
+    "titre": "Gestion immobilière en Guinée : gérez vos biens en ligne",
+    "description": "Gestion immobilière en Guinée avec Werdhe : annonces, candidatures, baux, états des lieux, quittances de loyer et relances en cas de retard, pour propriétaires et agences.",
+    "h1": "Gestion immobilière en Guinée : gérez vos biens avec Werdhe",
+    "intro": "Propriétaire, bailleur ou agence : Werdhe regroupe au même endroit la publication de vos annonces, la réception des candidatures, les baux, les états des lieux, les quittances de loyer et le suivi des paiements, pour gérer vos locations à Conakry comme dans les régions.",
+    "sections": [
+      {
+        "titre": "Ce que vous pouvez gérer avec Werdhe",
+        "texte": "Un seul espace pour suivre l'ensemble de votre activité locative :",
+        "points": [
+          "Publication d'annonces avec photos, loyer et localisation précise.",
+          "Réception et suivi des candidatures des locataires.",
+          "Bail, avec signature en ligne, et état des lieux d'entrée.",
+          "Quittances de loyer envoyées par e-mail aux locataires.",
+          "Suivi des loyers du mois, avec relance du locataire en cas de retard.",
+          "Gestion des préavis et messagerie avec vos locataires."
+        ]
+      },
+      {
+        "titre": "Pour les propriétaires et pour les agences",
+        "texte": "Un propriétaire peut commencer avec le plan Gratuit. Les agences et les gestionnaires qui suivent plusieurs biens disposent de plans adaptés, et peuvent inviter des membres de leur équipe à travailler dans le même espace."
+      },
+      {
+        "titre": "Suivi des paiements de loyer",
+        "texte": "Le paiement automatique par Orange Money et MTN Mobile Money n'est pas encore disponible : il arrive bientôt. En attendant, le locataire déclare son paiement et le propriétaire le confirme dans son espace, ce qui garde un historique clair des loyers reçus et en retard."
+      },
+      {
+        "titre": "Commencer",
+        "texte": "Créez un compte propriétaire, publiez votre premier bien, puis ajoutez vos locataires. Les tarifs détaillés sont sur la page dédiée."
+      }
+    ],
+    "faq": [
+      {
+        "q": "Qu'est-ce que la gestion immobilière avec Werdhe ?",
+        "a": "C'est un espace en ligne pour publier vos logements, recevoir les candidatures, établir baux et états des lieux, émettre les quittances et suivre les loyers de vos locataires."
+      },
+      {
+        "q": "Werdhe convient-il aux agences immobilières ?",
+        "a": "Oui. Les plans Pro et Agence sont prévus pour suivre plusieurs biens, et une agence peut inviter des membres de son équipe."
+      },
+      {
+        "q": "Puis-je faire payer mes loyers par Mobile Money sur Werdhe ?",
+        "a": "Le paiement automatique par Orange Money et MTN Mobile Money n'est pas encore disponible : il arrive bientôt. Aujourd'hui, le locataire déclare son paiement et vous le confirmez dans votre espace."
+      },
+      {
+        "q": "Que se passe-t-il si un locataire est en retard ?",
+        "a": "Werdhe affiche les loyers en retard dans votre espace et vous permet de relancer le locataire par un message, avec un rappel visible de son côté."
+      },
+      {
+        "q": "Combien coûte Werdhe pour un propriétaire ?",
+        "a": "Un plan Gratuit permet de démarrer ; les plans Pro et Agence sont décrits, avec leurs prix, sur la page des tarifs."
+      }
+    ]
+  },
+  "logements": {
+    "titre": "Logements à louer en Guinée : appartements, villas, studios",
+    "description": "Parcourez les logements à louer en Guinée : appartements, villas et studios à Conakry et dans les régions. Loyers, photos, localisation et candidature en ligne."
+  }
+}

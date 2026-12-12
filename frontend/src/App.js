@@ -56,6 +56,7 @@ class ErrorBoundary extends React.Component {
   }
 }
 var Dashboard       = lazy(function() { return import('./pages/Dashboard'); });
+var PageReferencement = lazy(function() { return import('./pages/PageReferencement'); });
 var Admin           = lazy(function() { return import('./pages/Admin'); });
 var Logements       = lazy(function() { return import('./pages/Logements'); });
 var LogementDetail  = lazy(function() { return import('./pages/LogementDetail'); });
@@ -160,6 +161,9 @@ function App() {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogArticle />} />
           <Route path="/estimation" element={<Estimation />} />
+          <Route path="/location-guinee" element={<PageReferencement cle="locationGuinee" />} />
+          <Route path="/location-immobiliere-conakry" element={<PageReferencement cle="locationConakry" />} />
+          <Route path="/gestion-immobiliere-guinee" element={<PageReferencement cle="gestion" />} />
           <Route path="/equipe/rejoindre" element={<RoutePrivee><RejoindreEquipe /></RoutePrivee>} />
           <Route path="/verifier/:numero" element={<VerifierDocument />} />
           <Route path="/signer/:jeton" element={<SignerActe />} />

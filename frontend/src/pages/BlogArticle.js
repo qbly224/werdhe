@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
+import { SITE_URL } from '../config/site';
 import api from '../services/api';
 import { Calendar, Eye, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -50,8 +51,17 @@ export default function BlogArticle() {
         titre={article.titre}
         description={article.meta_description || article.extrait}
         image={article.image_couverture}
-        url={'https://werdhe.com/blog/' + article.slug}
+        url={SITE_URL + '/blog/' + article.slug}
         type="article"
+        jsonLd={{
+          '@context': 'https://schema.org', '@type': 'Article',
+          headline: article.titre, description: article.meta_description || article.extrait || undefined,
+          image: article.image_couverture || undefined,
+          datePublished: article.created_at || undefined, dateModified: article.updated_at || article.created_at || undefined,
+          mainEntityOfPage: SITE_URL + '/blog/' + article.slug,
+          author: { '@type': 'Organization', name: article.auteur_nom || 'Werdhe' },
+          publisher: { '@type': 'Organization', name: 'Werdhe', logo: { '@type': 'ImageObject', url: SITE_URL + '/logo512.png' } },
+        }}
       />
 
       <SiteHeader />

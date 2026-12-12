@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import SEO from '../components/SEO';
+import { SITE_URL } from '../config/site';
 import api from '../services/api';
 import { Home, Calendar, Eye, ArrowRight, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -47,7 +48,7 @@ export default function Blog() {
       <SEO
         titre={t('blogPage.seoTitre')}
         description={t('blogPage.seoDescription')}
-        url="https://werdhe.com/blog"
+        url={SITE_URL + '/blog'}
       />
 
       <SiteHeader />

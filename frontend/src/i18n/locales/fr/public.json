@@ -380,7 +380,7 @@
         "tarifs": "Tarifs",
         "blog": "Blog",
         "estimation": "Estimation de loyer",
-        "aPropos": "À propos",
+        "aPropos": "À propos", "locationGuinee": "Location en Guinée", "locationConakry": "Location à Conakry", "gestion": "Gestion immobilière",
         "seConnecter": "Se connecter"
       },
       "quickTitle": "Liens rapides",
@@ -1027,7 +1027,7 @@
   "pricing": {
     "seo": {
       "titre": "Tarifs - Locataire gratuit, plans Pro et Agence",
-      "description": "Werdhe est 100% gratuit pour les locataires. Plans Pro et Agence pour les propriétaires, 1 mois d'essai gratuit. Paiement en ligne sécurisé."
+      "description": "Werdhe est 100% gratuit pour les locataires. Plans Pro et Agence pour les propriétaires, 1 mois d'essai gratuit."
     },
     "connexion": "Connexion",
     "demarrer": "Démarrer",
@@ -1144,7 +1144,7 @@
     },
     "questionsFrequentes": "Questions fréquentes",
     "pretACommencer": "Prêt à commencer ?",
-    "ctaSousTitre": "1 mois d'essai gratuit · Paiement en ligne sécurisé",
+    "ctaSousTitre": "1 mois d'essai gratuit",
     "demarrerEssai": "Démarrer l'essai gratuit",
     "footerCgu": "CGU",
     "footerConfidentialite": "Confidentialité"

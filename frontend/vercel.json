@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "https://api.werdhe.com/sitemap.xml" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
