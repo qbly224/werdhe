@@ -5095,10 +5095,11 @@ function OngletParametres(props) {
       {section === 'langue' && (
         <div className="dash-form-card" style={{ maxWidth: 480 }}>
           <h3>{t('ongletParametres.langueInterface')}</h3>
-          {[{ code: 'fr', label: 'Français' }, { code: 'en', label: 'English' }].map(function(l) {
+          {[{ code: 'fr', label: 'Français', flag: '🇫🇷' }, { code: 'en', label: 'English', flag: '🇬🇧' }].map(function(l) {
             return (
               <div key={l.code} onClick={function() { setLangue(l.code); }}
                 style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 8, cursor: 'pointer', border: langue === l.code ? '2px solid var(--green)' : '1px solid var(--border)', background: langue === l.code ? 'var(--green-light)' : 'var(--bg-secondary)', marginBottom: 8, transition: 'all 0.15s' }}>
+                <span style={{ fontSize: 24 }} aria-hidden="true">{l.flag}</span>
                 <span lang={l.code} style={{ fontSize: 14, fontWeight: langue === l.code ? 600 : 400 }}>{l.label}</span>
                 {langue === l.code && <Check size={16} strokeWidth={2} color="var(--green)" style={{ marginLeft: 'auto' }} />}
               </div>
