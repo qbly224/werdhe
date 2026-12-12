@@ -356,7 +356,7 @@
       "profil": { "titre": "My profile", "desc": "Edit my personal information" },
       "mdp": { "titre": "Password", "desc": "Change my password" },
       "notifs": { "titre": "Notifications", "desc": "Manage my notification preferences" },
-      "langue": { "titre": "Language", "desc": "French (Guinea)" },
+      "langue": { "titre": "Language", "desc": "English" },
       "score": { "titre": "Trust score", "desc": "Your reputation on Werdhe" },
       "supprimer": { "titre": "Delete my account", "desc": "Irreversible action - all your data will be erased" },
       "tour": { "titre": "Interactive tutorial", "desc": "Restart the guided tour of the dashboard" }
@@ -437,8 +437,6 @@
     "toastPreferencesSauvegardees": "Preferences saved!",
     "notifsPushDescription": "Receive real-time alerts even when Werdhe is closed.",
     "langueInterface": "Interface language",
-    "langueFrGuinee": "French (Guinea)",
-    "langueFrFrance": "French (France)",
     "toastLangueSauvegardee": "Language saved!",
     "monScoreConfiance": "My trust score",
     "ameliorerScore": "Improve your score by completing your profile, paying on time and receiving good reviews."
