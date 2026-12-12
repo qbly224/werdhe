@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
+import { SITE_URL } from '../config/site';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import {
@@ -109,8 +110,20 @@ export default function LogementDetail() {
         titre={logement.titre + ' à ' + logement.ville}
         description={t('logementDetail.seo.description', { titre: logement.titre, ville: logement.ville, prix: GNF(logement.prix_mensuel) })}
         image={photos[0]}
-        url={'https://werdhe.com/logements/' + logement.id}
+        url={SITE_URL + '/logements/' + logement.id}
         type="article"
+        jsonLd={{
+          '@context': 'https://schema.org', '@type': 'Offer',
+          url: SITE_URL + '/logements/' + logement.id,
+          priceCurrency: 'GNF', price: Number(logement.prix_mensuel) || undefined,
+          priceSpecification: { '@type': 'UnitPriceSpecification', price: Number(logement.prix_mensuel) || undefined, priceCurrency: 'GNF', unitText: 'MONTH' },
+          availability: 'https://schema.org/InStock',
+          itemOffered: {
+            '@type': 'Accommodation', name: logement.titre, description: logement.description || undefined,
+            image: photos.length ? photos : undefined,
+            address: { '@type': 'PostalAddress', addressLocality: logement.ville, addressCountry: 'GN' },
+          },
+        }}
       />
 
       <SiteHeader />

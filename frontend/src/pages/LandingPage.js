@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Home, Users, ChevronRight, Star, ArrowRight, Building2, Key, Search } from 'lucide-react';
 import SEO from '../components/SEO';
+import { SITE_URL } from '../config/site';
 import Logo from '../components/Logo';
 import api from '../services/api';
 import toast from 'react-hot-toast';
@@ -153,7 +154,7 @@ useEffect(function() {
       <SEO
         titre={t('landingPage.seo.titre')}
         description={t('landingPage.seo.description')}
-        url="https://werdhe.com"
+        url={SITE_URL}
       />
       <SiteHeader />
 

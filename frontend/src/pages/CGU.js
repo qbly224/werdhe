@@ -1,6 +1,7 @@
 /* eslint-disable */
 import { useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
+import { SITE_URL } from '../config/site';
 import { ChevronLeft, FileText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SiteHeader from '../components/SiteHeader';
@@ -23,7 +24,7 @@ export default function CGU() {
       <SEO
         titre={t('cgu.seo.titre')}
         description={t('cgu.seo.description')}
-        url="https://werdhe.com/cgu"
+        url={SITE_URL + '/cgu'}
       />
 
       <SiteHeader />

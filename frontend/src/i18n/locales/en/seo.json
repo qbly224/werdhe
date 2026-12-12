@@ -1,0 +1,244 @@
+{
+  "commun": {
+    "voirLogements": "Browse available homes",
+    "creerCompteLocataire": "Create a free account",
+    "publierBien": "List my first property",
+    "voirTarifs": "See pricing",
+    "faqTitre": "Frequently asked questions",
+    "voirAussi": "Also read",
+    "filAriane": "Home",
+    "liens": {
+      "locationGuinee": "Renting in Guinea",
+      "locationConakry": "Renting in Conakry",
+      "gestion": "Property management in Guinea",
+      "blog": "Blog: real-estate guides and news",
+      "estimation": "Estimate a rent for free",
+      "tarifs": "Pricing for landlords",
+      "trouverLogement": "Find a home to rent"
+    }
+  },
+  "locationGuinee": {
+    "titre": "Renting in Guinea: apartments, villas and studios",
+    "description": "Find a home to rent in Guinea with Werdhe: apartments, villas and studios in Conakry and across the regions. Apply online, free for tenants.",
+    "h1": "Renting in Guinea: find your home",
+    "intro": "Werdhe brings together listings of homes for rent in Guinea, published by landlords and property managers. Browse apartments, villas and studios in Conakry and other regions, compare rents and apply online.",
+    "sections": [
+      {
+        "titre": "How to find a home to rent in Guinea",
+        "texte": "The search takes a few steps, from your phone or computer:",
+        "points": [
+          "Browse listings with photos, monthly rent and location (region, prefecture, commune, neighbourhood).",
+          "Filter by city, property type, budget and number of bedrooms, or view listings on the map.",
+          "Send your application to the landlord directly from the listing.",
+          "Follow your request, then find your lease, rent receipts and messages in your account."
+        ]
+      },
+      {
+        "titre": "Free for tenants",
+        "texte": "Creating a tenant account, searching for a home and sending applications is free. Subscriptions only apply to landlords and managers who publish and manage properties."
+      },
+      {
+        "titre": "Rent anywhere in Guinea",
+        "texte": "Listings cover Conakry and the other regions: Kindia, Boké, Labé, Mamou, Faranah, Kankan and N'Zérékoré. Available homes depend on registered landlords: the list is updated continuously."
+      },
+      {
+        "titre": "Prepare your rental",
+        "texte": "A few simple habits before you commit:",
+        "points": [
+          "Visit the home and check its condition before committing.",
+          "Ask for a written lease and keep a copy.",
+          "Have a move-in inspection report drawn up.",
+          "Keep your rent receipts: they prove your payments."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "How do I rent a home in Guinea with Werdhe?",
+        "a": "Create a free tenant account, browse the listings, then send your application to the landlord from the listing. Once accepted, the lease and receipts are managed from your account."
+      },
+      {
+        "q": "Is Werdhe free for tenants?",
+        "a": "Yes. Creating an account, searching for a home and applying is free for tenants."
+      },
+      {
+        "q": "Which cities in Guinea have listings?",
+        "a": "Listings cover Conakry and the other regions of Guinea. Available homes depend on registered landlords; the list is updated continuously."
+      },
+      {
+        "q": "Which documents do I need to apply?",
+        "a": "It depends on the landlord. They may ask for an application file: Werdhe tells you what is expected and lets you send it from your account."
+      }
+    ]
+  },
+  "locationConakry": {
+    "titre": "Renting in Conakry: homes for rent",
+    "description": "Look for an apartment, villa or studio to rent in Conakry: Kaloum, Dixinn, Matam, Ratoma, Matoto. Listings with photos and online applications, free for tenants.",
+    "h1": "Renting a home in Conakry",
+    "intro": "Apartment, villa or studio: find a home to rent in Conakry with Werdhe. Listings show the rent, photos and the precise location (commune and neighbourhood) so you can compare easily before applying.",
+    "sections": [
+      {
+        "titre": "Search by commune and neighbourhood",
+        "texte": "Conakry is divided into communes: Kaloum, Dixinn, Matam, Ratoma and Matoto, plus outlying areas such as Gbessia, Sonfonia, Lambanyi or Kagbélén. Every Werdhe listing states the commune and neighbourhood so you can target the area that suits you, close to work, school or family."
+      },
+      {
+        "titre": "Compare before you reach out",
+        "texte": "To save time, compare listings on these criteria:",
+        "points": [
+          "monthly rent and property type (studio, apartment, villa);",
+          "number of bedrooms and floor area;",
+          "location: commune, neighbourhood and landmark;",
+          "photos and description provided by the landlord."
+        ]
+      },
+      {
+        "titre": "Before signing a lease in Conakry",
+        "texte": "A few questions to ask the landlord and to put in writing in the lease:",
+        "points": [
+          "What does the rent include, and which charges remain yours?",
+          "How much is the deposit and how many months must be paid in advance?",
+          "On which date is rent due each month?",
+          "In what condition is the home handed over: a move-in inspection report avoids disputes at move-out."
+        ]
+      },
+      {
+        "titre": "Apply online",
+        "texte": "From the listing, send your application to the landlord. You follow your request in your account, and the lease, rent receipts and messages stay in one place. Werdhe's free rent estimate can also help you place a price against the market."
+      }
+    ],
+    "faq": [
+      {
+        "q": "Where can I find an apartment to rent in Conakry?",
+        "a": "On Werdhe, open the list of homes and filter by city and budget: each listing states the commune and neighbourhood. You can also view listings on a map."
+      },
+      {
+        "q": "What are the communes of Conakry?",
+        "a": "Conakry has five main communes: Kaloum, Dixinn, Matam, Ratoma and Matoto. Outlying areas such as Gbessia, Sonfonia, Lambanyi or Kagbélén are also covered by Werdhe's location reference."
+      },
+      {
+        "q": "Is it free to search for a home in Conakry on Werdhe?",
+        "a": "Yes. Searching and applying is free for tenants."
+      },
+      {
+        "q": "Can I list my home in Conakry?",
+        "a": "Yes. Landlords create an account, publish their property with photos and location, then receive applications in their account."
+      }
+    ]
+  },
+  "gestion": {
+    "titre": "Property management in Guinea: manage your homes online",
+    "description": "Property management in Guinea with Werdhe: listings, applications, leases, inspection reports, rent receipts and late-payment reminders for landlords and agencies.",
+    "h1": "Property management in Guinea: manage your homes with Werdhe",
+    "intro": "Landlord or agency: Werdhe brings together publishing your listings, receiving applications, leases, inspection reports, rent receipts and payment tracking, to manage your rentals in Conakry and across the regions.",
+    "sections": [
+      {
+        "titre": "What you can manage with Werdhe",
+        "texte": "One space to follow all your rental activity:",
+        "points": [
+          "Publish listings with photos, rent and precise location.",
+          "Receive and follow tenant applications.",
+          "Lease with online signature, and move-in inspection report.",
+          "Rent receipts sent to tenants by e-mail.",
+          "Monthly rent tracking, with a reminder to the tenant when late.",
+          "Notice management and messaging with your tenants."
+        ]
+      },
+      {
+        "titre": "For landlords and agencies",
+        "texte": "A landlord can start with the Free plan. Agencies and managers handling several properties have suitable plans, and can invite team members to work in the same account."
+      },
+      {
+        "titre": "Tracking rent payments",
+        "texte": "Automatic payment by Orange Money and MTN Mobile Money is not available yet: it is coming soon. Meanwhile, the tenant declares their payment and the landlord confirms it in their account, keeping a clear history of rent received and overdue."
+      },
+      {
+        "titre": "Get started",
+        "texte": "Create a landlord account, publish your first property, then add your tenants. Detailed pricing is on the dedicated page."
+      }
+    ],
+    "faq": [
+      {
+        "q": "What is property management with Werdhe?",
+        "a": "It is an online space to publish your homes, receive applications, draw up leases and inspection reports, issue receipts and track your tenants' rent."
+      },
+      {
+        "q": "Is Werdhe suitable for real-estate agencies?",
+        "a": "Yes. The Pro and Agency plans are designed to follow several properties, and an agency can invite team members."
+      },
+      {
+        "q": "Can I collect rent by Mobile Money on Werdhe?",
+        "a": "Automatic payment by Orange Money and MTN Mobile Money is not available yet: it is coming soon. Today the tenant declares their payment and you confirm it in your account."
+      },
+      {
+        "q": "What if a tenant is late?",
+        "a": "Werdhe shows overdue rents in your account and lets you remind the tenant with a message, with a visible reminder on their side."
+      },
+      {
+        "q": "How much does Werdhe cost for a landlord?",
+        "a": "A Free plan lets you start; the Pro and Agency plans are described, with prices, on the pricing page."
+      }
+    ]
+  },
+  "logements": {
+    "titre": "Find a home to rent in Guinea: apartments, houses, studios",
+    "description": "Browse homes for rent in Guinea: apartments, villas and studios in Conakry and across the regions. Rents, photos, location and online applications."
+  },
+  "trouverLogement": {
+    "titre": "Find a home to rent: apartment, house, studio, room",
+    "description": "Find a home to rent with Werdhe: apartment, house, villa, studio or room, in Conakry and across Guinea. Listings with photos and rents, apply online, free for tenants.",
+    "h1": "Find a home to rent",
+    "intro": "Looking for an apartment, a house, a studio or a room? Werdhe brings together listings of homes for rent in Guinea, in Conakry and across the regions, with rent, photos and location. Compare, then apply directly to the landlord.",
+    "sections": [
+      {
+        "titre": "The types of homes you can find",
+        "texte": "Listings cover most needs, from the smallest budget to a family home:",
+        "points": [
+          "studios and rooms (room in a host's home, room in a courtyard);",
+          "apartments and duplexes;",
+          "modern or traditional houses and villas;",
+          "compounds and shops, for family or business use."
+        ]
+      },
+      {
+        "titre": "Find a home in four steps",
+        "texte": "From your phone or computer:",
+        "points": [
+          "Open the list of homes and filter by city, property type, budget and number of bedrooms.",
+          "Check the photos, monthly rent and precise location: commune, neighbourhood and landmark.",
+          "Send your application to the landlord from the listing.",
+          "Follow your request, then find the lease, rent receipts and messages in your account."
+        ]
+      },
+      {
+        "titre": "Search close to what matters to you",
+        "texte": "A good home is first of all well located. Choose the commune and neighbourhood based on your workplace, your children's school or your family, and view listings on the map to see where each property is."
+      },
+      {
+        "titre": "Free for tenants",
+        "texte": "Creating an account, searching for a home and applying costs tenants nothing. Subscriptions only apply to landlords and managers."
+      }
+    ],
+    "faq": [
+      {
+        "q": "How do I find a home to rent quickly?",
+        "a": "Open Werdhe's list of homes, filter by city and budget, then apply to several listings from your free account. You follow all your requests in one place."
+      },
+      {
+        "q": "Where can I find an apartment or a house to rent?",
+        "a": "On Werdhe, the list of homes offers apartments, houses, villas, studios and rooms. Each listing shows the rent, photos and location."
+      },
+      {
+        "q": "Can I rent a room or a studio?",
+        "a": "Yes. Listings include studios and rooms, including rooms in a host's home or courtyard, depending on registered landlords."
+      },
+      {
+        "q": "Do I have to pay to search for a home?",
+        "a": "No. Searching and applying is free for tenants."
+      },
+      {
+        "q": "In which countries does Werdhe offer homes?",
+        "a": "Werdhe focuses on Guinea: Conakry and the other regions of the country."
+      }
+    ]
+  }
+}

@@ -380,7 +380,7 @@
         "tarifs": "Pricing",
         "blog": "Blog",
         "estimation": "Rent estimate",
-        "aPropos": "About",
+        "aPropos": "About", "trouverLogement": "Find a home", "locationGuinee": "Renting in Guinea", "locationConakry": "Renting in Conakry", "gestion": "Property management",
         "seConnecter": "Log in"
       },
       "quickTitle": "Quick links",
@@ -1027,7 +1027,7 @@
   "pricing": {
     "seo": {
       "titre": "Pricing - Free for tenants, Pro and Agency plans",
-      "description": "Werdhe is 100% free for tenants. Pro and Agency plans for landlords, with a 1-month free trial. Secure online payment."
+      "description": "Werdhe is 100% free for tenants. Pro and Agency plans for landlords, with a 1-month free trial."
     },
     "connexion": "Log in",
     "demarrer": "Get started",
@@ -1144,7 +1144,7 @@
     },
     "questionsFrequentes": "Frequently asked questions",
     "pretACommencer": "Ready to get started?",
-    "ctaSousTitre": "1-month free trial · Secure online payment",
+    "ctaSousTitre": "1-month free trial",
     "demarrerEssai": "Start the free trial",
     "footerCgu": "Terms",
     "footerConfidentialite": "Privacy"

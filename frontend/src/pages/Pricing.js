@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
+import { SITE_URL } from '../config/site';
 import api from '../services/api';
 import toast from 'react-hot-toast';
 import AbonnementOrangeMoney from '../components/AbonnementOrangeMoney';
@@ -166,7 +167,7 @@ export default function Pricing() {
       <SEO
         titre={t('pricing.seo.titre')}
         description={t('pricing.seo.description')}
-        url="https://werdhe.com/pricing"
+        url={SITE_URL + '/pricing'}
       />
 
       <SiteHeader />

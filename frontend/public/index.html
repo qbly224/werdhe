@@ -12,13 +12,16 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Werdhe" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
-    <meta
-      name="description"
-      content="Web site created using create-react-app"
-    />
+    <!-- Balises par défaut (lues sans JavaScript : WhatsApp, Facebook, certains robots). Chaque page les remplace
+         ensuite par les siennes (voir components/SEO.js : data-seo-defaut = retiré dès qu une page pose ses balises). -->
+    <meta data-seo-defaut="true" name="description" content="Werdhe : trouvez un logement à louer en Guinée (Conakry et régions) ou gérez vos biens : annonces, candidatures, baux, quittances et suivi des loyers. Gratuit pour les locataires." />
+    <meta data-seo-defaut="true" property="og:type" content="website" />
+    <meta data-seo-defaut="true" property="og:title" content="Werdhe : location et gestion immobilière en Guinée" />
+    <meta data-seo-defaut="true" property="og:description" content="Trouvez un logement à louer en Guinée ou gérez vos biens : annonces, candidatures, baux, quittances et suivi des loyers." />
+    <meta data-seo-defaut="true" property="og:url" content="https://www.werdhe.com/" />
+    <meta data-seo-defaut="true" name="twitter:card" content="summary_large_image" />
     <!--
       manifest.json provides metadata used when your web app is installed on a
       user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
@@ -44,20 +47,40 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..900;1,9..144,500&family=Inter:wght@400..700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
 
 <!-- Open Graph image par défaut -->
-<meta property="og:image" content="https://werdhe.com/og-image.png" />
-<meta property="og:site_name" content="Werdhe" />
+<meta data-seo-defaut="true" property="og:image" content="https://www.werdhe.com/og-image.png" />
+<meta data-seo-defaut="true" property="og:site_name" content="Werdhe" />
 
 <!-- Langue -->
-<meta property="og:locale" content="fr_GN" />
+<meta data-seo-defaut="true" property="og:locale" content="fr_FR" />
 <meta name="language" content="French" />
 
 <!-- Géolocalisation Guinée -->
 <meta name="geo.region" content="GN" />
 <meta name="geo.placename" content="Guinée" />
-    <title>Werdhe - Gestion immobilière</title>
+    <title>Werdhe : location et gestion immobilière en Guinée</title>
+
+    <!-- Données structurées : identité du site (schema.org) -->
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@graph":[
+      {"@type":"Organization","@id":"https://www.werdhe.com/#organisation","name":"Werdhe","url":"https://www.werdhe.com/","logo":"https://www.werdhe.com/logo512.png","email":"contact@werdhe.com","areaServed":{"@type":"Country","name":"Guinée"},"description":"Plateforme de location et de gestion immobilière en Guinée : annonces, candidatures, baux, quittances et suivi des loyers."},
+      {"@type":"WebSite","@id":"https://www.werdhe.com/#site","url":"https://www.werdhe.com/","name":"Werdhe","inLanguage":["fr","en"],"publisher":{"@id":"https://www.werdhe.com/#organisation"},"potentialAction":{"@type":"SearchAction","target":"https://www.werdhe.com/logements?search={search_term_string}","query-input":"required name=search_term_string"}}
+    ]}
+    </script>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>
+      <h1>Werdhe : location et gestion immobilière en Guinée</h1>
+      <p>Werdhe est une plateforme pour louer un logement en Guinée (Conakry et régions) et gérer ses biens : annonces, candidatures, baux, quittances de loyer et suivi des loyers. Gratuit pour les locataires. Activez JavaScript pour utiliser le site.</p>
+      <ul>
+        <li><a href="/logements">Logements à louer en Guinée</a></li>
+        <li><a href="/trouver-un-logement">Trouver un logement à louer</a></li>
+        <li><a href="/location-immobiliere-conakry">Location immobilière à Conakry</a></li>
+        <li><a href="/gestion-immobiliere-guinee">Gestion immobilière en Guinée</a></li>
+        <li><a href="/blog">Blog immobilier</a></li>
+        <li><a href="/pricing">Tarifs</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
+    </noscript>
     <div id="root"></div>
     <!--
       This HTML file is a template.

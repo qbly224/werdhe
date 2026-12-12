@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Logo from './Logo';
 import './SiteFooter.css';
 
-var NAV = [['accueil', '/'], ['logements', '/logements'], ['tarifs', '/pricing'], ['blog', '/blog'], ['estimation', '/estimation'], ['aPropos', '/a-propos']];
+var NAV = [['accueil', '/'], ['logements', '/logements'], ['tarifs', '/pricing'], ['blog', '/blog'], ['estimation', '/estimation'], ['aPropos', '/a-propos'], ['trouverLogement', '/trouver-un-logement'], ['locationGuinee', '/location-guinee'], ['locationConakry', '/location-immobiliere-conakry'], ['gestion', '/gestion-immobiliere-guinee']];
 var RAPIDES = [['creerCompte', '/inscription'], ['contact', '/contact'], ['faq', '/a-propos#faq'], ['cgu', '/cgu'], ['confidentialite', '/confidentialite']];
 
 // Tri du plus court au plus long libellé (dans la langue affichée).

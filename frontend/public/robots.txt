@@ -1,18 +1,13 @@
-# https://www.robotstxt.org/robotstxt.html
-User-agent: *
-Disallow:
+# Werdhe : les pages publiques sont ouvertes aux moteurs de recherche ; les espaces privés sont exclus.
 User-agent: *
 Allow: /
-Allow: /logements
-Allow: /logements/*
-Allow: /pricing
-Allow: /proprietaire/*
-
 Disallow: /dashboard
-Disallow: /dashboard/*
 Disallow: /admin
-Disallow: /admin/*
-Disallow: /reservation/*
-Disallow: /auth/*
+Disallow: /auth/
+Disallow: /reservation/
+Disallow: /onboarding/
+Disallow: /signer/
+Disallow: /reset-password
+Disallow: /otp
 
-Sitemap: https://werdhe.com/sitemap.xml
+Sitemap: https://www.werdhe.com/sitemap.xml
