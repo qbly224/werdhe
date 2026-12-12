@@ -161,6 +161,7 @@ function App() {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogArticle />} />
           <Route path="/estimation" element={<Estimation />} />
+          <Route path="/trouver-un-logement" element={<PageReferencement cle="trouverLogement" />} />
           <Route path="/location-guinee" element={<PageReferencement cle="locationGuinee" />} />
           <Route path="/location-immobiliere-conakry" element={<PageReferencement cle="locationConakry" />} />
           <Route path="/gestion-immobiliere-guinee" element={<PageReferencement cle="gestion" />} />

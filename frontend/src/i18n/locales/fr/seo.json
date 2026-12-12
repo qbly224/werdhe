@@ -13,7 +13,8 @@
       "gestion": "Gestion immobilière en Guinée",
       "blog": "Blog : guides et actualités immobilières",
       "estimation": "Estimer un loyer gratuitement",
-      "tarifs": "Tarifs propriétaires"
+      "tarifs": "Tarifs propriétaires",
+      "trouverLogement": "Trouver un logement à louer"
     }
   },
   "locationGuinee": {
@@ -179,7 +180,65 @@
     ]
   },
   "logements": {
-    "titre": "Logements à louer en Guinée : appartements, villas, studios",
+    "titre": "Trouver un logement à louer en Guinée : appartements, maisons, studios",
     "description": "Parcourez les logements à louer en Guinée : appartements, villas et studios à Conakry et dans les régions. Loyers, photos, localisation et candidature en ligne."
+  },
+  "trouverLogement": {
+    "titre": "Trouver un logement à louer : appartement, maison, studio, chambre",
+    "description": "Trouvez un logement à louer avec Werdhe : appartement, maison, villa, studio ou chambre, à Conakry et partout en Guinée. Annonces avec photos et loyers, candidature en ligne, gratuit pour les locataires.",
+    "h1": "Trouver un logement à louer",
+    "intro": "Vous cherchez un appartement, une maison, un studio ou une chambre ? Werdhe rassemble des annonces de logements à louer en Guinée, à Conakry comme dans les régions, avec le loyer, les photos et la localisation. Comparez, puis candidatez directement auprès du propriétaire.",
+    "sections": [
+      {
+        "titre": "Les types de logements que vous pouvez trouver",
+        "texte": "Les annonces couvrent la plupart des besoins, du plus petit budget au logement familial :",
+        "points": [
+          "studios et chambres (chambre chez l'habitant, chambre en cour) ;",
+          "appartements et duplex ;",
+          "maisons modernes ou traditionnelles et villas ;",
+          "concessions et boutiques, pour un usage familial ou commercial."
+        ]
+      },
+      {
+        "titre": "Trouver un logement en quatre étapes",
+        "texte": "Depuis votre téléphone ou votre ordinateur :",
+        "points": [
+          "Ouvrez la liste des logements et filtrez par ville, type de bien, budget et nombre de chambres.",
+          "Consultez les photos, le loyer mensuel et la localisation précise : commune, quartier et point de repère.",
+          "Envoyez votre candidature au propriétaire depuis l'annonce.",
+          "Suivez votre demande, puis retrouvez bail, quittances de loyer et messages dans votre espace."
+        ]
+      },
+      {
+        "titre": "Chercher près de ce qui compte pour vous",
+        "texte": "Un bon logement est d'abord bien situé. Choisissez la commune et le quartier en fonction de votre lieu de travail, de l'école des enfants ou de votre famille, et affichez les annonces sur la carte pour voir où se trouve chaque bien."
+      },
+      {
+        "titre": "Gratuit pour les locataires",
+        "texte": "Créer un compte, chercher un logement et candidater ne coûte rien aux locataires. Les abonnements concernent uniquement les propriétaires et les gestionnaires."
+      }
+    ],
+    "faq": [
+      {
+        "q": "Comment trouver un logement à louer rapidement ?",
+        "a": "Ouvrez la liste des logements de Werdhe, filtrez par ville et par budget, puis candidatez à plusieurs annonces depuis votre compte gratuit. Vous suivez toutes vos demandes au même endroit."
+      },
+      {
+        "q": "Où trouver un appartement ou une maison à louer ?",
+        "a": "Sur Werdhe, la liste des logements propose appartements, maisons, villas, studios et chambres. Chaque annonce indique le loyer, les photos et la localisation."
+      },
+      {
+        "q": "Peut-on louer une chambre ou un studio ?",
+        "a": "Oui. Les annonces incluent des studios et des chambres, notamment chez l'habitant et en cour, selon les propriétaires inscrits."
+      },
+      {
+        "q": "Dois-je payer pour chercher un logement ?",
+        "a": "Non. La recherche et les candidatures sont gratuites pour les locataires."
+      },
+      {
+        "q": "Dans quels pays Werdhe propose-t-il des logements ?",
+        "a": "Werdhe se concentre sur la Guinée : Conakry et les autres régions du pays."
+      }
+    ]
   }
 }

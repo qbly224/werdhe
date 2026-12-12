@@ -42,8 +42,8 @@
   },
   "landingPage": {
     "seo": {
-      "titre": "Location immobilière en Guinée sans intermédiaire",
-      "description": "Trouvez ou louez un logement en Guinée facilement. Werdhe connecte propriétaires et locataires directement. 100% gratuit pour les locataires."
+      "titre": "Trouver un logement à louer en Guinée sans intermédiaire",
+      "description": "Trouvez un logement à louer : appartement, maison, studio ou chambre en Guinée. Werdhe connecte propriétaires et locataires directement. 100% gratuit pour les locataires."
     },
     "nav": {
       "fonctionnalites": "Fonctionnalités",
@@ -380,7 +380,7 @@
         "tarifs": "Tarifs",
         "blog": "Blog",
         "estimation": "Estimation de loyer",
-        "aPropos": "À propos", "locationGuinee": "Location en Guinée", "locationConakry": "Location à Conakry", "gestion": "Gestion immobilière",
+        "aPropos": "À propos", "trouverLogement": "Trouver un logement", "locationGuinee": "Location en Guinée", "locationConakry": "Location à Conakry", "gestion": "Gestion immobilière",
         "seConnecter": "Se connecter"
       },
       "quickTitle": "Liens rapides",

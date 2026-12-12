@@ -11,11 +11,12 @@ import { SITE_URL } from '../config/site';
 // « gestion immobilière en Guinée ». Le contenu (titres, textes, questions) est dans i18n/locales/*/seo.json.
 // Elles décrivent uniquement ce que la plateforme fait réellement.
 var PAGES = {
-  locationGuinee:  { chemin: '/location-guinee',              cta: 'locataire', voirAussi: ['locationConakry', 'gestion', 'estimation', 'blog'] },
-  locationConakry: { chemin: '/location-immobiliere-conakry', cta: 'locataire', voirAussi: ['locationGuinee', 'gestion', 'estimation', 'blog'], recherche: 'Conakry' },
+  trouverLogement: { chemin: '/trouver-un-logement',       cta: 'locataire', voirAussi: ['locationGuinee', 'locationConakry', 'estimation', 'blog'] },
+  locationGuinee:  { chemin: '/location-guinee',              cta: 'locataire', voirAussi: ['trouverLogement', 'locationConakry', 'gestion', 'estimation'] },
+  locationConakry: { chemin: '/location-immobiliere-conakry', cta: 'locataire', voirAussi: ['trouverLogement', 'locationGuinee', 'gestion', 'estimation'], recherche: 'Conakry' },
   gestion:         { chemin: '/gestion-immobiliere-guinee',   cta: 'proprietaire', voirAussi: ['locationGuinee', 'locationConakry', 'tarifs', 'blog'] },
 };
-var CHEMINS = { locationGuinee: '/location-guinee', locationConakry: '/location-immobiliere-conakry', gestion: '/gestion-immobiliere-guinee', blog: '/blog', estimation: '/estimation', tarifs: '/pricing' };
+var CHEMINS = { trouverLogement: '/trouver-un-logement', locationGuinee: '/location-guinee', locationConakry: '/location-immobiliere-conakry', gestion: '/gestion-immobiliere-guinee', blog: '/blog', estimation: '/estimation', tarifs: '/pricing' };
 
 export default function PageReferencement(props) {
   var t = useTranslation('seo').t;

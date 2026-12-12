@@ -6,6 +6,7 @@ const SITE_URL = (process.env.SITE_URL || 'https://www.werdhe.com').replace(/\/+
 const PAGES = [
   { chemin: '/',                              changefreq: 'daily',   priority: '1.0' },
   { chemin: '/logements',                     changefreq: 'hourly',  priority: '0.9' },
+  { chemin: '/trouver-un-logement',             changefreq: 'weekly',  priority: '0.9' },
   { chemin: '/location-guinee',               changefreq: 'weekly',  priority: '0.9' },
   { chemin: '/location-immobiliere-conakry',  changefreq: 'weekly',  priority: '0.9' },
   { chemin: '/gestion-immobiliere-guinee',    changefreq: 'weekly',  priority: '0.9' },

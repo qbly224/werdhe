@@ -13,7 +13,8 @@
       "gestion": "Property management in Guinea",
       "blog": "Blog: real-estate guides and news",
       "estimation": "Estimate a rent for free",
-      "tarifs": "Pricing for landlords"
+      "tarifs": "Pricing for landlords",
+      "trouverLogement": "Find a home to rent"
     }
   },
   "locationGuinee": {
@@ -179,7 +180,65 @@
     ]
   },
   "logements": {
-    "titre": "Homes for rent in Guinea: apartments, villas, studios",
+    "titre": "Find a home to rent in Guinea: apartments, houses, studios",
     "description": "Browse homes for rent in Guinea: apartments, villas and studios in Conakry and across the regions. Rents, photos, location and online applications."
+  },
+  "trouverLogement": {
+    "titre": "Find a home to rent: apartment, house, studio, room",
+    "description": "Find a home to rent with Werdhe: apartment, house, villa, studio or room, in Conakry and across Guinea. Listings with photos and rents, apply online, free for tenants.",
+    "h1": "Find a home to rent",
+    "intro": "Looking for an apartment, a house, a studio or a room? Werdhe brings together listings of homes for rent in Guinea, in Conakry and across the regions, with rent, photos and location. Compare, then apply directly to the landlord.",
+    "sections": [
+      {
+        "titre": "The types of homes you can find",
+        "texte": "Listings cover most needs, from the smallest budget to a family home:",
+        "points": [
+          "studios and rooms (room in a host's home, room in a courtyard);",
+          "apartments and duplexes;",
+          "modern or traditional houses and villas;",
+          "compounds and shops, for family or business use."
+        ]
+      },
+      {
+        "titre": "Find a home in four steps",
+        "texte": "From your phone or computer:",
+        "points": [
+          "Open the list of homes and filter by city, property type, budget and number of bedrooms.",
+          "Check the photos, monthly rent and precise location: commune, neighbourhood and landmark.",
+          "Send your application to the landlord from the listing.",
+          "Follow your request, then find the lease, rent receipts and messages in your account."
+        ]
+      },
+      {
+        "titre": "Search close to what matters to you",
+        "texte": "A good home is first of all well located. Choose the commune and neighbourhood based on your workplace, your children's school or your family, and view listings on the map to see where each property is."
+      },
+      {
+        "titre": "Free for tenants",
+        "texte": "Creating an account, searching for a home and applying costs tenants nothing. Subscriptions only apply to landlords and managers."
+      }
+    ],
+    "faq": [
+      {
+        "q": "How do I find a home to rent quickly?",
+        "a": "Open Werdhe's list of homes, filter by city and budget, then apply to several listings from your free account. You follow all your requests in one place."
+      },
+      {
+        "q": "Where can I find an apartment or a house to rent?",
+        "a": "On Werdhe, the list of homes offers apartments, houses, villas, studios and rooms. Each listing shows the rent, photos and location."
+      },
+      {
+        "q": "Can I rent a room or a studio?",
+        "a": "Yes. Listings include studios and rooms, including rooms in a host's home or courtyard, depending on registered landlords."
+      },
+      {
+        "q": "Do I have to pay to search for a home?",
+        "a": "No. Searching and applying is free for tenants."
+      },
+      {
+        "q": "In which countries does Werdhe offer homes?",
+        "a": "Werdhe focuses on Guinea: Conakry and the other regions of the country."
+      }
+    ]
   }
 }

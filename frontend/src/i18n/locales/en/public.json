@@ -380,7 +380,7 @@
         "tarifs": "Pricing",
         "blog": "Blog",
         "estimation": "Rent estimate",
-        "aPropos": "About", "locationGuinee": "Renting in Guinea", "locationConakry": "Renting in Conakry", "gestion": "Property management",
+        "aPropos": "About", "trouverLogement": "Find a home", "locationGuinee": "Renting in Guinea", "locationConakry": "Renting in Conakry", "gestion": "Property management",
         "seConnecter": "Log in"
       },
       "quickTitle": "Quick links",
