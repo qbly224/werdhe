@@ -242,10 +242,14 @@ function ligne(label, valeur) {
 // FONCTIONS D'ENVOI
 // ══
 async function envoyer(to, subject, html) {
+  var sante = require('./santeService');
   try {
-    await resend.emails.send({ from: process.env.EMAIL_FROM || 'Werdhe <onboarding@resend.dev>', to: Array.isArray(to) ? to : [to], subject, html });
+    var rep = await resend.emails.send({ from: process.env.EMAIL_FROM || 'Werdhe <onboarding@resend.dev>', to: Array.isArray(to) ? to : [to], subject, html });
+    // Le SDK Resend ne lève pas d'exception en cas de refus : il renvoie { error }.
+    if (rep && rep.error) { sante.noterEmail(false, rep.error.message || rep.error.name); console.warn('[Email]', rep.error.message || rep.error.name); return false; }
+    sante.noterEmail(true);
     return true;
-  } catch (err) { console.warn('[Email]', err.message); return false; }
+  } catch (err) { sante.noterEmail(false, err.message); console.warn('[Email]', err.message); return false; }
 }
 // ─── BIENVENUE ──────────────────────────────────
 const emailBienvenue = async (user) => {
@@ -488,6 +492,22 @@ const emailPaiementDeclare = async (proprio, locataire, d) => {
     </div>`, titre));
 };
 
+// ─── ALERTE SANTÉ (vers l'administrateur : un service ne fonctionne plus, ou revient) ───
+const emailAlerteSante = async (a) => {
+  var cfgAbo = require('../config/paiementAbonnement');
+  var libelle = { ok: 'Retour à la normale', degrade: 'Service dégradé', panne: 'Panne' }[a.statut] || a.statut;
+  var couleur = a.statut === 'ok' ? '#1B6B3A' : (a.statut === 'panne' ? '#B3261E' : '#B26A00');
+  var lignes = (a.problemes || []).map(function(p) { return ligne(echapperHtml(p.nom), echapperHtml(p.detail)); }).join('');
+  return envoyer(cfgAbo.emailAdmin(), '[Werdhe] ' + libelle, templateBase(`
+    ${hdr(couleur, '', libelle, 'Contrôle automatique du ' + new Date(a.date).toLocaleString('fr-FR', { timeZone: 'Africa/Conakry' }))}
+    <div style="padding:24px;">
+      ${a.statut === 'ok'
+        ? '<p style="font-size:14px;color:#555;line-height:1.7;margin:0 0 16px;">Tous les services fonctionnent de nouveau.</p>'
+        : '<p style="font-size:14px;color:#555;line-height:1.7;margin:0 0 16px;">Au moins un service ne fonctionne pas comme prévu :</p><div style="background:#F7F8F7;border-radius:10px;padding:14px 18px;margin:0 0 16px;">' + lignes + '</div>'}
+      ${btn('Voir l’état des services', 'https://www.werdhe.com/admin', couleur)}
+    </div>`, 'Alerte Werdhe'));
+};
+
 // ─── DEMANDES D'ABONNEMENT (paiement Orange Money manuel) ───────────────
 const FRONT_URL = process.env.FRONTEND_URL || 'https://www.werdhe.com';
 function gnf(n) { return new Intl.NumberFormat('fr-FR').format(Number(n)) + ' GNF'; }
@@ -587,4 +607,5 @@ module.exports = {
   emailDemandeAbonnementRefusee,
   emailRelanceLoyer,
   emailInvitationSuperviseur,
+  emailAlerteSante,
 };

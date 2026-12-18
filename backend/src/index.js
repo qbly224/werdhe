@@ -76,6 +76,16 @@ console.log('✅ Variables d\'environnement vérifiées');
 if (process.env.NODE_ENV === 'production') {
   console.log = function() {};
 }
+// Suivi de l'état des services : on garde la trace des erreurs 5xx récentes (anneau en mémoire)
+app.use(function(req, res, next) {
+  res.on('finish', function() {
+    if (res.statusCode >= 500) {
+      var chemin = (req.baseUrl || '') + (req.route ? req.route.path : '');
+      require('./services/santeService').noterErreur(req.method, chemin || 'inconnu', res.statusCode);
+    }
+  });
+  next();
+});
 // Headers de sécurité
 app.use(function(req, res, next) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -271,7 +281,13 @@ app.get('/sitemap.xml', async (req, res) => {
   }
 });
 
+// État des services pour les sondes externes (UptimeRobot, Better Stack…) : GET /health/services
+app.use('/health', require('./routes/sante'));
+
 // ── Démarrage ────────────────────────────────────────────────────
 app.listen(PORT, () => {
   console.log('Serveur démarré sur le port ' + PORT);
+  var sante = require('./services/santeService');
+  sante.enregistrerDemarrage().catch(function() {});
+  sante.planifier();
 });
