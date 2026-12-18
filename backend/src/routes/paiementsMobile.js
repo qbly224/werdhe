@@ -20,8 +20,11 @@ const loyerService = require('../services/loyerService');
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var MAX_DECLARATIONS_EN_ATTENTE = 5;
 
+// Compté par compte (et non par adresse IP) : sur les réseaux mobiles, beaucoup d'utilisateurs partagent la même IP.
 var limiteurDeclaration = rateLimit({
   windowMs: 60 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false,
+  keyGenerator: function(req) { return req.user && req.user.id ? 'u:' + req.user.id : 'ip:' + req.ip; },
+  validate: { keyGeneratorIpFallback: false },
   message: { erreur: 'Trop de tentatives. Réessayez plus tard.' },
 });
 
@@ -39,7 +42,9 @@ function exigerLocataire(req, res, next) {
   return res.status(403).json({ erreur: 'Réservé aux locataires.' });
 }
 
-function opLabel(op) { return (cfg.OPERATEURS[op] || {}).label || op; }
+function opLabel(op) { return op === cfg.ESPECES ? cfg.LABEL_ESPECES : ((cfg.OPERATEURS[op] || {}).label || op); }
+
+function jourEcheance(debutMois) { return debutMois.slice(0, 8) + String(cfg.JOUR_ECHEANCE).padStart(2, '0'); }
 
 // Paramètres du propriétaire (valeurs par défaut si jamais enregistrés).
 async function parametresDe(proprietaireId) {
@@ -140,7 +145,8 @@ router.get('/ecran/:reservationId', verifierToken, exigerLocataire, async (req, 
       proprietaire: { prenom: ctx.prop_prenom, nom: ctx.prop_nom },
       loyer: Number(ctx.montant_total),
       periode: mois ? { debut: mois.debut, libelle: svc.libellePeriode(mois.debut, 1) } : null,
-      echeance: mois ? mois.debut : null, // le loyer est payable le 1er du mois
+      echeance: mois ? jourEcheance(mois.debut) : null, // le loyer est payable avant le 5 du mois
+      nb_mois_max: cfg.NB_MOIS_MAX,
       tout_paye: !mois,
       situation: situation,   // 'paye' | 'declare' | 'a_payer' | 'en_retard' (+ jours_retard)
       operateurs: operateursActifs(params),
@@ -217,17 +223,8 @@ router.post('/declarer', verifierToken, exigerLocataire, limiteurDeclaration, li
       return res.status(409).json({ erreur: 'Vous avez déjà ' + MAX_DECLARATIONS_EN_ATTENTE + ' déclarations en attente de confirmation pour ce bail.', code: 'trop_de_declarations' });
     }
 
-    // Période : premier mois non couvert ; les mois suivants ne doivent pas l'être non plus.
-    var debut = await svc.premierMoisAPayer(ctx.id);
-    if (!debut) return res.status(409).json({ erreur: 'Aucun loyer à payer pour ce bail.' });
-    var deja = debut.couverts;
-    for (var i = 1; i < value.nb_mois; i++) {
-      var an = debut.annee + Math.floor((debut.mois0 + i) / 12), m0 = (debut.mois0 + i) % 12;
-      var cle = an + '-' + String(m0 + 1).padStart(2, '0');
-      if (deja.declares.has(cle) || deja.confirmes.has(cle) || deja.anciens.has(cle)) {
-        return res.status(409).json({ erreur: 'Un des mois demandés est déjà payé ou déclaré. Réduisez le nombre de mois.', code: 'mois_deja_couvert' });
-      }
-    }
+    var debut = await periodeDisponible(ctx, value.nb_mois, res);
+    if (!debut) return;
 
     // Capture facultative : téléversée seulement maintenant que tout est valide.
     var captureUrl = null;
@@ -257,6 +254,83 @@ router.post('/declarer', verifierToken, exigerLocataire, limiteurDeclaration, li
       },
     });
   } catch (err) { erreurBase(res, err, 'POST declarer'); }
+});
+
+// Période d'une déclaration : premier mois non couvert ; les mois suivants ne doivent pas l'être non plus.
+// Retourne { debut } ou envoie la réponse d'erreur et retourne null.
+async function periodeDisponible(ctx, nbMois, res) {
+  var debut = await svc.premierMoisAPayer(ctx.id);
+  if (!debut) { res.status(409).json({ erreur: 'Aucun loyer à payer pour ce bail.' }); return null; }
+  var deja = debut.couverts;
+  for (var i = 1; i < nbMois; i++) {
+    var an = debut.annee + Math.floor((debut.mois0 + i) / 12), m0 = (debut.mois0 + i) % 12;
+    var cle = an + '-' + String(m0 + 1).padStart(2, '0');
+    if (deja.declares.has(cle) || deja.confirmes.has(cle) || deja.anciens.has(cle)) {
+      res.status(409).json({ erreur: 'Un des mois demandés est déjà payé ou déclaré. Réduisez le nombre de mois.', code: 'mois_deja_couvert' });
+      return null;
+    }
+  }
+  return debut;
+}
+
+// ═════════════ LOCATAIRE : signaler un paiement en espèces ═══════════
+// Le locataire a remis l'argent en main propre : il le signale pour N mois (jusqu'à NB_MOIS_MAX, payés d'avance),
+// le propriétaire confirme la réception, puis une quittance par mois part par e-mail. Même circuit que les
+// déclarations mobiles ; la référence « ESP-XXXXXX » est générée (aucun code à saisir).
+var schemaEspeces = Joi.object({
+  reservation_id: Joi.string().pattern(UUID).required(),
+  nb_mois: Joi.number().integer().min(1).max(cfg.NB_MOIS_MAX).required(),
+});
+
+function referenceEspeces() {
+  var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = require('crypto').randomBytes(6), out = '';
+  for (var i = 0; i < 6; i++) out += alphabet[r[i] % alphabet.length];
+  return 'ESP-' + out;
+}
+
+router.post('/especes', verifierToken, exigerLocataire, limiteurDeclaration, async (req, res) => {
+  try {
+    var { error, value } = schemaEspeces.validate(req.body, { convert: true });
+    if (error) return res.status(400).json({ erreur: 'Données invalides : ' + error.details[0].message });
+
+    var ctx = await svc.contexteBail(value.reservation_id);
+    if (!ctx || ctx.locataire_id !== req.user.id) return res.status(404).json({ erreur: 'Bail introuvable' });
+    if (ctx.statut !== 'confirmee') return res.status(409).json({ erreur: 'Ce bail n\'est pas actif.' });
+
+    var enAttente = await db.query(
+      `SELECT COUNT(*) AS n FROM paiements WHERE reservation_id = $1 AND mode_paiement = 'mobile_money_declare' AND statut = 'declare'`, [ctx.id]);
+    if (Number(enAttente.rows[0].n) >= MAX_DECLARATIONS_EN_ATTENTE) {
+      return res.status(409).json({ erreur: 'Vous avez déjà ' + MAX_DECLARATIONS_EN_ATTENTE + ' déclarations en attente de confirmation pour ce bail.', code: 'trop_de_declarations' });
+    }
+
+    var debut = await periodeDisponible(ctx, value.nb_mois, res);
+    if (!debut) return;
+
+    var montant = Number(ctx.montant_total) * value.nb_mois;
+    var ins = null;
+    for (var essai = 0; essai < 3 && !ins; essai++) {
+      try {
+        ins = await db.query(
+          `INSERT INTO paiements
+             (reservation_id, locataire_id, proprietaire_id, montant, mode_paiement, statut,
+              operateur, code_transaction, nb_mois, periode_debut, date_paiement)
+           VALUES ($1, $2, $3, $4, 'mobile_money_declare', 'declare', $5, $6, $7, $8, NULL)
+           RETURNING id, statut, montant, operateur, code_transaction, nb_mois, declare_le`,
+          [ctx.id, ctx.locataire_id, ctx.proprietaire_id, montant, cfg.ESPECES, referenceEspeces(), value.nb_mois, debut.debut]);
+      } catch (e) { if (e.code !== '23505') throw e; }   // référence déjà prise : on en tire une autre
+    }
+    if (!ins) return res.status(503).json({ erreur: 'Réessayez dans un instant.' });
+    var p = ins.rows[0];
+
+    svc.notifierDeclaration(Object.assign({}, p, { periode_debut: debut.debut }), ctx).catch(console.warn);
+
+    res.status(201).json({
+      paiement: {
+        id: p.id, statut: p.statut, montant: Number(p.montant), operateur: p.operateur, operateur_label: opLabel(p.operateur),
+        nb_mois: p.nb_mois, periode_libelle: svc.libellePeriode(debut.debut, p.nb_mois), declare_le: p.declare_le,
+      },
+    });
+  } catch (err) { erreurBase(res, err, 'POST especes'); }
 });
 
 // ═════════════ PROPRIÉTAIRE : vérifier les déclarations ═════════════

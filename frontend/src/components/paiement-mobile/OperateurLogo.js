@@ -6,6 +6,7 @@ import { useState } from 'react';
 var CONFIG = {
   orange_money: { fichier: 'orange-money', fond: '#FF6600', texte: '#fff', initiales: 'OM' },
   mtn_momo:     { fichier: 'mtn-momo',     fond: '#FFCC00', texte: '#1B2B22', initiales: 'MoMo' },
+  especes:      { fichier: '',             fond: '#1B6B3A', texte: '#fff',    initiales: 'ESP' },
 };
 var EXTENSIONS = ['svg', 'png'];
 

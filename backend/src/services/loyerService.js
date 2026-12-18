@@ -2,9 +2,11 @@ const db = require('../database');
 const svc = require('./paiementMobileService');
 const emailService = require('./emailService');
 const { envoyerPush } = require('../routes/push');
+const { JOUR_ECHEANCE } = require('../config/paiementMobile');
 
 // Situation du loyer du mois et relance du locataire par le propriétaire.
-// Règle : le loyer est payable le 1er du mois (ou à la date de début du bail s'il commence en cours de mois).
+// Règle : le loyer est payable avant le 5 du mois (ou à la date de début du bail, si elle est plus tardive,
+// quand le bail commence en cours de mois).
 // Un paiement « declare » (mobile, non confirmé) n'est jamais compté comme payé, mais n'est pas « en retard » :
 // il attend la confirmation du propriétaire.
 
@@ -16,8 +18,8 @@ function jourUTC(date) { return Date.UTC(date.getUTCFullYear(), date.getUTCMonth
 async function situationLoyerDuMois(reservationId, ctx, maintenant) {
   var d = maintenant || new Date();
   var cle = d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1);
-  var echeance = cle + '-01';
-  var libelle = svc.libellePeriode(echeance, 1);
+  var echeance = cle + '-' + pad2(JOUR_ECHEANCE);
+  var libelle = svc.libellePeriode(cle + '-01', 1);
 
   // Bail qui démarre en cours de mois : l'échéance est la date de début.
   var debutBail = ctx && ctx.date_debut ? new Date(ctx.date_debut) : null;
@@ -26,7 +28,7 @@ async function situationLoyerDuMois(reservationId, ctx, maintenant) {
       return { statut: 'a_venir', mois: cle, libelle: libelle, echeance: null, jours_retard: 0 };
     }
     if (debutBail.getUTCFullYear() === d.getUTCFullYear() && debutBail.getUTCMonth() === d.getUTCMonth()) {
-      echeance = cle + '-' + pad2(debutBail.getUTCDate());
+      echeance = cle + '-' + pad2(Math.max(JOUR_ECHEANCE, debutBail.getUTCDate()));
     }
   }
 

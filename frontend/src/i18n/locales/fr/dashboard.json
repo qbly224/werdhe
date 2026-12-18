@@ -1513,7 +1513,7 @@
         "caution": "Caution",
         "cautionCoche": "{{montant}}",
         "loyerDuLe": "Loyer dû le",
-        "premierDuMois": "1er du mois"
+        "premierDuMois": "5 du mois"
       },
       "signatureProprietaire": "Signature Propriétaire",
       "signe": "Signé",
@@ -1538,7 +1538,7 @@
         "accesAccorde": { "titre": "Accès accordé !" }
       },
       "premierLoyerAvant": "Votre premier loyer de ",
-      "premierLoyerApres": " sera dû le 1er du mois prochain.",
+      "premierLoyerApres": " sera dû avant le 5 du mois prochain.",
       "actions": {
         "documents": "Documents",
         "messages": "Messages",
@@ -1959,6 +1959,8 @@
     }
   },
   "paiementMobile": {
+    "avance": {"combienMois": "Pour combien de mois ?", "mois_one": "{{count}} mois", "mois_other": "{{count}} mois", "periodeMulti": "{{debut}} à {{fin}}", "periode": "Période :", "montant": "Montant :", "aide": "Vous pouvez payer jusqu'à {{max}} mois d'avance."},
+    "especesEcran": {"titre": "Signaler un paiement en espèces", "sousTitre": "Votre propriétaire devra confirmer la réception", "info": "Signalez ce paiement après avoir remis l'argent en main propre à votre propriétaire. Il confirmera l'avoir reçu, puis votre quittance vous sera envoyée par e-mail.", "envoyer": "Envoyer à mon propriétaire", "erreurGenerique": "L'envoi a échoué. Réessayez.", "envoyeeTitre": "Paiement en espèces signalé", "libelle": "Espèces"},
     "situation": {
       "retardTitre": "Loyer de {{mois}} en retard",
       "retardTexte_one": "Votre loyer de {{montant}} pour {{bien}} n'a pas été reçu : {{count}} jour de retard.",
@@ -2020,7 +2022,7 @@
       "titre": "Espèces",
       "dispo": "Disponible maintenant",
       "etape1": "Remettez l'argent à votre propriétaire.",
-      "etape2": "Il enregistre le paiement sur Werdhè.",
+      "etape2": "Vous le signalez ici, puis il confirme la réception.",
       "etape3": "Vous recevez votre quittance par e-mail.",
       "signaler": "Signaler un paiement en espèces"
     },

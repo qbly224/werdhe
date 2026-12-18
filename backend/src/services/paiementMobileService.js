@@ -2,7 +2,7 @@ const db = require('../database');
 const { genererDocument } = require('./documentService');
 const { emailPaiementDeclare } = require('./emailService');
 const { envoyerPush } = require('../routes/push');
-const { OPERATEURS, DELAI_ANNULATION_MS } = require('../config/paiementMobile');
+const { OPERATEURS, ESPECES, LABEL_ESPECES, DELAI_ANNULATION_MS } = require('../config/paiementMobile');
 
 // ═══════════════════════════════════════════════════════════════════
 // PAIEMENT MOBILE DÉCLARÉ — logique métier partagée (routes + CRON)
@@ -97,22 +97,25 @@ function libellePeriode(periodeDebut, nbMois) {
 
 // ─── Notification au propriétaire : nouvelle déclaration (in-app + e-mail + push) ───
 async function notifierDeclaration(paiement, ctx) {
-  var operateur = (OPERATEURS[paiement.operateur] || {}).label || paiement.operateur;
+  var especes = paiement.operateur === ESPECES;
+  var operateur = especes ? LABEL_ESPECES : ((OPERATEURS[paiement.operateur] || {}).label || paiement.operateur);
   var periode = libellePeriode(paiement.periode_debut, paiement.nb_mois);
+  var titreAlerte = especes ? 'Paiement en espèces à vérifier' : 'Paiement mobile à vérifier';
   try {
     await db.query(
       `INSERT INTO alertes (proprietaire_id, locataire_id, logement_id, type, titre, description, priorite, statut, lu)
        VALUES ($1, $2, $3, 'paiement_declare', $4, $5, 'haute', 'active', FALSE)`,
       [
         ctx.proprietaire_id, ctx.locataire_id, ctx.logement_id,
-        'Paiement mobile à vérifier',
+        titreAlerte,
         ctx.loc_prenom + ' ' + ctx.loc_nom + ' déclare avoir payé ' + formaterGnf(paiement.montant) +
-          ' (' + operateur + ', code ' + paiement.code_transaction + ') pour ' + ctx.logement_titre
+          (especes ? ' en espèces (' + periode + ', réf. ' + paiement.code_transaction + ')' : ' (' + operateur + ', code ' + paiement.code_transaction + ', ' + periode + ')') +
+          ' pour ' + ctx.logement_titre
       ]
     );
   } catch (err) { console.warn('[paiement mobile] alerte propriétaire non créée:', err.message); }
 
-  envoyerPush(ctx.proprietaire_id, 'Paiement mobile à vérifier',
+  envoyerPush(ctx.proprietaire_id, titreAlerte,
     ctx.loc_prenom + ' déclare avoir payé ' + formaterGnf(paiement.montant) + '.', '/dashboard/paiements').catch(console.warn);
 
   try {
@@ -121,7 +124,7 @@ async function notifierDeclaration(paiement, ctx) {
       { prenom: ctx.loc_prenom, nom: ctx.loc_nom },
       {
         montant: paiement.montant, logement_titre: ctx.logement_titre, operateur_label: operateur,
-        code_transaction: paiement.code_transaction, periode_libelle: periode,
+        code_transaction: paiement.code_transaction, periode_libelle: periode, especes: especes,
       }
     );
   } catch (err) { console.warn('[paiement mobile] e-mail propriétaire non envoyé:', err.message); }
