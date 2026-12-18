@@ -8,7 +8,7 @@ const adminAbonnementService = require('./adminAbonnementService');
 var resend = new Resend(process.env.RESEND_API_KEY);
 
 // ════════════════════════════════════════════════════════
-// CRON 1 — Rappels loyer J-3
+// CRON 1 — Rappels loyer J-3 (le loyer est payable avant le 5 du mois : rappel le 2)
 // Tourne tous les jours à 8h du matin
 // ════════════════════════════════════════════════════════
 cron.schedule('0 8 * * *', async function() {
@@ -32,17 +32,24 @@ cron.schedule('0 8 * * *', async function() {
        JOIN users u_prop ON l.proprietaire_id = u_prop.id
        WHERE r.statut = 'confirmee'
          AND r.bail_signe = TRUE
-         AND EXTRACT(DAY FROM NOW()) = 28
+         AND EXTRACT(DAY FROM NOW()) = 2
          AND u_prop.plan IN ('pro', 'agence')
          AND NOT EXISTS (
            SELECT 1 FROM paiements p
            WHERE p.reservation_id = r.id
              AND p.mode_paiement = 'mobile_money_declare'
              AND p.statut IN ('declare', 'confirme')
-             AND DATE_TRUNC('month', NOW() + INTERVAL '1 month') >= DATE_TRUNC('month', p.periode_debut)
-             AND DATE_TRUNC('month', NOW() + INTERVAL '1 month') < DATE_TRUNC('month', p.periode_debut) + (p.nb_mois * INTERVAL '1 month')
+             AND DATE_TRUNC('month', NOW()) >= DATE_TRUNC('month', p.periode_debut)
+             AND DATE_TRUNC('month', NOW()) < DATE_TRUNC('month', p.periode_debut) + (p.nb_mois * INTERVAL '1 month')
+         )
+         AND NOT EXISTS (
+           SELECT 1 FROM paiements p2
+           WHERE p2.reservation_id = r.id
+             AND p2.mode_paiement <> 'mobile_money_declare'
+             AND p2.statut IN ('complete', 'confirme')
+             AND DATE_TRUNC('month', p2.created_at) = DATE_TRUNC('month', NOW())
          )`
-      // Le 28 de chaque mois = 3 jours avant le 1er du mois suivant
+      // Le 2 de chaque mois = 3 jours avant l'échéance du 5
       // Alertes automatiques réservées aux plans Pro/Agence
     );
 
@@ -59,10 +66,10 @@ cron.schedule('0 8 * * *', async function() {
             </div>
             <div style="background:#fff;padding:24px;border-radius:0 0 10px 10px;border:1px solid #e0e0e0">
               <p>Bonjour <b>${r.loc_prenom}</b>,</p>
-              <p>Votre loyer pour <b>${r.logement_titre}</b> est dû dans <b>3 jours</b> (le 1er du mois).</p>
+              <p>Votre loyer pour <b>${r.logement_titre}</b> est dû dans <b>3 jours</b> (avant le 5 du mois).</p>
               <div style="background:#E8F5E9;padding:16px;border-radius:8px;margin:16px 0;text-align:center">
                 <div style="font-size:24px;font-weight:800;color:#1B6B3A">${new Intl.NumberFormat('fr-FR').format(r.loyer)} GNF</div>
-                <div style="color:#555;font-size:13px">à régler avant le 1er du mois</div>
+                <div style="color:#555;font-size:13px">à régler avant le 5 du mois</div>
               </div>
               <p>Payez directement depuis votre <a href="https://werdhe.com/dashboard" style="color:#1B6B3A">tableau de bord Werdhe</a>.</p>
               <p style="color:#888;font-size:12px">Werdhe · Plateforme immobilière Guinée</p>
@@ -89,7 +96,7 @@ cron.schedule('0 8 * * *', async function() {
         `INSERT INTO alertes (locataire_id, logement_id, destinataire_id, type, titre, description, priorite, statut, lu)
          SELECT r.locataire_id, r.logement_id, r.locataire_id, 'loyer_retard', 'Rappel : loyer dû dans 3 jours', $2, 'normale', 'active', FALSE
            FROM reservations r WHERE r.id = $1`,
-        [r.reservation_id, 'Votre loyer de ' + new Intl.NumberFormat('fr-FR').format(r.loyer) + ' GNF pour ' + r.logement_titre + ' est à régler avant le 1er du mois.']
+        [r.reservation_id, 'Votre loyer de ' + new Intl.NumberFormat('fr-FR').format(r.loyer) + ' GNF pour ' + r.logement_titre + ' est à régler avant le 5 du mois.']
       ).catch(console.warn);
 
       // Email de rappel au locataire
@@ -314,9 +321,9 @@ cron.schedule('0 7 * * *', async function() {
   console.log('[CRON] Vérification loyers impayés J+5');
   try {
     // Trouver les locations actives dont le loyer du mois courant n'est pas payé
-    // et dont on est le 5 du mois (J+5 après le 1er)
+    // et dont on est le 10 du mois (J+5 après l'échéance du 5)
     var jour = new Date().getDate();
-    if (jour !== 5) return; // On ne lance que le 5 du mois
+    if (jour !== 10) return; // On ne lance que le 10 du mois
 
     var result = await db.query(
       `SELECT

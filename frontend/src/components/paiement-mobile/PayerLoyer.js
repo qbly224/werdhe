@@ -5,6 +5,7 @@ import api from '../../services/api';
 import OperateurLogo from './OperateurLogo';
 import FeuilleOperateur from './FeuilleOperateur';
 import DeclarerPaiement from './DeclarerPaiement';
+import SignalerEspeces from './SignalerEspeces';
 import './PaiementMobile.css';
 
 function gnf(n) { return new Intl.NumberFormat('fr-FR').format(n) + ' GNF'; }
@@ -22,7 +23,7 @@ export default function PayerLoyer(props) {
   var locale = tr.i18n.language === 'en' ? 'en-GB' : 'fr-FR';
   var [data, setData] = useState(null);
   var [erreur, setErreur] = useState('');
-  var [vue, setVue] = useState('payer');          // 'payer' | 'declarer'
+  var [vue, setVue] = useState('payer');          // 'payer' | 'declarer' | 'especes'
   var [feuille, setFeuille] = useState(null);     // opérateur dont le volet est ouvert
   var [opDeclaration, setOpDeclaration] = useState(null);
   var declencheurRef = useRef(null);
@@ -49,11 +50,16 @@ export default function PayerLoyer(props) {
 
   var aDesOperateurs = data.operateurs.length > 0;
 
+  function retourAccueil() { setVue('payer'); if (props.onAccueil) props.onAccueil(); }
+
   if (vue === 'declarer' && aDesOperateurs) {
     return (
       <DeclarerPaiement data={data} operateurInitial={opDeclaration}
-        onRetour={function() { setVue('payer'); }} onEnvoye={charger} />
+        onRetour={function() { setVue('payer'); }} onEnvoye={charger} onAccueil={retourAccueil} />
     );
+  }
+  if (vue === 'especes' && !data.tout_paye) {
+    return <SignalerEspeces data={data} onRetour={function() { setVue('payer'); }} onEnvoye={charger} onAccueil={retourAccueil} />;
   }
 
   var mois = data.periode ? dateLocale(data.periode.debut, locale, { month: 'long', year: 'numeric' }) : '';
@@ -109,8 +115,8 @@ export default function PayerLoyer(props) {
             <li><span className="pm-etapes__n" aria-hidden="true">2</span>{t(P + 'especes.etape2')}</li>
             <li><span className="pm-etapes__n" aria-hidden="true">3</span>{t(P + 'especes.etape3')}</li>
           </ol>
-          {props.onSignalerEspeces && !data.tout_paye && (
-            <button type="button" className="pm-btn pm-btn--contour" onClick={props.onSignalerEspeces} disabled={props.signalementEnCours}>
+          {!data.tout_paye && (
+            <button type="button" className="pm-btn pm-btn--contour" onClick={function() { setVue('especes'); }}>
               {t(P + 'especes.signaler')}
             </button>
           )}

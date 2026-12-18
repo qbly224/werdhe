@@ -1513,7 +1513,7 @@
         "caution": "Deposit",
         "cautionCoche": "{{montant}}",
         "loyerDuLe": "Rent due on",
-        "premierDuMois": "the 1st of the month"
+        "premierDuMois": "the 5th of the month"
       },
       "signatureProprietaire": "Landlord's signature",
       "signe": "Signed",
@@ -1538,7 +1538,7 @@
         "accesAccorde": { "titre": "Access granted!" }
       },
       "premierLoyerAvant": "Your first rent payment of ",
-      "premierLoyerApres": " will be due on the 1st of next month.",
+      "premierLoyerApres": " will be due before the 5th of next month.",
       "actions": {
         "documents": "Documents",
         "messages": "Messages",
@@ -1959,6 +1959,8 @@
     }
   },
   "paiementMobile": {
+    "avance": {"combienMois": "For how many months?", "mois_one": "{{count}} month", "mois_other": "{{count}} months", "periodeMulti": "{{debut}} to {{fin}}", "periode": "Period:", "montant": "Amount:", "aide": "You can pay up to {{max}} months in advance."},
+    "especesEcran": {"titre": "Report a cash payment", "sousTitre": "Your landlord will need to confirm receipt", "info": "Report this payment after handing the money to your landlord in person. They will confirm they received it, then your receipt will be sent to you by e-mail.", "envoyer": "Send to my landlord", "erreurGenerique": "Sending failed. Please try again.", "envoyeeTitre": "Cash payment reported", "libelle": "Cash"},
     "situation": {
       "retardTitre": "{{mois}} rent is overdue",
       "retardTexte_one": "Your rent of {{montant}} for {{bien}} has not been received: {{count}} day late.",
@@ -2020,7 +2022,7 @@
       "titre": "Cash",
       "dispo": "Available now",
       "etape1": "Hand the money to your owner.",
-      "etape2": "They record the payment on Werdhè.",
+      "etape2": "You report it here, then they confirm receipt.",
       "etape3": "You receive your receipt by e-mail.",
       "signaler": "Report a cash payment"
     },

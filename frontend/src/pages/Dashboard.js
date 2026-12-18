@@ -2077,14 +2077,14 @@ function OngletPaiements(props) {
 
   // ── VUE LOCATAIRE ─────────────────────────────────────────────
   if (estLocataire) {
-    return <PaiementsLocataire stats={stats} onPaiementEffectue={function() { window.dispatchEvent(new CustomEvent('werdhe:refresh')); }} />;
+    return <PaiementsLocataire stats={stats} onPaiementEffectue={function() { window.dispatchEvent(new CustomEvent('werdhe:refresh')); }} onAccueil={function() { if (props.setOnglet) props.setOnglet('/dashboard'); }} />;
   }
   // Proprio → déléguer à PaiementsProprietaire
   return <PaiementsProprietaire stats={stats} />;
 }
 
 // Statut du loyer du mois en cours pour un bail (même règle que le serveur : « loyerService »).
-// Le loyer est payable le 1er du mois (ou à la date de début du bail s'il commence en cours de mois).
+// Le loyer est payable avant le 5 du mois (ou à la date de début du bail, si elle est plus tardive, quand le bail commence en cours de mois).
 //   paye      : paiement complet / confirmé ce mois-ci
 //   declare   : paiement mobile déclaré par le locataire, pas encore confirmé (jamais compté comme payé)
 //   en_retard : rien de payé et l'échéance est dépassée (jours = jours de retard)
@@ -2112,10 +2112,10 @@ function statutLoyerDuMois(paiements, reservationId, dateDebutBail) {
   });
   if (couvertParMobile('confirme') || duMois.some(function(p) { return p.statut === 'complete'; })) return { statut: 'paye', jours: 0 };
   if (couvertParMobile('declare')) return { statut: 'declare', jours: 0 };
-  var jourEcheance = 1;
+  var jourEcheance = 5;
   var debutBail = dateDebutBail ? new Date(dateDebutBail) : null;
   if (debutBail && !isNaN(debutBail) && debutBail.getFullYear() === maintenant.getFullYear() && debutBail.getMonth() === maintenant.getMonth()) {
-    jourEcheance = debutBail.getDate();
+    jourEcheance = Math.max(5, debutBail.getDate());
   }
   var jours = maintenant.getDate() - jourEcheance;
   return jours > 0 ? { statut: 'en_retard', jours: jours } : { statut: 'impaye', jours: 0 };
@@ -2286,7 +2286,6 @@ function PaiementsLocataire(props) {
   var stats = props.stats;
   var [logement, setLogement] = useState(null);
   var [reservationReelle, setReservationReelle] = useState(null);
-  var [enregistrementEspeces, setEnregistrementEspeces] = useState(false);
   useEffect(function() {
     var r = (stats.reservations||[]).find(function(r){return r.statut==='confirmee';});
     if(r){
@@ -2305,27 +2304,13 @@ function PaiementsLocataire(props) {
   var historique = (stats.paiements||[]).slice(0,3).map(function(p){return{mois:new Date(p.created_at).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}),montant:Number(p.montant),mode:p.mode_paiement==='especes'?t('ongletPaiementsDash.locataireLegacy.especes'):(p.mode_paiement==='mobile_money_declare'?t('paiementMobile.nomCourt.'+p.operateur):p.mode_paiement)};});
   if(historique.length===0){historique=[{mois:t('ongletPaiementsDash.locataireLegacy.moisPrecedent'),montant:logement.loyer,mode:'Orange Money'},{mois:t('ongletPaiementsDash.locataireLegacy.ilYA2Mois'),montant:logement.loyer,mode:t('ongletPaiementsDash.locataireLegacy.especes')},{mois:t('ongletPaiementsDash.locataireLegacy.ilYA3Mois'),montant:logement.loyer,mode:'MTN MoMo'}];}
 
-  function signalerEspeces() {
-    if (!reservationReelle) return;
-    setEnregistrementEspeces(true);
-    api.post('/paiements', { reservation_id: reservationReelle.id, mode_paiement: 'especes' })
-      .then(function() {
-        toast.success(t('ongletPaiementsDash.locataireLegacy.toastPaiementEffectue'));
-        if (props.onPaiementEffectue) props.onPaiementEffectue();
-      })
-      .catch(function(err) {
-        toast.error(err.response && err.response.data ? err.response.data.erreur : t('ongletPaiementsDash.modal.erreur'));
-      })
-      .finally(function() { setEnregistrementEspeces(false); });
-  }
-
   var statutPaye = !!paiementComplet;
 
   return (
     <div style={{fontFamily: 'var(--font-body)'}}>
       {reservationReelle ? (
         <>
-          <PayerLoyer reservationId={reservationReelle.id} onSignalerEspeces={signalerEspeces} signalementEnCours={enregistrementEspeces}
+          <PayerLoyer reservationId={reservationReelle.id} onAccueil={props.onAccueil}
             apres={(
               <>
       <div style={{background:'var(--bg-secondary)',borderRadius: '12px',padding:'16px',marginBottom:'14px',boxShadow: 'var(--shadow-md)'}}>
@@ -5510,7 +5495,7 @@ function chargerDonnees() {
     if (onglet === '/dashboard/biens')  return <OngletBiens stats={stats} recharger={chargerDonnees} user={user} setOnglet={setOnglet} plan={monPlan} />;
     if (onglet === '/dashboard/locataires') return <OngletLocataires stats={stats} logements={stats.logements} />;
     if (onglet === '/dashboard/reservations') return <OngletReservations stats={stats} traiter={traiterReservation} user={user} navigate={navigate} recharger={chargerDonnees} />;
-    if (onglet === '/dashboard/paiements') return <OngletPaiements stats={stats} user={user} plan={monPlan} />;
+    if (onglet === '/dashboard/paiements') return <OngletPaiements stats={stats} user={user} plan={monPlan} setOnglet={setOnglet} />;
     if (onglet === '/dashboard/preavis') return <OngletPreavis user={user} setOnglet={setOnglet} />;
     if (onglet === '/dashboard/documents')  return <OngletDocuments user={user} plan={monPlan} setOnglet={setOnglet} />;
     if (onglet === '/dashboard/alertes') return <OngletAlertes />;

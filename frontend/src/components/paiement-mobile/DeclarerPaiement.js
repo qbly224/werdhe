@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Camera, Check, Circle, X } from 'lucide-react';
+import { ArrowLeft, Camera, X } from 'lucide-react';
 import api from '../../services/api';
 import OperateurLogo from './OperateurLogo';
-
-function gnf(n) { return new Intl.NumberFormat('fr-FR').format(n) + ' GNF'; }
+import ChoixMois from './ChoixMois';
+import DeclarationEnvoyee from './DeclarationEnvoyee';
 
 var TAILLE_MAX = 5 * 1024 * 1024;
 var TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -14,7 +13,6 @@ var TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export default function DeclarerPaiement(props) {
   var t = useTranslation('dashboard').t;
   var P = 'paiementMobile.declarer.';
-  var navigate = useNavigate();
   var data = props.data;                 // réponse de /paiements/mobile/ecran/:id
   var ops = data.operateurs;             // opérateurs acceptés par le propriétaire
   var [operateur, setOperateur] = useState(props.operateurInitial || (ops[0] && ops[0].operateur));
@@ -27,7 +25,6 @@ export default function DeclarerPaiement(props) {
   var fichierRef = useRef(null);
 
   var opChoisi = ops.find(function(o) { return o.operateur === operateur; }) || ops[0];
-  var montant = data.loyer * nbMois;
   var codeVide = code.trim() === '';
 
   function choisirFichier(e) {
@@ -57,35 +54,7 @@ export default function DeclarerPaiement(props) {
 
   // ── Confirmation « Déclaration envoyée » ──
   if (envoye) {
-    return (
-      <div className="pm-ecran">
-        <div className="pm-succes">
-          <span className="pm-succes__icone" aria-hidden="true"><Check size={28} strokeWidth={1.75} /></span>
-          <h2 className="pm-titre">{t(P + 'envoyeeTitre')}</h2>
-          <p className="pm-succes__montant">{gnf(envoye.montant)}</p>
-          <p className="pm-muted">{envoye.operateur_label} · {envoye.periode_libelle}</p>
-        </div>
-
-        <ol className="pm-frise" aria-label={t(P + 'friseAria')}>
-          <li className="pm-frise__etape pm-frise__etape--fait">
-            <span className="pm-frise__point" aria-hidden="true"><Check size={14} strokeWidth={2} /></span>
-            <div><b>{t(P + 'frise.declare')}</b><small>{t(P + 'frise.declareQuand')}</small></div>
-          </li>
-          <li className="pm-frise__etape">
-            <span className="pm-frise__point" aria-hidden="true"><Circle size={12} strokeWidth={1.75} /></span>
-            <div><b>{t(P + 'frise.confirmation')}</b><small>{t(P + 'frise.confirmationQuand')}</small></div>
-          </li>
-          <li className="pm-frise__etape">
-            <span className="pm-frise__point" aria-hidden="true"><Circle size={12} strokeWidth={1.75} /></span>
-            <div><b>{t(P + 'frise.quittance')}</b><small>{t(P + 'frise.quittanceQuand')}</small></div>
-          </li>
-        </ol>
-
-        <button type="button" className="pm-btn pm-btn--plein" onClick={function() { navigate('/dashboard'); }}>
-          {t(P + 'retourAccueil')}
-        </button>
-      </div>
-    );
+    return <DeclarationEnvoyee titre={t(P + 'envoyeeTitre')} paiement={envoye} libelleMode={envoye.operateur_label} onAccueil={props.onAccueil} />;
   }
 
   // ── Formulaire ──
@@ -127,20 +96,7 @@ export default function DeclarerPaiement(props) {
         {ops.length > 1 && opChoisi && <p className="pm-aide">{t(P + 'auNumero', { numero: opChoisi.numero })}</p>}
       </fieldset>
 
-      <fieldset className="pm-champ">
-        <legend>{t(P + 'combienMois')}</legend>
-        <div className="pm-choix" role="radiogroup" aria-label={t(P + 'combienMois')}>
-          {[1, 2, 3].map(function(n) {
-            return (
-              <button key={n} type="button" role="radio" aria-checked={nbMois === n}
-                className={'pm-choix__bouton' + (nbMois === n ? ' on' : '')} onClick={function() { setNbMois(n); }}>
-                {t(P + 'mois', { count: n })}
-              </button>
-            );
-          })}
-        </div>
-        <p className="pm-montant" aria-live="polite">{t(P + 'montant')} <b>{gnf(montant)}</b></p>
-      </fieldset>
+      <ChoixMois data={data} value={nbMois} onChange={setNbMois} />
 
       <div className="pm-champ">
         <label htmlFor="pm-code">{t(P + 'code')}</label>
