@@ -149,6 +149,17 @@ export default function EtatServices() {
         ) : <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>Rien à signaler pour le moment.</p>}
       </div>
 
+      <div style={Object.assign({}, carte, { marginBottom: 16 })}>
+        <h3 style={titre}>Page d'état publique : sans connexion</h3>
+        <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+          Si vous n'arrivez plus à vous connecter, ouvrez cette page : elle ne dépend pas du serveur, donc elle s'affiche même en cas de panne et vous dit si l'API répond. Mettez-la en favori ou sur l'écran d'accueil de votre téléphone.
+        </p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', background: 'var(--surface-soft)', borderRadius: 10, padding: '10px 12px' }}>
+          <a href="/etat" target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, fontFamily: 'monospace', color: 'var(--green)', wordBreak: 'break-all' }}>https://www.werdhe.com/etat</a>
+          <button onClick={function() { copier('https://www.werdhe.com/etat'); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-secondary)', fontSize: 12, cursor: 'pointer' }}><Copy size={12} strokeWidth={1.8} /> Copier</button>
+        </div>
+      </div>
+
       <div style={carte}>
         <h3 style={titre}>Surveillance externe (pour être prévenu même si tout est arrêté)</h3>
         <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>

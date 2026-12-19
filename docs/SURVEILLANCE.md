@@ -1,6 +1,12 @@
 # Surveillance de Werdhe : savoir quand quelque chose ne marche plus
 
-Trois niveaux complémentaires. Aucun ne remplace les autres.
+Quatre niveaux complémentaires. Aucun ne remplace les autres.
+
+## 0. Page publique d'état, sans connexion : https://www.werdhe.com/etat
+À ouvrir quand on n'arrive plus à se connecter. Elle est servie par le site (Vercel), pas par l'API : si l'API est arrêtée ou endormie, la
+page s'affiche quand même et indique « Le serveur ne répond pas » (réessai automatique toutes les 10 s, retour au vert tout seul). Elle liste l'état
+de chaque service (OK / dégradé / hors service, sans détail technique) et renvoie vers les pages d'état de Vercel, Render, Supabase, Resend et
+Cloudinary. À mettre en favori ou sur l'écran d'accueil du téléphone.
 
 ## 1. Dans l'espace admin : onglet « État des services »
 Contrôles en direct (actualisés toutes les 30 s) : base de données, e-mails (Resend), photos (Cloudinary), notifications push,

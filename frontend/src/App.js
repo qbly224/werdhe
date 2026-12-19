@@ -56,6 +56,7 @@ class ErrorBoundary extends React.Component {
   }
 }
 var Dashboard       = lazy(function() { return import('./pages/Dashboard'); });
+var EtatPublic = lazy(function() { return import('./pages/EtatPublic'); });
 var PageReferencement = lazy(function() { return import('./pages/PageReferencement'); });
 var Admin           = lazy(function() { return import('./pages/Admin'); });
 var Logements       = lazy(function() { return import('./pages/Logements'); });
@@ -157,6 +158,7 @@ function App() {
           <Route path="/cgu" element={<CGU />} />
           <Route path="/confidentialite" element={<Confidentialite />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/etat" element={<EtatPublic />} />
           <Route path="/a-propos" element={<APropos />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogArticle />} />
