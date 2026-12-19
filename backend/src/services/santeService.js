@@ -19,6 +19,7 @@ var etat = {
   erreurs: [],                // erreurs 5xx récentes (anneau de 50)
   emails: [],                 // issues d'envoi récentes { date, ok, message }
   cache: {},                  // résultats de contrôles lents (Cloudinary)
+  candidatDegrade: false,     // « dégradé » vu une première fois : confirmé seulement s'il persiste au contrôle suivant
 };
 
 // ─── Collecte en mémoire ─────────────────────────────────────────────────
@@ -98,8 +99,15 @@ function controleGoogle() {
   return service('google', 'Connexion Google', ok ? 'ok' : 'degrade', ok ? 'Configurée' : 'Configuration absente : le bouton « Continuer avec Google » ne fonctionnera pas');
 }
 
+var DELAI_DEMARRAGE_S = 150;   // les tâches planifiées battent une fois par minute : on leur laisse le temps de démarrer
+
 function controleTaches() {
-  if (!etat.battementCron) return service('taches', 'Tâches planifiées', 'degrade', 'Pas encore démarrées (serveur réveillé depuis moins d\'une minute)');
+  if (!etat.battementCron) {
+    var depuis = Math.round((Date.now() - DEMARRE_LE.getTime()) / 1000);
+    return depuis <= DELAI_DEMARRAGE_S
+      ? service('taches', 'Tâches planifiées', 'ok', 'Démarrage en cours')
+      : service('taches', 'Tâches planifiées', 'ko', 'Jamais démarrées depuis ' + depuis + ' s (rappels de loyer et quittances à risque)');
+  }
   var age = Math.round((Date.now() - etat.battementCron) / 1000);
   return age <= 180
     ? service('taches', 'Tâches planifiées', 'ok', 'Actives (dernier battement il y a ' + age + ' s)')
@@ -186,7 +194,11 @@ function problemes(rapport) {
 async function enregistrer(rapport) {
   var avant = etat.dernierEtat;
   var apres = rapport.statut;
-  if (avant === apres) return false;
+  if (avant === apres) { etat.candidatDegrade = false; return false; }
+  // Un « dégradé » passager (réveil du serveur, petit raté d'envoi) ne doit ni polluer l'historique ni déclencher
+  // d'alerte : il doit être constaté deux contrôles de suite. Une panne ou un retour à la normale comptent tout de suite.
+  if (apres === 'degrade' && !etat.candidatDegrade) { etat.candidatDegrade = true; return false; }
+  etat.candidatDegrade = false;
   etat.dernierEtat = apres;
   var details = { problemes: problemes(rapport) };
   await inserer('etat', apres, details);
@@ -240,5 +252,6 @@ function etatInterne() { return { dernierEtat: etat.dernierEtat, derniereAlerteE
 module.exports = {
   battement, noterErreur, noterEmail, controler, controlerAvecCache, controleEtEnregistre, resume, enregistrer,
   enregistrerDemarrage, historique, planifier, etatInterne,
-  _test: { etat: etat, reinitialiser: function() { etat.dernierEtat = null; etat.derniereAlerte = 0; etat.derniereAlerteEnvoyee = null; etat.erreurs = []; etat.emails = []; etat.cache = {}; etat.battementCron = 0; cacheRapport = null; } },
+  _test: { etat: etat, reinitialiser: function() { etat.dernierEtat = null; etat.derniereAlerte = 0; etat.derniereAlerteEnvoyee = null; etat.erreurs = []; etat.emails = []; etat.cache = {}; etat.battementCron = 0; etat.candidatDegrade = false; cacheRapport = null; },
+    vieillirDemarrage: function(s) { DEMARRE_LE = new Date(Date.now() - s * 1000); } },
 };
