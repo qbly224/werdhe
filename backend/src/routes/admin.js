@@ -14,6 +14,19 @@ function verifierAdmin(req, res, next) {
   return res.status(403).json({ erreur: 'Accès réservé à l\'administrateur Werdhe' });
 }
 
+// État des services : contrôles en direct, serveur, historique des incidents et des redémarrages (admin seulement).
+router.get('/sante', verifierToken, verifierAdmin, async (req, res) => {
+  try {
+    var sante = require('../services/santeService');
+    var rapport = await sante.controleEtEnregistre();
+    var histo = await sante.historique();
+    res.json(Object.assign({}, rapport, { historique: histo, erreurs_recentes: sante.etatInterne().erreurs, derniere_alerte: sante.etatInterne().derniereAlerteEnvoyee }));
+  } catch (err) {
+    console.error('[GET /admin/sante]', err.message);
+    res.status(500).json({ erreur: 'Erreur serveur' });
+  }
+});
+
 // Qui suis-je ? Rôle et droits effectifs (relus en base) : l'interface s'adapte, le serveur reste le garde.
 router.get('/moi', verifierToken, lectureAdmin, function(req, res) {
   res.json({ role: req.droits.role, lecture_seule: req.droits.lectureSeule, permissions: req.droits.permissions });

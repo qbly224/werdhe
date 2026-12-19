@@ -9,12 +9,13 @@ import {
   BarChart3, Users, Home, CalendarCheck, CreditCard, Ticket, Newspaper, ScrollText, Bell,
   UserPlus, Wallet, HelpCircle, KeyRound, Building2, CheckCircle2, DoorOpen, Clock,
   ClipboardList, Star, Zap, AlertTriangle, Trash2, RefreshCw, LayoutDashboard, Search,
-  Lock, Ban, Unlock, Pause, Play, FileText, Flag, Download, EyeOff, Eye, MessageSquare, Pin, PinOff, Check, ShieldCheck,
+  Lock, Ban, Unlock, Pause, Play, FileText, Flag, Download, EyeOff, Eye, MessageSquare, Pin, PinOff, Check, ShieldCheck, Activity,
 } from 'lucide-react';
 import Logo from '../components/Logo';
 import PanneauAbonnement, { BadgeSource } from '../components/admin/PanneauAbonnement';
 import DemandesAbonnement from '../components/admin/DemandesAbonnement';
 import Superviseurs from '../components/admin/Superviseurs';
+import EtatServices from '../components/admin/EtatServices';
 
 var GNF = function(n) { return new Intl.NumberFormat('fr-FR').format(n) + ' GNF'; };
 
@@ -296,11 +297,12 @@ var NAV = [
   { id: 'logs',         label: t('admin.nav.logs'),         icon: ScrollText },
   { id: 'alertes',      label: t('admin.nav.alertes'),      icon: Bell },
   { id: 'superviseurs', label: t('admin.nav.superviseurs'), icon: ShieldCheck },
+  { id: 'sante',        label: t('admin.nav.sante'),        icon: Activity },
 ].filter(function(n) {
   // Superviseur : jamais d'abonnements, avis, promos, blog, alertes ni de gestion des superviseurs ;
   // Finances et Documents seulement si l'administrateur les a ouverts.
   if (!estSuperviseur) return true;
-  if (['abonnements', 'avis', 'promos', 'blog', 'alertes', 'superviseurs'].indexOf(n.id) !== -1) return false;
+  if (['abonnements', 'avis', 'promos', 'blog', 'alertes', 'superviseurs', 'sante'].indexOf(n.id) !== -1) return false;
   if (n.id === 'revenus') return !!perms.voir_revenus;
   if (n.id === 'documents') return !!perms.voir_documents;
   return true;
@@ -1281,6 +1283,10 @@ var NAV = [
 {/* ═══ LOGS AUDIT ══════════════════════════════════════════ */}
 {onglet === 'superviseurs' && !estSuperviseur && (
   <Superviseurs />
+)}
+
+{onglet === 'sante' && !estSuperviseur && (
+  <EtatServices />
 )}
 
 {onglet === 'logs' && (

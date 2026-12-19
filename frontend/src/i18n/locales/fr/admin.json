@@ -18,7 +18,8 @@
       "logs": "Logs Audit",
       "alertes": "Alertes",
       "avis": "Avis",
-      "superviseurs": "Superviseurs"
+      "superviseurs": "Superviseurs",
+      "sante": "État des services"
     },
     "sidebar": {
       "panneauAdmin": "Panneau Admin",

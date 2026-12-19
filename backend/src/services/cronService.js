@@ -806,6 +806,7 @@ module.exports = { rappelsAccusePreavis };
 // (fenêtre d'annulation écoulée, serveur redémarré entre-temps). Chaque minute.
 // ═════════════════════════════════════════════════
 cron.schedule('* * * * *', async function() {
+  require('./santeService').battement();   // « le serveur est vivant » (suivi de l'état des services)
   try {
     var n = await require('./paiementMobileService').balayerQuittances();
     if (n > 0) console.log('[CRON] Quittances mobiles traitées :', n);
