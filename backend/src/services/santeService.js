@@ -101,7 +101,7 @@ function controleGoogle() {
 
 var DELAI_DEMARRAGE_S = 150;   // les tâches planifiées battent une fois par minute : on leur laisse le temps de démarrer
 
-function controleTaches() {
+async function controleTaches() {
   if (!etat.battementCron) {
     var depuis = Math.round((Date.now() - DEMARRE_LE.getTime()) / 1000);
     return depuis <= DELAI_DEMARRAGE_S
@@ -109,9 +109,17 @@ function controleTaches() {
       : service('taches', 'Tâches planifiées', 'ko', 'Jamais démarrées depuis ' + depuis + ' s (rappels de loyer et quittances à risque)');
   }
   var age = Math.round((Date.now() - etat.battementCron) / 1000);
-  return age <= 180
-    ? service('taches', 'Tâches planifiées', 'ok', 'Actives (dernier battement il y a ' + age + ' s)')
-    : service('taches', 'Tâches planifiées', 'ko', 'Arrêtées : dernier battement il y a ' + age + ' s (rappels de loyer et quittances à risque)');
+  if (age <= 180) {
+    var bilan;
+    try { bilan = await require('./tachesQuotidiennes').bilanDuJour(); }
+    catch (err) { return service('taches', 'Tâches planifiées', 'degrade', 'Suivi des envois du matin illisible : ' + err.message); }
+    var heure = function(d) { return new Date(d).toISOString().slice(11, 16).replace(':', ' h '); };
+    if (bilan.matin) return service('taches', 'Tâches planifiées', 'ok', 'Actives. Envois du matin faits à ' + heure(bilan.matin) + (bilan.reveil ? ' (serveur réveillé automatiquement)' : ''));
+    // Après 9 h 30, un serveur allumé depuis 10 minutes aurait dû tout rattraper.
+    var tard = new Date().toISOString().slice(11, 16) >= '09:30' && Date.now() - DEMARRE_LE.getTime() > 10 * 60 * 1000;
+    return service('taches', 'Tâches planifiées', tard ? 'degrade' : 'ok', tard ? 'Les envois du matin ne sont pas terminés' : 'Actives. Envois du matin pas encore faits');
+  }
+  return service('taches', 'Tâches planifiées', 'ko', 'Arrêtées : dernier battement il y a ' + age + ' s (rappels de loyer et quittances à risque)');
 }
 
 function controleConfiguration() {

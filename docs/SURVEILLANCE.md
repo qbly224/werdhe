@@ -1,6 +1,6 @@
 # Surveillance de Werdhe : savoir quand quelque chose ne marche plus
 
-Quatre niveaux complémentaires. Aucun ne remplace les autres.
+Cinq niveaux complémentaires. Aucun ne remplace les autres.
 
 ## 0. Page publique d'état, sans connexion : https://www.werdhe.com/etat
 À ouvrir quand on n'arrive plus à se connecter. Elle est servie par le site (Vercel), pas par l'API : si l'API est arrêtée ou endormie, la
@@ -19,17 +19,27 @@ ligne est enregistrée dans `sante_evenements` et un e-mail part à `ADMIN_NOTIF
 `contact@werdhe.com`). Pas plus d'une alerte « problème » par 30 minutes.
 Limite : un serveur éteint ou endormi ne peut pas s'alerter lui-même → niveau 3.
 
-## 3. Sonde externe (indispensable pour détecter une panne totale)
-Créer un compte gratuit chez UptimeRobot ou Better Stack et ajouter, toutes les 5 minutes, avec alerte e-mail / Telegram :
+## 3. Sonde externe (pour détecter une panne totale)
+**Attention au plan gratuit de Render** : chaque visite de l'API la garde allumée 15 minutes et consomme les 750 heures gratuites du mois,
+partagées entre tous les services du compte. Une sonde toutes les 5 minutes sur `api.werdhe.com` garde le serveur allumé jour et nuit et épuise ce quota.
+Tant que l'API est sur le plan gratuit, ne surveiller que le site. Les adresses de l'API sont à ajouter seulement avec un plan payant.
 
-| Surveiller | Type | Alerte si |
-|---|---|---|
-| `https://www.werdhe.com` | HTTP | code ≠ 200 |
-| `https://api.werdhe.com/health/services` | mot-clé | le texte `"statut":"ok"` est absent (dégradé ou panne) |
-| `https://www.werdhe.com/sitemap.xml` | mot-clé | le texte `<urlset` est absent |
+Créer un compte gratuit chez UptimeRobot ou Better Stack et ajouter, avec alerte e-mail / Telegram :
+
+| Surveiller | Type | Alerte si | Plan gratuit Render |
+|---|---|---|---|
+| `https://www.werdhe.com` | HTTP | code ≠ 200 | oui |
+| `https://api.werdhe.com/health/services` | mot-clé | le texte `"statut":"ok"` est absent (dégradé ou panne) | non, réveille l'API |
+| `https://www.werdhe.com/sitemap.xml` | mot-clé | le texte `<urlset` est absent | non, réveille l'API |
 
 `/health/services` répond `200` (ok / dégradé) ou `503` (panne : base de données ou configuration) et ne contient aucun secret.
-Cette visite régulière réduit aussi les endormissements de l'API sur le plan gratuit de Render.
+
+## 4. Envois du matin et réveil du serveur
+Les envois quotidiens (rappels de loyer, impayés, fins de bail, abonnements…) passent entre 7 h et 8 h 30, heure de Conakry. Si le serveur dort à
+ce moment-là, ils sont rattrapés au réveil suivant, le jour même, sans doublon (`backend/src/services/tachesQuotidiennes.js`).
+À 8 h 35, Supabase regarde si tout est passé (table `taches_quotidiennes`, ligne « matin »). Si oui, il ne fait rien. Sinon, il visite l'API une fois pour la
+réveiller, avec deux essais de secours à 8 h 50 et 9 h 20 (migration 032, tâches pg_cron `werdhe-reveil-matin-*`).
+Coût : environ 15 minutes de serveur, les seuls jours où personne n'est venu le matin.
 
 ## Que faire selon l'alerte
 | Service | Cause probable | Vérifier / agir |

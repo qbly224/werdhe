@@ -1,4 +1,5 @@
 const cron      = require('node-cron');
+const { declarer, rattraper } = require('./tachesQuotidiennes');
 const db        = require('../database');
 const { Resend } = require('resend');
 const emailService = require('./emailService');
@@ -9,10 +10,12 @@ const adminAbonnementService = require('./adminAbonnementService');
 var resend = new Resend(process.env.RESEND_API_KEY);
 
 // ════════════════════════════════════════════════════════
+// Les tâches « declarer(...) » passent une fois par jour, à l'heure dite ou au réveil suivant : voir tachesQuotidiennes.js.
+// ════════════════════════════════════════════════════════
 // CRON 1 — Rappels loyer J-3 (le loyer est payable avant le 5 du mois : rappel le 2)
 // Tourne tous les jours à 8h du matin
 // ════════════════════════════════════════════════════════
-cron.schedule('0 8 * * *', async function() {
+declarer('rappels_loyer', '08:00', async function() {
   console.log('[CRON] Rappels loyer J-3 — ' + new Date().toLocaleDateString('fr-FR'));
   try {
     // Trouver les locations dont le loyer est dû dans 3 jours
@@ -108,9 +111,9 @@ cron.schedule('0 8 * * *', async function() {
 
 // ════════════════════════════════════════════════════════
 // CRON 2 — Renouvellements de bail à J-30
-// Tourne tous les jours à 9h
+// Tourne tous les jours à 8h20
 // ════════════════════════════════════════════════════════
-cron.schedule('0 9 * * *', async function() {
+declarer('fins_de_bail', '08:20', async function() {
   console.log('[CRON] Vérification renouvellements bail — ' + new Date().toLocaleDateString('fr-FR'));
   try {
     var result = await db.query(
@@ -199,9 +202,9 @@ console.log('[CRON] Service de rappels démarré ✅');
 
 // ════════════════════════════════════════════════════════
 // CRON 3 — Rappel préavis J-5
-// Tourne tous les jours à 10h
+// Tourne tous les jours à 8h25
 // ════════════════════════════════════════════════════════
-cron.schedule('0 10 * * *', async function() {
+declarer('departs_j5', '08:25', async function() {
   console.log('[CRON] Vérification préavis J-5 — ' + new Date().toLocaleDateString('fr-FR'));
   try {
     var result = await db.query(
@@ -299,15 +302,14 @@ cron.schedule('0 10 * * *', async function() {
 
 // ════════════════════════════════════════════════════════
 // CRON 4 — Mise en demeure automatique J+5 loyer impayé
-// Tourne tous les jours à 7h
+// Tourne le 10 de chaque mois à 7h
 // ════════════════════════════════════════════════════════
-cron.schedule('0 7 * * *', async function() {
+declarer('loyers_impayes', '07:00', async function() {
   console.log('[CRON] Vérification loyers impayés J+5');
   try {
     // Trouver les locations actives dont le loyer du mois courant n'est pas payé
     // et dont on est le 10 du mois (J+5 après l'échéance du 5)
-    var jour = new Date().getDate();
-    if (jour !== 10) return; // On ne lance que le 10 du mois
+    // (tâche déclarée pour le 10 seulement, voir la fin de ce bloc)
 
     var result = await db.query(
       `SELECT
@@ -436,7 +438,7 @@ cron.schedule('0 7 * * *', async function() {
   } catch (err) {
     console.error('[CRON J+5] Erreur:', err.message);
   }
-});
+}, function(d) { return d.getUTCDate() === 10; });
 
 // ════════════════════════════════════════════════════════
 // CRON 5 — Nettoyage OTP expirés (toutes les heures)
@@ -460,22 +462,23 @@ cron.schedule('0 * * * *', async function() {
 // ════════════════════════════════════════════════════════
 // CRON 6 — Nettoyage logs anciens (tous les dimanches)
 // ════════════════════════════════════════════════════════
-cron.schedule('0 2 * * 0', async function() {
+declarer('nettoyage_journaux', '02:00', async function() {
   try {
     var result = await db.query(
       'DELETE FROM logs_audit WHERE created_at < NOW() - INTERVAL \'90 days\''
     );
     console.log('[CRON] ' + result.rowCount + ' logs anciens supprimés');
+    await db.query("DELETE FROM taches_quotidiennes WHERE jour < CURRENT_DATE - 90");
   } catch (err) {
     console.warn('[CRON Logs]', err.message);
   }
-});
+}, function(d) { return d.getUTCDay() === 0; });
 
 // ════════════════════════════════════════════════════════
 // CRON 7 — Relances abonnement impayé J+3 puis J+5 (blocage)
 // Tourne tous les jours à 8h30
 // ════════════════════════════════════════════════════════
-cron.schedule('30 8 * * *', async function() {
+declarer('abonnements_impayes', '08:30', async function() {
   console.log('[CRON] Vérification abonnements impayés — ' + new Date().toLocaleDateString('fr-FR'));
   try {
     // Relance J+3 : abonnement échu depuis 3 jours ou plus (rattrape un passage manqué,
@@ -598,7 +601,7 @@ cron.schedule('30 8 * * *', async function() {
 // CRON 8 — Alertes avant expiration de l'abonnement : J-7, J-3, J-1
 // Tourne tous les jours à 8h15
 // ════════════════════════════════════════════════════════
-cron.schedule('15 8 * * *', async function() {
+declarer('abonnements_expiration', '08:15', async function() {
   console.log('[CRON] Alertes expiration abonnement — ' + new Date().toLocaleDateString('fr-FR'));
   try {
     var paliers = [
@@ -672,7 +675,7 @@ cron.schedule('15 8 * * *', async function() {
 // CRON 9 — Rapport financier mensuel automatique (plan Agence)
 // Tourne le 1er de chaque mois à 8h15
 // ════════════════════════════════════════════════════════
-cron.schedule('15 8 1 * *', async function() {
+declarer('rapport_mensuel', '08:15', async function() {
   console.log('[CRON] Rapport financier mensuel — ' + new Date().toLocaleDateString('fr-FR'));
   try {
     var { genererRapportFinancierPDF } = require('./rapportService');
@@ -697,7 +700,7 @@ cron.schedule('15 8 1 * *', async function() {
   } catch (err) {
     console.error('[CRON Rapport mensuel] Erreur:', err.message);
   }
-});
+}, function(d) { return d.getUTCDate() === 1; });
 
 // ════════════════════════════════════════════════════════
 // CRON 10 — Accès offerts : expiration et rappel J-7
@@ -715,7 +718,7 @@ async function traiterAccesOfferts() {
     console.error('[CRON Accès offerts] Erreur:', err.message);
   }
 }
-cron.schedule('5 8 * * *', traiterAccesOfferts);
+declarer('acces_offerts', '08:05', traiterAccesOfferts);
 setTimeout(traiterAccesOfferts, 60 * 1000);
 
 // ════════════════════════════════════════════════════════
@@ -785,6 +788,11 @@ async function rappelsAccusePreavis() {
   }
 }
 cron.schedule('40 * * * *', rappelsAccusePreavis);
+declarer('accuses_preavis', '08:30', rappelsAccusePreavis); // au moins une fois par jour si le serveur dort
+
+// Le serveur vient de (re)démarrer : ce qui aurait dû partir plus tôt aujourd'hui part maintenant.
+setTimeout(function() { rattraper(); }, Number(process.env.DELAI_RATTRAPAGE_MS) || 15 * 1000);
+cron.schedule('10 * * * *', function() { return rattraper(); });
 
 module.exports = { rappelsAccusePreavis };
 
