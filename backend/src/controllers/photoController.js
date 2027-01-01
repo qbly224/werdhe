@@ -10,7 +10,7 @@ const uploaderPhotos = async (req, res) => {
 
     // Vérifier que le logement appartient au propriétaire
     const logement = await db.query(
-      'SELECT * FROM logements WHERE id = $1 AND proprietaire_id = $2',
+      'SELECT * FROM logements WHERE id = $1 AND proprietaire_id = $2 AND supprime_le IS NULL',
       [id, req.user.id]
     );
 
@@ -88,7 +88,7 @@ const supprimerUnePhoto = async (req, res) => {
 
     // Vérifier que le logement appartient au propriétaire
     const logement = await db.query(
-      'SELECT * FROM logements WHERE id = $1 AND proprietaire_id = $2',
+      'SELECT * FROM logements WHERE id = $1 AND proprietaire_id = $2 AND supprime_le IS NULL',
       [id, req.user.id]
     );
 
@@ -133,7 +133,7 @@ const definirPhotoPrincipale = async (req, res) => {
     const { public_id } = req.body;
 
     const logement = await db.query(
-      'SELECT * FROM logements WHERE id = $1 AND proprietaire_id = $2',
+      'SELECT * FROM logements WHERE id = $1 AND proprietaire_id = $2 AND supprime_le IS NULL',
       [id, req.user.id]
     );
 

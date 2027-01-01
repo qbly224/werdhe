@@ -60,7 +60,7 @@ router.post('/loyer', async (req, res) => {
     var surf     = Number(superficie)  || null;
 
     // Chercher des logements comparables déjà publiés sur la plateforme
-    var conditions = [`LOWER(ville) = LOWER($1)`, `statut != 'archive'`];
+    var conditions = [`LOWER(ville) = LOWER($1)`, 'supprime_le IS NULL'];
     var params = [ville];
     var idx = 2;
 

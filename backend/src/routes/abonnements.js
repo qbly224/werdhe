@@ -39,7 +39,7 @@ router.get('/mon-plan', verifierToken, resoudreProprietaireEffectif, async (req,
     var droits = PLANS[plan] || PLANS.gratuit;
 
     var nbBiens = await db.query(
-      'SELECT COUNT(*) FROM logements WHERE proprietaire_id = $1',
+      'SELECT COUNT(*) FROM logements WHERE proprietaire_id = $1 AND supprime_le IS NULL',
       [proprietaireId]
     );
 

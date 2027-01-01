@@ -62,7 +62,7 @@ router.get('/stats', verifierToken, lectureAdmin, async (req, res) => {
           COUNT(*) FILTER (WHERE statut = 'disponible') as logements_disponibles,
           COUNT(*) FILTER (WHERE verifie = TRUE) as logements_verifies,
           COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '7 days') as nouveaux_7j
-        FROM logements
+        FROM logements WHERE supprime_le IS NULL
       `),
 
       // Stats réservations
@@ -214,7 +214,7 @@ router.get('/users', verifierToken, lectureAdmin, async (req, res) => {
          COUNT(DISTINCT r.id) as nb_reservations
        FROM users u
        LEFT JOIN abonnements ab ON ab.user_id = u.id
-       LEFT JOIN logements l ON l.proprietaire_id = u.id
+       LEFT JOIN logements l ON l.proprietaire_id = u.id AND l.supprime_le IS NULL
        LEFT JOIN reservations r ON r.locataire_id = u.id
        WHERE ${conditions.join(' AND ')}
        GROUP BY u.id, ab.source, ab.offert_jusqu_au, ab.offert_motif
@@ -283,7 +283,7 @@ router.get('/users/:id', verifierToken, lectureAdmin, async (req, res) => {
          COUNT(DISTINCT r.id) as nb_reservations,
          COALESCE(SUM(p.montant), 0) as total_paiements
        FROM users u
-       LEFT JOIN logements l ON l.proprietaire_id = u.id
+       LEFT JOIN logements l ON l.proprietaire_id = u.id AND l.supprime_le IS NULL
        LEFT JOIN reservations r ON r.locataire_id = u.id
        LEFT JOIN paiements p ON (p.locataire_id = u.id OR p.proprietaire_id = u.id) AND p.statut IN ('complete', 'confirme')
        WHERE u.id = $1
@@ -306,7 +306,7 @@ router.get('/logements', verifierToken, lectureAdmin, async (req, res) => {
     var page  = Math.max(1, parseInt(req.query.page, 10) || 1);
     var limit = Math.min(500, Math.max(1, parseInt(req.query.limit, 10) || 500));
     var offset = (page - 1) * limit;
-    var conditions = ['1=1'];
+    var conditions = ['l.supprime_le IS NULL'];
     var params = [];
     var idx = 1;
 
@@ -380,7 +380,8 @@ router.patch('/logements/:id/verifier', verifierToken, verifierAdmin, async (req
 // Supprimer un logement frauduleux
 router.delete('/logements/:id', verifierToken, verifierAdmin, async (req, res) => {
   try {
-    await db.query('DELETE FROM logements WHERE id = $1', [req.params.id]);
+    var fait = await require('../services/finBienService').supprimerBien(req.params.id, null);
+    if (fait.erreur) return res.status(fait.statut).json({ erreur: fait.erreur });
     res.json({ message: 'Logement supprimé définitivement' });
   } catch (err) {
     res.status(500).json({ erreur: 'Erreur serveur' });
@@ -770,7 +771,7 @@ router.get('/stats/live', verifierToken, lectureAdmin, async (req, res) => {
         SELECT 'candidature', l.titre, r.created_at
         FROM reservations r JOIN logements l ON r.logement_id = l.id
         UNION ALL
-        SELECT 'logement', titre, created_at FROM logements
+        SELECT 'logement', titre, created_at FROM logements WHERE supprime_le IS NULL
         UNION ALL
         SELECT 'paiement', montant::text || ' GNF', created_at FROM paiements WHERE statut NOT IN ('declare', 'conteste')
         ORDER BY created_at DESC

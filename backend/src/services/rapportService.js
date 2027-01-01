@@ -45,6 +45,7 @@ async function genererRapportFinancierPDF(userId) {
       LEFT JOIN paiements p ON p.reservation_id = r.id
       WHERE l.proprietaire_id = $1
       GROUP BY l.id, l.titre, l.prix_mensuel
+      HAVING l.supprime_le IS NULL OR COUNT(p.id) FILTER (WHERE p.statut IN ('complete', 'confirme')) > 0
       ORDER BY total_encaisse DESC
       LIMIT 10
     `, [userId]),

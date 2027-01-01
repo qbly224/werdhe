@@ -491,7 +491,7 @@ router.get('/profil-public/:id', async (req, res) => {
       `SELECT
          COUNT(DISTINCT r.id) FILTER (WHERE r.statut = 'confirmee') as locations_actives,
          COUNT(DISTINCT r.id) FILTER (WHERE r.statut = 'terminee')  as locations_terminees,
-         COUNT(DISTINCT l.id) as total_logements
+         COUNT(DISTINCT l.id) FILTER (WHERE l.supprime_le IS NULL) as total_logements
        FROM logements l
        LEFT JOIN reservations r ON r.logement_id = l.id
        WHERE l.proprietaire_id = $1`,
@@ -922,7 +922,7 @@ router.delete('/compte', verifierToken, async (req, res) => {
         `UPDATE logements l SET statut = 'disponible'
          WHERE l.id = ANY($1::uuid[]) AND l.statut = 'loue'
            AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.logement_id = l.id AND r.statut = 'confirmee')
-           AND NOT EXISTS (SELECT 1 FROM locataires_manuels m WHERE m.logement_id = l.id)`,
+           AND NOT EXISTS (SELECT 1 FROM locataires_manuels m WHERE m.logement_id = l.id AND m.statut <> 'parti')`,
         [loues.rows.map(function(x) { return x.logement_id; })]
       );
       await require('../services/logementService').libererLogementsOrphelins(client);

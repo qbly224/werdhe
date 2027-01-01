@@ -1,4 +1,5 @@
 const db = require('../database');
+const { supprimerBien } = require('../services/finBienService');
 const { geocoderAdresse } = require('../services/geocodingService');
 const { verifierCoherence } = require('./localisationController');
 
@@ -174,7 +175,7 @@ const getLogement = async (req, res) => {
       [id]
     );
 
-    if (result.rows.length === 0 || result.rows[0].masque) {
+    if (result.rows.length === 0 || result.rows[0].masque || result.rows[0].supprime_le) {
       return res.status(404).json({ erreur: 'Logement non trouvé' });
     }
 
@@ -193,7 +194,7 @@ const getMesLogements = async (req, res) => {
   try {
     const result = await db.query(
       `SELECT * FROM logements
-       WHERE proprietaire_id = $1
+       WHERE proprietaire_id = $1 AND supprime_le IS NULL
        ORDER BY created_at DESC`,
       [req.proprietaireEffectifId || req.user.id]
     );
@@ -222,7 +223,7 @@ const modifierLogement = async (req, res) => {
     } = req.body;
 
     const logement = await db.query(
-      'SELECT * FROM logements WHERE id = $1 AND proprietaire_id = $2',
+      'SELECT * FROM logements WHERE id = $1 AND proprietaire_id = $2 AND supprime_le IS NULL',
       [id, req.proprietaireEffectifId || req.user.id]
     );
 
@@ -270,18 +271,10 @@ const supprimerLogement = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const result = await db.query(
-      'DELETE FROM logements WHERE id = $1 AND proprietaire_id = $2 RETURNING *',
-      [id, req.proprietaireEffectifId || req.user.id]
-    );
+    const fait = await supprimerBien(id, req.proprietaireEffectifId || req.user.id);
+    if (fait.erreur) return res.status(fait.statut).json({ erreur: fait.erreur });
 
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        erreur: 'Logement non trouvé ou non autorisé'
-      });
-    }
-
-    res.json({ message: '✅ Logement supprimé avec succès !' });
+    res.json({ message: '✅ Logement supprimé avec succès !', historique_conserve: fait.historique });
 
   } catch (err) {
     console.error('Erreur suppression logement:', err.message);

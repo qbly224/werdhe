@@ -334,6 +334,20 @@
       "overline": "Testimonials",
       "title": "Trusted by Werdhe's community"
     },
+    "testimonials": {
+      "mamadou": {
+        "role": "Landlord, Conakry",
+        "texte": "Werdhe lets me manage my 3 apartments from my phone. Payments, contracts, everything is centralized."
+      },
+      "fatoumata": {
+        "role": "Tenant, Ratoma",
+        "texte": "I found my apartment in 48 hours. The landlord was serious, the contract signed online. No middleman needed."
+      },
+      "ibrahima": {
+        "role": "Landlord, Kaloum",
+        "texte": "The automatic alerts for late rent payments have saved me several times. A real game changer."
+      }
+    },
     "faqSection": {
       "overline": "FAQ",
       "title": "Frequently asked questions"
@@ -1207,8 +1221,6 @@
   },
   "avisWerdhe": {
     "donnerAvis": "Leave my review",
-    "titreSansAvis": "Your opinion matters",
-    "texteSansAvis": "Do you use Werdhe? Share your experience: the reviews published here come only from our users.",
     "epingle": "Pinned",
     "reponseWerdhe": "Reply from Werdhe",
     "nbAvis_one": "{{count}} review",

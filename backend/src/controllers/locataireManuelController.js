@@ -20,7 +20,7 @@ const creerLocataire = async (req, res) => {
     // Vérifier que le logement appartient au propriétaire
     if (logement_id) {
       const logement = await db.query(
-        'SELECT id FROM logements WHERE id = $1 AND proprietaire_id = $2',
+        'SELECT id FROM logements WHERE id = $1 AND proprietaire_id = $2 AND supprime_le IS NULL',
         [logement_id, req.user.id]
       );
       if (logement.rows.length === 0) {
@@ -151,7 +151,7 @@ const supprimerLocataire = async (req, res) => {
 
     // Récupérer le logement_id avant suppression
     const locataire = await db.query(
-      'SELECT logement_id FROM locataires_manuels WHERE id = $1 AND proprietaire_id = $2',
+      'SELECT logement_id, statut FROM locataires_manuels WHERE id = $1 AND proprietaire_id = $2',
       [id, req.user.id]
     );
 
@@ -159,10 +159,10 @@ const supprimerLocataire = async (req, res) => {
       return res.status(404).json({ erreur: 'Locataire non trouvé' });
     }
 
-    // Remettre le logement en disponible
-    if (locataire.rows[0].logement_id) {
+    // Remettre le logement en disponible, sauf si ce locataire était déjà parti : le bien a pu être reloué depuis
+    if (locataire.rows[0].logement_id && locataire.rows[0].statut !== 'parti') {
       await db.query(
-        'UPDATE logements SET statut = $1 WHERE id = $2',
+        'UPDATE logements SET statut = $1 WHERE id = $2 AND supprime_le IS NULL',
         ['disponible', locataire.rows[0].logement_id]
       );
     }
@@ -189,7 +189,7 @@ const attribuerLogement = async (req, res) => {
 
     // Vérifier que le logement appartient au proprio
     const logement = await db.query(
-      'SELECT id FROM logements WHERE id = $1 AND proprietaire_id = $2',
+      'SELECT id FROM logements WHERE id = $1 AND proprietaire_id = $2 AND supprime_le IS NULL',
       [logement_id, req.user.id]
     );
 

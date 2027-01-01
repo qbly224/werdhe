@@ -119,10 +119,13 @@
     "aucunBienEnregistre": "No property registered",
     "ajouterMonPremierBien": "+ Add my first property",
     "toastBienSupprime": "Property deleted!",
+    "toastBienSupprimeHistorique": "Property deleted. Its history is kept.",
     "toastErreurSuppression": "Deletion error",
     "toastBienModifie": "Property updated!",
     "toastErreurModification": "Update error",
     "toastBienLibere": "Property released immediately!",
+    "toastBienLiberePrevenu": "Property released. The tenant has been notified.",
+    "toastBienLibereSansCompte": "Property released. Your tenant has no Werdhe account: please let them know yourself.",
     "toastErreur": "Error",
     "preavisEnvoye": "Notice sent",
     "occupe": "• Occupied",
@@ -148,7 +151,7 @@
     },
     "confirmSuppression": {
       "titre": "Confirm deletion",
-      "description": "Are you sure you want to delete this property? This action cannot be undone.",
+      "description": "The property disappears from the site and from your list, and this cannot be undone. If it has already been used, its payments, receipts, leases and inventories stay in your space.",
       "supprimer": "Delete",
       "annuler": "Cancel"
     },
@@ -157,7 +160,8 @@
       "descAvant": "This action will ",
       "descGras": "end the current rental",
       "descApres": " and set the property back to \"Available\" immediately, with no notice period.",
-      "avertissement": "The tenant will be notified. This action cannot be undone.",
+      "avertissement": "The tenant will be notified in their space and by email. This action cannot be undone.",
+      "avertissementSansCompte": "No tenant with a Werdhe account on this property: nobody will be notified automatically. This action cannot be undone.",
       "libererMaintenant": "Release now"
     },
     "editForm": {
