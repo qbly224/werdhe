@@ -45,7 +45,7 @@ const genererAlertes = async (proprietaireId) => {
               proprietaireId,
               loc.logement_id,
               loc.prenom + ' ' + loc.nom + ' : loyer en retard de ' + joursRetard + ' jours',
-              'Bien concerne : ' + loc.logement_titre
+              'Bien concerné : ' + loc.logement_titre
             ]
           );
         }
@@ -87,7 +87,7 @@ const genererAlertes = async (proprietaireId) => {
             proprietaireId,
             bail.logement_id,
             'Bail de ' + bail.prenom + ' ' + bail.nom + ' expire dans ' + joursRestants + ' jours',
-            'Bien concerne : ' + bail.logement_titre
+            'Bien concerné : ' + bail.logement_titre
           ]
         );
       }
@@ -111,7 +111,7 @@ const getAlertes = async (req, res) => {
         l.ville as logement_ville
        FROM alertes a
        LEFT JOIN logements l ON a.logement_id = l.id
-       WHERE a.proprietaire_id = $1
+       WHERE ((a.proprietaire_id = $1 AND a.destinataire_id IS NULL) OR a.destinataire_id = $1)
        AND a.statut = 'active'
        ORDER BY
          CASE a.priorite WHEN 'haute' THEN 1 WHEN 'normale' THEN 2 ELSE 3 END,
@@ -154,11 +154,11 @@ const traiterAlerte = async (req, res) => {
 
     await db.query(
       `UPDATE alertes SET statut = $1
-       WHERE id = $2 AND proprietaire_id = $3`,
+       WHERE id = $2 AND ((proprietaire_id = $3 AND destinataire_id IS NULL) OR destinataire_id = $3)`,
       [statut, id, req.user.id]
     );
 
-    res.json({ message: 'Alerte mise a jour !' });
+    res.json({ message: 'Alerte mise à jour !' });
   } catch (err) {
     res.status(500).json({ erreur: 'Erreur serveur' });
   }
@@ -177,7 +177,7 @@ const creerSignalement = async (req, res) => {
     );
 
     if (logement.rows.length === 0) {
-      return res.status(404).json({ erreur: 'Logement non trouve' });
+      return res.status(404).json({ erreur: 'Logement non trouvé' });
     }
 
     const result = await db.query(
@@ -208,7 +208,7 @@ const creerSignalement = async (req, res) => {
     );
 
     res.status(201).json({
-      message: 'Signalement envoye !',
+      message: 'Signalement envoyé !',
       signalement: result.rows[0]
     });
 
@@ -231,7 +231,7 @@ const traiterSignalement = async (req, res) => {
       [statut, id, req.user.id]
     );
 
-    res.json({ message: 'Signalement mis a jour !' });
+    res.json({ message: 'Signalement mis à jour !' });
   } catch (err) {
     res.status(500).json({ erreur: 'Erreur serveur' });
   }

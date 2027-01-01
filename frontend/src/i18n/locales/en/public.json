@@ -1213,6 +1213,7 @@
     "telephone": "Phone",
     "mentionTitre": "Handwritten statement",
     "mentionAide": "Copy the following sentence exactly:",
+    "aCompleter": "Fill in every field above and copy the whole sentence to continue.",
     "continuer": "Continue to signature",
     "signatureTitre": "Your signature",
     "signer": "Sign the agreement",

@@ -432,13 +432,20 @@
     "changer": "Change",
     "preferencesNotifs": "Notification preferences",
     "notifs": {
-      "email": "Email notifications",
-      "sms": "SMS notifications",
-      "loyers": "Overdue rent alerts",
-      "bails": "Expiring lease alerts",
-      "pannes": "Issue reports"
+      "email": "Emails",
+      "emailAide": "Turns off all the optional emails below. Phone notifications are not affected.",
+      "candidatures": "New applications",
+      "loyers": "Rent reminders and late rent",
+      "bails": "Leases ending soon",
+      "pannes": "Tenant complaints",
+      "messages": "New messages",
+      "toujours": "Always sent: account security, documents, receipts, notices, formal demands and replies to an application. Alerts stay visible in your space.",
+      "chargement": "Loading...",
+      "erreurChargement": "Your preferences could not be loaded. Try again later.",
+      "erreur": "Your preferences were not saved. Try again."
     },
     "toastPreferencesSauvegardees": "Preferences saved!",
+    "notifsPushTitre": "Notifications on this device",
     "notifsPushDescription": "Receive real-time alerts even when Werdhe is closed.",
     "langueInterface": "Interface language",
     "toastLangueSauvegardee": "Language saved!",
@@ -570,16 +577,8 @@
       "avisDonne": "Review given"
     }
   },
-  "pushToggle": {
-    "toastDesactivees": "Notifications disabled",
-    "toastActivees": "Notifications enabled!",
-    "toastPermissionRefusee": "Permission denied or not supported",
-    "titre": "Push notifications",
-    "sousTitre": "Alerts even when the app is closed",
-    "activees": "Enabled",
-    "desactivees": "Disabled"
-  },
   "boutonNotifPush": {
+    "toastDesactivees": "Notifications disabled",
     "toastErreurDesactivation": "Error disabling",
     "toastActivees": "Notifications enabled",
     "toastAutorisez": "Allow notifications in your browser",
@@ -875,6 +874,7 @@
     },
     "signature": {
       "titreEnvoi": "Your signature before sending",
+      "luEtApprouve": "I have read this document and I approve it. I sign in my own name.",
       "titreSigner": "Your signature: {{type}}"
     },
     "brouillonEnregistre": "Draft saved",
@@ -912,6 +912,7 @@
       "clauseLibre": "Free clause (200 characters)",
       "identiteBailleur": "Your identity as landlord (kept for your next leases)",
       "identiteLocataire": "Your identity as tenant",
+      "aCompleter": "To sign, please complete: {{champs}}.",
       "identiteLocataireExplication": "This information appears in the lease you sign. It is kept on your profile for your next tenancies.",
       "naissance": "Date of birth",
       "cni": "ID document no.",

@@ -284,7 +284,7 @@
       "gardiennage": "Gardiennage",
       "parking": "Parking",
       "wifi": "WiFi",
-      "meuble": "Meuble",
+      "meuble": "Meublé",
       "climatisation": "Climatisation"
     },
     "typesLogement": {
@@ -299,18 +299,18 @@
       "boutique": "Boutique"
     },
     "etape1": {
-      "label": "Etape 1 sur 4 · Locataire",
+      "label": "Étape 1 sur 4 · Locataire",
       "titre": "Votre profil locataire",
-      "desc": "Ces infos aident les proprietaires a evaluer votre dossier.",
+      "desc": "Ces infos aident les propriétaires à évaluer votre dossier.",
       "nomComplet": "Nom complet",
       "nomCompletPlaceholder": "Fatoumata Camara",
       "profession": "Profession",
       "professionOptions": {
         "fonctionnaire": "Fonctionnaire",
-        "commercant": "Commercant(e)",
-        "salariePrive": "Salarie(e) prive",
-        "etudiant": "Etudiant(e)",
-        "independant": "Independant(e)",
+        "commercant": "Commerçant(e)",
+        "salariePrive": "Salarié(e) du privé",
+        "etudiant": "Étudiant(e)",
+        "independant": "Indépendant(e)",
         "autre": "Autre"
       },
       "budgetMensuel": "Budget mensuel max (GNF)",
@@ -320,32 +320,32 @@
       "continuer": "Continuer"
     },
     "etape2": {
-      "label": "Etape 2 sur 4 · Locataire",
-      "titre": "Vos criteres de recherche",
+      "label": "Étape 2 sur 4 · Locataire",
+      "titre": "Vos critères de recherche",
       "desc": "Personnalisez votre recherche pour voir les logements correspondants.",
-      "quartierVille": "Quartier / Ville souhaite",
-      "quartierVillePlaceholder": "Ex: Ratoma, Conakry ou Labe...",
-      "ecrireLibrement": "Ecrivez librement ou choisissez dans la liste",
+      "quartierVille": "Quartier / ville souhaités",
+      "quartierVillePlaceholder": "Ex: Ratoma, Conakry ou Labé...",
+      "ecrireLibrement": "Écrivez librement ou choisissez dans la liste",
       "typeLogement": "Type de logement",
-      "disponibiliteSouhaitee": "Disponibilite souhaitee",
+      "disponibiliteSouhaitee": "Disponibilité souhaitée",
       "dispoOptions": {
-        "immediate": "Immediate",
+        "immediate": "Immédiate",
         "dans1Mois": "Dans 1 mois",
         "dans3Mois": "Dans 3 mois",
         "dans6Mois": "Dans 6 mois"
       },
-      "equipementsSouhaites": "Equipements souhaites",
+      "equipementsSouhaites": "Équipements souhaités",
       "retour": "Retour",
       "continuer": "Continuer"
     },
     "etape3": {
-      "label": "Etape 3 sur 4 · Locataire",
+      "label": "Étape 3 sur 4 · Locataire",
       "titre": "Documents de dossier",
       "desc": "Un dossier complet augmente vos chances d'obtenir un logement rapidement.",
       "docs": {
-        "cniTitre": "Piece d'identite (CNI)",
+        "cniTitre": "Pièce d'identité (CNI)",
         "cniDesc": "Photo recto-verso",
-        "cniBadge": "Recommande",
+        "cniBadge": "Recommandé",
         "revenusTitre": "Justificatif de revenus",
         "revenusDesc": "Fiche de paie, attestation employeur",
         "garantTitre": "Contact de garant",
@@ -356,11 +356,11 @@
       "chargement": "Chargement...",
       "retour": "Retour",
       "terminer": "Terminer",
-      "ignorerEtape": "Ignorer cette etape"
+      "ignorerEtape": "Ignorer cette étape"
     },
     "etape4": {
-      "titre": "Votre espace locataire est pret !",
-      "descConfigure": "Nous avons configure votre profil.",
+      "titre": "Votre espace locataire est prêt !",
+      "descConfigure": "Nous avons configuré votre profil.",
       "descLogementsA": " Logements disponibles a {{ville}}.",
       "voirLesLogements": "Voir les logements",
       "monTableauDeBord": "Mon tableau de bord",
@@ -372,31 +372,31 @@
       "gratuitTitre": "Gratuit - 0 GNF/mois",
       "gratuitDesc": "Jusqu'à {{gratuit}} biens · Gestion basique",
       "proTitre": "Pro - 120 000 GNF/mois",
-      "proDesc": "Especes + Documents + Rapports (Mobile Money bientot)",
+      "proDesc": "Espèces + Documents + Rapports (Mobile Money bientôt)",
       "agenceTitre": "Agence - 300 000 GNF/mois",
-      "agenceDesc": "Biens illimites · Multi-utilisateurs · API",
-      "recommande": "Recommande"
+      "agenceDesc": "Biens illimités · Multi-utilisateurs · API",
+      "recommande": "Recommandé"
     },
     "paiements": {
       "orangeMoneyTitre": "Orange Money",
       "paiementInstantane": "Paiement instantane + notification",
       "bientot": "Bientôt disponible",
       "mtnMomoTitre": "MTN MoMo",
-      "especesTitre": "Especes",
+      "especesTitre": "Espèces",
       "especesDesc": "Vous enregistrez le paiement · quittance PDF auto",
       "virementTitre": "Virement bancaire",
       "virementDesc": "BICIGUI, Ecobank, UBA"
     },
     "etape1": {
-      "label": "Etape 1 sur 4 · Proprietaire",
+      "label": "Étape 1 sur 4 · Propriétaire",
       "titre": "Choisissez votre plan",
-      "desc": "Modifiable a tout moment depuis les parametres.",
+      "desc": "Modifiable à tout moment depuis les paramètres.",
       "continuer": "Continuer"
     },
     "etape2": {
-      "label": "Etape 2 sur 4 · Proprietaire",
-      "titre": "Votre profil proprietaire",
-      "nomComplet": "Nom complet (tel qu'il apparaitra sur les documents)",
+      "label": "Étape 2 sur 4 · Propriétaire",
+      "titre": "Votre profil propriétaire",
+      "nomComplet": "Nom complet (tel qu'il apparaîtra sur les documents)",
       "nomCompletPlaceholder": "Alpha Barry",
       "villePrincipale": "Ville principale",
       "nbBiensAGerer": "Nombre de biens a gerer",
@@ -410,20 +410,20 @@
       "continuer": "Continuer"
     },
     "etape3": {
-      "label": "Etape 3 sur 4 · Proprietaire",
-      "titre": "Modes de paiement acceptes",
-      "desc": "Selectionnez les modes que vous acceptez de vos locataires.",
+      "label": "Étape 3 sur 4 · Propriétaire",
+      "titre": "Modes de paiement acceptés",
+      "desc": "Sélectionnez les modes que vous acceptez de vos locataires.",
       "retour": "Retour",
       "continuer": "Continuer"
     },
     "etape4": {
-      "titre": "Espace proprietaire pret !",
+      "titre": "Espace propriétaire prêt !",
       "desc": "Bienvenue sur Werdhe. Votre tableau de bord est configure. Commencez par ajouter votre premier bien.",
       "ajouterUnBien": "Ajouter un bien",
       "ajouterUnLocataire": "Ajouter un locataire",
-      "creerUnBail": "Creer un bail",
+      "creerUnBail": "Créer un bail",
       "enregistrerUnPaiement": "Enregistrer un paiement",
-      "accederAuTableauDeBord": "Acceder a mon tableau de bord"
+      "accederAuTableauDeBord": "Accéder à mon tableau de bord"
     }
   },
   "onboarding": {
@@ -469,7 +469,7 @@
         "candidatures": "Candidatures",
         "candidaturesDesc": "Dossiers en ligne",
         "alertesTempsReel": "Alertes temps réel",
-        "alertesTempsReelDesc": "Loyers, baux, preavis",
+        "alertesTempsReelDesc": "Loyers, baux, préavis",
         "commencerConfiguration": "Commencer la configuration"
       },
       "etape1": {
@@ -489,7 +489,7 @@
           "desc": "Jusqu'à {{pro}} logements · 1 mois gratuit",
           "badge": "Recommandé",
           "feature1": "{{pro}} logements",
-          "feature2": "Especes (Mobile Money bientôt)",
+          "feature2": "Espèces (Mobile Money bientôt)",
           "feature3": "Documents PDF",
           "feature4": "Alertes auto",
           "feature5": "Rapports"

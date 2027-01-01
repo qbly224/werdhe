@@ -184,9 +184,9 @@ export default function Admin() {
 
   function supprimerLogement(id) {
     if (!window.confirm(t('admin.logements.confirmSupprimer'))) return;
-    api.delete('/logements/' + id)
+    api.delete('/admin/logements/' + id)
       .then(function() { toast.success(t('admin.logements.toastSupprime')); charger(); })
-      .catch(function() { toast.error(t('admin.erreurs.generique')); });
+      .catch(function(err) { toast.error((err.response && err.response.data && err.response.data.erreur) || t('admin.erreurs.generique')); });
   }
 
   function masquerLogement(id) {

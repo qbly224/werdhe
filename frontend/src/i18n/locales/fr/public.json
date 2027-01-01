@@ -292,7 +292,7 @@
     },
     "features": [
       { "titre": "Dossiers sécurisés", "desc": "CNI, bulletins de paie, contrats stockés et accessibles en toute sécurité." },
-      { "titre": "Documents automatiques", "desc": "Baux, quittances et mises en demeure générés en un clic." },
+      { "titre": "Documents automatiques", "desc": "Baux, quittances et mises en demeure en un clic." },
       { "titre": "Alertes intelligentes", "desc": "Rappels loyers, baux expirants, préavis : tout est automatisé." },
       { "titre": "Paiements multiples", "desc": "Espèces aujourd'hui ; paiement par Orange Money et MTN MoMo bientôt disponible." },
       { "titre": "Messagerie intégrée", "desc": "Communiquez directement avec locataires et propriétaires." },
@@ -402,7 +402,7 @@
   "accueil": {
     "nav": {
       "logements": "Logements",
-      "proprietaires": "Proprietaires",
+      "proprietaires": "Propriétaires",
       "locataires": "Locataires",
       "tarifs": "Tarifs",
       "monEspace": "Mon espace",
@@ -410,64 +410,64 @@
       "essaiGratuit": "Essai gratuit"
     },
     "hero": {
-      "badge": "Plateforme N1 de l'immobilier locatif en Guinee",
+      "badge": "Plateforme n° 1 de l'immobilier locatif en Guinée",
       "titrePrefixe": "La plateforme qui connecte",
-      "proprietaires": "proprietaires",
+      "proprietaires": "propriétaires",
       "et": "et",
       "locataires": "locataires",
-      "desc": "Gerez vos biens ou trouvez votre logement ideal. Paiement en especes ; Orange Money et MTN MoMo bientot.",
-      "jeSuisProprietaire": "Je suis proprietaire",
-      "descProprietaire": "Gerez biens, loyers, locataires et documents en toute simplicite.",
-      "gererMesBiens": "Gerer mes biens",
+      "desc": "Gérez vos biens ou trouvez votre logement idéal. Paiement en espèces ; Orange Money et MTN MoMo bientôt.",
+      "jeSuisProprietaire": "Je suis propriétaire",
+      "descProprietaire": "Gérez biens, loyers, locataires et documents en toute simplicité.",
+      "gererMesBiens": "Gérer mes biens",
       "jeChercheUnLogement": "Je cherche un logement",
-      "descLocataire": "Recherchez, reservez et communiquez avec les proprietaires.",
+      "descLocataire": "Recherchez, réservez et communiquez avec les propriétaires.",
       "trouverUnLogement": "Trouver un logement",
       "checkGratuit": "Gratuit sans CB",
       "checkMobile": "Mobile-first",
-      "checkPaiements": "Especes (Mobile Money bientot)"
+      "checkPaiements": "Espèces (Mobile Money bientôt)"
     },
     "stats": {
-      "proprietaires": "Proprietaires",
+      "proprietaires": "Propriétaires",
       "locatairesActifs": "Locataires actifs",
-      "logementsPublies": "Logements publies",
-      "regionsCouvertes": "Regions couvertes"
+      "logementsPublies": "Logements publiés",
+      "regionsCouvertes": "Régions couvertes"
     },
     "features": {
-      "badge": "Fonctionnalites",
+      "badge": "Fonctionnalités",
       "titre": "Tout ce dont vous avez besoin",
-      "desc": "Une plateforme complete adaptee au marche guineen",
-      "espaceProprietaire": "Espace Proprietaire",
+      "desc": "Une plateforme complète adaptée au marché guinéen",
+      "espaceProprietaire": "Espace Propriétaire",
       "espaceLocataire": "Espace Locataire",
-      "demarrerGratuitement": "Demarrer gratuitement",
+      "demarrerGratuitement": "Démarrer gratuitement",
       "proprietaire": {
-        "gestion": { "titre": "Gestion des biens", "desc": "Publiez et gerez tous vos logements depuis un tableau de bord unique" },
-        "paiements": { "titre": "Suivi des paiements", "desc": "Paiements en especes avec quittances automatiques ; Mobile Money bientot" },
-        "documents": { "titre": "Documents officiels", "desc": "Baux, quittances, factures et mises en demeure generes en un clic" },
+        "gestion": { "titre": "Gestion des biens", "desc": "Publiez et gérez tous vos logements depuis un tableau de bord unique" },
+        "paiements": { "titre": "Suivi des paiements", "desc": "Paiements en espèces avec quittances automatiques ; Mobile Money bientôt" },
+        "documents": { "titre": "Documents officiels", "desc": "Baux, quittances, factures et mises en demeure en un clic" },
         "alertes": { "titre": "Alertes automatiques", "desc": "Loyers en retard, baux expirants et signalements de pannes" }
       },
       "locataire": {
-        "recherche": { "titre": "Recherche avancee", "desc": "Filtrez par quartier, budget, type de bien et equipements" },
-        "reservation": { "titre": "Reservation en ligne", "desc": "Reservez directement sans intermediaire" },
+        "recherche": { "titre": "Recherche avancée", "desc": "Filtrez par quartier, budget, type de bien et équipements" },
+        "reservation": { "titre": "Réservation en ligne", "desc": "Réservez directement sans intermédiaire" },
         "historique": { "titre": "Historique et factures", "desc": "Recevez vos quittances et suivez vos paiements" },
         "gratuit": { "titre": "100% gratuit", "desc": "L'espace locataire est toujours gratuit pour tous" }
       }
     },
     "howItWorks": {
-      "badge": "Comment ca marche",
+      "badge": "Comment ça marche",
       "titre": "Simple comme bonjour",
-      "step1": { "titre": "Creez votre compte", "desc": "Inscrivez-vous en tant que proprietaire ou locataire en 2 minutes" },
+      "step1": { "titre": "Créez votre compte", "desc": "Inscrivez-vous en tant que propriétaire ou locataire en 2 minutes" },
       "step2": { "titre": "Publiez ou recherchez", "desc": "Ajoutez vos biens ou filtrez par quartier, budget et type" },
-      "step3": { "titre": "Reservez et payez", "desc": "Payez en ligne ou en especes, recevez votre facture automatiquement" }
+      "step3": { "titre": "Réservez et payez", "desc": "Payez en ligne ou en espèces, recevez votre facture automatiquement" }
     },
     "pricing": {
       "badge": "Tarifs",
-      "titre": "Plans pour les proprietaires",
+      "titre": "Plans pour les propriétaires",
       "sousTitre": "L'espace locataire est toujours 100% gratuit",
       "parMois": "GNF/mois",
-      "recommande": "Recommande",
-      "demarrage": "Demarrage...",
+      "recommande": "Recommandé",
+      "demarrage": "Démarrage...",
       "essaiGratuit": "Essai 1 mois gratuit",
-      "note": "L'espace locataire (recherche, messagerie, factures, reclamations) est toujours gratuit pour tous les locataires.",
+      "note": "L'espace locataire (recherche, messagerie, factures, réclamations) est toujours gratuit pour tous les locataires.",
       "locataire": {
         "type": "Locataire",
         "sousTitre": "Toujours gratuit",
@@ -480,7 +480,7 @@
       },
       "agence": {
         "type": "Agence",
-        "sousTitre": "Biens illimites",
+        "sousTitre": "Biens illimités",
         "features": ["Tout du plan Pro", "Multi-utilisateurs", "Rapport mensuel automatique", "Support Mail/Message"]
       }
     },
@@ -490,7 +490,7 @@
       "sousTitre": "Propriétaire ou locataire, la plateforme est faite pour vous"
     },
     "footer": {
-      "confidentialite": "Confidentialite",
+      "confidentialite": "Confidentialité",
       "cgu": "CGU",
       "contact": "Contact",
       "copyright": "2026 Werdhe · Conakry"
@@ -698,13 +698,13 @@
   },
   "otp": {
     "retour": "Retour",
-    "titre": "Code de verification",
-    "codeEnvoyeParSms": "Code envoye par SMS au",
+    "titre": "Code de vérification",
+    "codeEnvoyeParSms": "Code envoyé par SMS au",
     "expireDans": "Expire dans",
     "codeExpire": "Code expire",
-    "verificationEnCours": "Verification...",
-    "verifierCode": "Verifier le code",
-    "pasRecu": "Pas recu ?",
+    "verificationEnCours": "Vérification...",
+    "verifierCode": "Vérifier le code",
+    "pasRecu": "Pas reçu ?",
     "renvoyerCode": "Renvoyer le code"
   },
   "motDePasseOublie": {
@@ -1213,6 +1213,7 @@
     "telephone": "Téléphone",
     "mentionTitre": "Mention manuscrite",
     "mentionAide": "Recopiez exactement la phrase suivante :",
+    "aCompleter": "Complétez tous les champs ci-dessus et recopiez la phrase entière pour continuer.",
     "continuer": "Continuer vers la signature",
     "signatureTitre": "Votre signature",
     "signer": "Signer l'acte",

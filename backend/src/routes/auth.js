@@ -9,6 +9,7 @@ const crypto   = require('crypto');
 const db       = require('../database');
 const passport = require('../config/passport');
 const emailService = require('../services/emailService');
+const preferencesNotif = require('../services/preferencesNotif');
 // ─── INSCRIPTION ──────────────────────────────────────────────────
 router.post('/inscription', valider('inscription'), async (req, res) => {
   try {
@@ -420,6 +421,26 @@ router.post('/register', valider('inscription'), async (req, res) => {
   } catch (err) {
     console.error('[POST /register]', err.message);
     res.status(500).json({ erreur: err.message });
+  }
+});
+
+// Préférences de notification
+router.get('/preferences-notifications', verifierToken, async (req, res) => {
+  try {
+    res.json({ preferences: await preferencesNotif.lire(req.user.id) });
+  } catch (err) {
+    console.error('[GET preferences-notifications]', err.message);
+    res.status(500).json({ erreur: 'Erreur serveur' });
+  }
+});
+router.put('/preferences-notifications', verifierToken, async (req, res) => {
+  try {
+    const preferences = await preferencesNotif.enregistrer(req.user.id, req.body);
+    if (!preferences) return res.status(400).json({ erreur: 'Préférences invalides' });
+    res.json({ preferences: preferences });
+  } catch (err) {
+    console.error('[PUT preferences-notifications]', err.message);
+    res.status(500).json({ erreur: 'Erreur serveur' });
   }
 });
 

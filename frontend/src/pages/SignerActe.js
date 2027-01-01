@@ -38,7 +38,7 @@ export default function SignerActe() {
   var largeur = Math.min(794, Math.max(280, (typeof window !== 'undefined' ? window.innerWidth : 794) - 64));
   var echelle = largeur / 794;
   var champ = { width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 14, boxSizing: 'border-box' };
-  var champsOk = identite.nom.trim().length >= 3 && identite.naissance && identite.cni.trim().length >= 3 && identite.adresse.trim().length >= 5 && identite.profession.trim().length >= 2 && identite.telephone.trim().length >= 6 && mention.trim().length >= 20;
+  var champsOk = identite.nom.trim().length >= 3 && identite.naissance && identite.cni.trim().length >= 3 && identite.adresse.trim().length >= 3 && identite.profession.trim().length >= 2 && identite.telephone.trim().length >= 6 && mention.trim().length >= 20;
 
   function signer(signature) {
     setEnvoi(true);
@@ -100,6 +100,7 @@ export default function SignerActe() {
                 <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 6 }}>{t('signerActe.mentionAide')}</p>
                 <div style={{ background: '#F5F7F5', borderRadius: 8, padding: '10px 12px', fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: 14, marginBottom: 8 }}>{acte.mention_attendue}</div>
                 <textarea value={mention} onChange={function(e) { setMention(e.target.value); }} style={Object.assign({}, champ, { height: 80, resize: 'none', fontFamily: 'Georgia, serif', fontStyle: 'italic' })} />
+                {!champsOk && <p role="status" style={{ fontSize: 13, color: 'var(--text-secondary)', margin: '12px 0 0' }}>{t('signerActe.aCompleter')}</p>}
                 <button disabled={!champsOk} onClick={function() { setEtape('signature'); }}
                   style={{ marginTop: 14, width: '100%', padding: 13, borderRadius: 8, border: 'none', background: champsOk ? 'var(--green)' : '#B0BEC5', color: '#fff', fontSize: 14, fontWeight: 700, cursor: champsOk ? 'pointer' : 'not-allowed' }}>{t('signerActe.continuer')}</button>
               </div>

@@ -283,7 +283,7 @@ function identiteSansNom(raw, tolerant) {
     return v;
   };
   out.cni = champ('cni', 3, 30, 'Indiquez le numéro de votre pièce d\'identité');
-  out.adresse = champ('adresse', 5, 120, 'Indiquez votre adresse');
+  out.adresse = champ('adresse', 3, 120, 'Indiquez votre adresse');
   out.profession = champ('profession', 2, 50, 'Indiquez votre profession');
   out.telephone = champ('telephone', 6, LIM.telephone, 'Indiquez votre numéro de téléphone');
   return out;
@@ -300,7 +300,7 @@ function identiteGarant(raw) {
   var cni = propre(raw.cni, 30);
   if (cni.length < 3) throw new Error('Indiquez le numéro de votre pièce d\'identité');
   var adresse = propre(raw.adresse, 120);
-  if (adresse.length < 5) throw new Error('Indiquez votre adresse');
+  if (adresse.length < 3) throw new Error('Indiquez votre adresse');
   var profession = propre(raw.profession, 50);
   if (profession.length < 2) throw new Error('Indiquez votre profession');
   var telephone = propre(raw.telephone, LIM.telephone);

@@ -227,7 +227,7 @@
       "ajoutees": "{{count}} photo(s) ajoutée(s) !",
       "erreurUpload": "Erreur upload",
       "supprimee": "Photo supprimée",
-      "erreurSuppression": "Erreur suppression",
+      "erreurSuppression": "Erreur de suppression",
       "principaleDefinie": "Photo principale définie !",
       "erreur": "Erreur"
     }
@@ -245,7 +245,7 @@
       "ajoutees": "{{count}} photo(s) ajoutée(s) !",
       "erreurUpload": "Erreur upload",
       "supprimee": "Photo supprimée",
-      "erreurSuppression": "Erreur suppression"
+      "erreurSuppression": "Erreur de suppression"
     }
   }
 }
