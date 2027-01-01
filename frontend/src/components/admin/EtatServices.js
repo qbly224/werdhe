@@ -16,8 +16,8 @@ var SERVICE = {
 };
 var SONDES = [
   { nom: 'Le site', url: 'https://www.werdhe.com', regle: 'Alerte si le code HTTP n\'est pas 200.' },
-  { nom: 'L\'API et ses services', url: 'https://api.werdhe.com/health/services', regle: 'Type « mot-clé » : alerte si le texte "statut":"ok" est absent (service dégradé ou en panne). Garde aussi l\'API éveillée.' },
-  { nom: 'Le sitemap (base de données)', url: 'https://www.werdhe.com/sitemap.xml', regle: 'Type « mot-clé » : alerte si le texte <urlset est absent.' },
+  { nom: 'L\'API et ses services', url: 'https://api.werdhe.com/health/services', regle: 'Type « mot-clé » : alerte si le texte "statut":"ok" est absent (service dégradé ou en panne). Serveur payant seulement : garde l\'API allumée.' },
+  { nom: 'Le sitemap (base de données)', url: 'https://www.werdhe.com/sitemap.xml', regle: 'Type « mot-clé » : alerte si le texte <urlset est absent. Serveur payant seulement : réveille l\'API.' },
 ];
 
 function duree(s) {
@@ -163,7 +163,7 @@ export default function EtatServices() {
       <div style={carte}>
         <h3 style={titre}>Surveillance externe (pour être prévenu même si tout est arrêté)</h3>
         <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-          Ce tableau de bord ne peut pas vous prévenir si le serveur est éteint ou endormi. Pour cela, créez gratuitement un compte chez UptimeRobot ou Better Stack et ajoutez ces trois adresses, avec une vérification toutes les 5 minutes et une alerte par e-mail ou Telegram.
+          Ce tableau de bord ne peut pas vous prévenir si le serveur est éteint ou endormi. Pour cela, créez gratuitement un compte chez UptimeRobot ou Better Stack et ajoutez l'adresse du site, avec une alerte par e-mail ou Telegram. N'ajoutez les deux autres que si le serveur passe sur un plan payant : chaque visite le garde allumé et consomme vos heures gratuites Render.
           Lorsqu'un service secondaire tombe alors que le serveur est allumé, vous recevez en plus un e-mail automatique de Werdhe (au plus un toutes les 30 minutes).
         </p>
         <div style={{ display: 'grid', gap: 10 }}>
