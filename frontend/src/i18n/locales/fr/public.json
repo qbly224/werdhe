@@ -334,6 +334,20 @@
       "overline": "Témoignages",
       "title": "Ils font confiance à Werdhe"
     },
+    "testimonials": {
+      "mamadou": {
+        "role": "Propriétaire, Conakry",
+        "texte": "Werdhe m'a permis de gérer mes 3 appartements depuis mon téléphone. Les paiements, les contrats, tout est centralisé."
+      },
+      "fatoumata": {
+        "role": "Locataire, Ratoma",
+        "texte": "J'ai trouvé mon appartement en 48h. Le propriétaire était sérieux, le contrat signé en ligne. Plus besoin d'intermédiaire."
+      },
+      "ibrahima": {
+        "role": "Propriétaire, Kaloum",
+        "texte": "Le système d'alertes automatiques pour les loyers en retard m'a sauvé plusieurs fois. Une vraie révolution."
+      }
+    },
     "faqSection": {
       "overline": "FAQ",
       "title": "Questions fréquentes"
@@ -1207,8 +1221,6 @@
   },
   "avisWerdhe": {
     "donnerAvis": "Donner mon avis",
-    "titreSansAvis": "Votre avis compte",
-    "texteSansAvis": "Vous utilisez Werdhe ? Partagez votre expérience : les avis publiés ici viennent uniquement de nos utilisateurs.",
     "epingle": "Épinglé",
     "reponseWerdhe": "Réponse de Werdhe",
     "nbAvis_one": "{{count}} avis",
