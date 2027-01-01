@@ -156,15 +156,6 @@ app.use(rateLimit({
   },
 }));
 
-const { router: pushRoutes } = require('./routes/push');
-app.use('/push', pushRoutes);
-
-const rapportsRoutes = require('./routes/rapports');
-app.use('/rapports', rapportsRoutes);
-
-const renouvellements = require('./routes/renouvellements');
-app.use('/renouvellements', renouvellements);
-
 const passport = require('./config/passport');
 app.use(passport.initialize());
 // Compresser toutes les réponses (gzip)
@@ -194,7 +185,11 @@ app.use('/auth/admin/verifier-2fa',     limiteurConnexion);
 app.use(express.urlencoded({ extended: true }));
 
 // ── Routes ───────────────────────────────────────────────────────
+// Toutes les routes se branchent ici, après la lecture du corps des requêtes (sinon req.body est vide).
 app.use('/auth',              authRoutes);
+app.use('/push',              require('./routes/push').router);
+app.use('/rapports',          require('./routes/rapports'));
+app.use('/renouvellements',   require('./routes/renouvellements'));
 app.use('/logements',         logementRoutes);
 app.use('/logements',         photoRoutes);
 app.use('/reservations',      reservationRoutes);
@@ -290,4 +285,6 @@ app.listen(PORT, () => {
   var sante = require('./services/santeService');
   sante.enregistrerDemarrage().catch(function() {});
   sante.planifier();
+  // Loyers renouvelés dont la date d'effet est passée (aussi vérifié toutes les heures).
+  require('./services/loyerBail').appliquerRevisionsEchues().catch(function(err) { console.warn('[Loyers renouvelés]', err.message); });
 });

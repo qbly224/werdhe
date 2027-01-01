@@ -45,7 +45,7 @@ export default function Logements() {
   // Filtres
   var [search, setSearch]         = useState(function() { return searchParams.get('search') || ''; });
   var [ville, setVille]           = useState('');
-  var [categorie, setCategorie]   = useState('');
+  var [categorie, setCategorie]   = useState(function() { var c = searchParams.get('categorie'); return CATEGORIES.indexOf(c) !== -1 ? c : ''; });
   var [prixMin, setPrixMin]       = useState('');
   var [prixMax, setPrixMax]       = useState('');
   var [nbChambres, setNbChambres] = useState('');

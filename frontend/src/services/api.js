@@ -58,7 +58,7 @@ api.interceptors.request.use(function(config) {
 // puis on sert la dernière donnée connue si la lecture est cachable.
 // Un 401 sur ces routes veut dire « identifiants ou code incorrects », pas « session expirée » :
 // on laisse la page afficher son message au lieu de recharger /login et d'effacer le formulaire.
-var ROUTES_IDENTIFIANTS = ['/auth/login', '/auth/connexion', '/auth/changer-mot-de-passe', '/auth/telephone/', '/auth/admin/verifier-2fa'];
+var ROUTES_IDENTIFIANTS = ['/auth/login', '/auth/connexion', '/auth/changer-mot-de-passe', '/auth/compte', '/auth/telephone/', '/auth/admin/verifier-2fa'];
 function estEchecIdentifiants(url) {
   return ROUTES_IDENTIFIANTS.some(function(r) { return (url || '').indexOf(r) !== -1; });
 }

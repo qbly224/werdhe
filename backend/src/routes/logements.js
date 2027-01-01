@@ -2,6 +2,7 @@ const { valider } = require('../middleware/valider');
 const { upload, cloudinary } = require('../services/cloudinaryService');
 const express = require('express');
 const db = require('../database');
+const recherche = require('../services/rechercheLogements');
 const router = express.Router();
 const verifierToken = require('../middleware/auth');
 const resoudreProprietaireEffectif = require('../middleware/equipe');
@@ -59,14 +60,10 @@ router.get('/', async (req, res) => {
     var params     = ['disponible'];
     var idx        = 2;
 
-    if (ville) {
-      conditions.push(`LOWER(l.ville) LIKE LOWER($${idx})`);
-      params.push('%' + ville + '%'); idx++;
-    }
-    if (categorie) {
-      conditions.push(`l.categorie = $${idx}`);
-      params.push(categorie); idx++;
-    }
+    function ajouter(valeur) { params.push(valeur); return '$' + (idx++); }
+
+    if (ville) conditions.push(recherche.conditionVille(ville, ajouter));
+    if (categorie) conditions.push('l.categorie = ANY(' + ajouter(recherche.categoriesPour(categorie)) + '::text[])');
     if (prix_min) {
       conditions.push(`l.prix_mensuel >= $${idx}`);
       params.push(Number(prix_min)); idx++;
@@ -83,14 +80,7 @@ router.get('/', async (req, res) => {
       conditions.push(`l.superficie >= $${idx}`);
       params.push(Number(superficie_min)); idx++;
     }
-    if (search) {
-      conditions.push(
-        `(LOWER(l.titre) LIKE LOWER($${idx})
-          OR LOWER(l.adresse) LIKE LOWER($${idx})
-          OR LOWER(l.description) LIKE LOWER($${idx}))`
-      );
-      params.push('%' + search + '%'); idx++;
-    }
+    if (search) conditions = conditions.concat(recherche.conditionsRecherche(search, ajouter));
 
     var offset = (Number(page) - 1) * Number(limit);
     var where  = conditions.join(' AND ');
@@ -101,6 +91,7 @@ router.get('/', async (req, res) => {
          u.telephone as prop_tel
        FROM logements l
        JOIN users u ON l.proprietaire_id = u.id
+       ${recherche.JOINTURES}
        WHERE ${where}
        ORDER BY l.created_at DESC
        LIMIT $${idx} OFFSET $${idx + 1}`,
@@ -108,7 +99,7 @@ router.get('/', async (req, res) => {
     );
 
     var total = await db.query(
-      `SELECT COUNT(*) FROM logements l WHERE ${where}`,
+      `SELECT COUNT(*) FROM logements l ${recherche.JOINTURES} WHERE ${where}`,
       params
     );
     

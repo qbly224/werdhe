@@ -7,6 +7,7 @@ const {
 const { envoyerEmailDocument } = require('../services/emailService');
 const { obtenirDroits } = require('../middleware/verifierPlan');
 const { moisCouverts } = require('../services/paiementMobileService');
+const loyerBail = require('../services/loyerBail');
 const multer = require('multer');
 
 // ================================================
@@ -206,7 +207,12 @@ const genererDocumentManuel = async (req, res) => {
     }
 
     // Construire les données pour la génération
-    const genResult = await genererDocument(paramsGeneration(r, type, moisNum, anneeNum, extra));
+    const params = paramsGeneration(r, type, moisNum, anneeNum, extra);
+    // Quittance : le loyer du mois concerné (un renouvellement a pu le changer depuis).
+    if (type === 'quittance') {
+      params.montant = loyerBail.loyerDuMois(params.montant, await loyerBail.revisions(r.id), loyerBail.cleDe(params.annee, params.mois - 1));
+    }
+    const genResult = await genererDocument(params);
 
     if (!genResult.success) {
       return res.status(500).json({ erreur: genResult.erreur });

@@ -162,7 +162,7 @@ export default function CommentCaMarche() {
                   <span className="ccm-d">{t('landingPage.steps.' + role + '.' + i + '.desc')}</span>
                   <span className="ccm-more"><span>
                     <span className="ccm-chip">{t(PREFIX + 'chips.' + role + '.' + i + '.0')}</span>
-                    {t(PREFIX + 'chips.' + role + '.' + i + '.1') ? <span className="ccm-chip g">{t(PREFIX + 'chips.' + role + '.' + i + '.1')}</span> : null}
+                    {t(PREFIX + 'chips.' + role + '.' + i + '.1', { defaultValue: ' ' }).trim() ? <span className="ccm-chip g">{t(PREFIX + 'chips.' + role + '.' + i + '.1')}</span> : null}
                   </span></span>
                 </span>
                 <span key={role + etape + (auto ? 'a' : 'p')} className={'ccm-prog' + (actif && auto ? ' run' : '')} style={{ '--ccm-dur': DUREE_ETAPE + 'ms' }} />

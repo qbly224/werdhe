@@ -77,7 +77,12 @@ function RoutePrivee(props) {
   var auth = useAuth();
   var loc = useLocation();
   if (auth.loading) return null;
-  if (!auth.user) return <Navigate to="/login" />;
+  // On garde la page demandée (lien d'un e-mail, candidature…) pour y revenir après la connexion.
+  if (!auth.user) {
+    if (auth.sortie) return <Navigate to={auth.sortie} replace />;
+    var cible = loc.pathname + loc.search;
+    return <Navigate to={cible === '/dashboard' ? '/login' : '/login?redirect=' + encodeURIComponent(cible)} replace />;
+  }
   // Un superviseur n'a pas d'espace locataire/propriétaire : seul l'espace admin (consultation) lui est ouvert.
   if (auth.user.role === 'superviseur' && !loc.pathname.startsWith('/admin')) return <Navigate to="/admin" replace />;
   return props.children;
@@ -143,7 +148,7 @@ function App() {
           <Route path="/logements/:id" element={<LogementDetail />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/dashboard" element={<RoutePrivee><Dashboard /></RoutePrivee>} />
+          <Route path="/dashboard/:onglet?" element={<RoutePrivee><Dashboard /></RoutePrivee>} />
           <Route path="/profil" element={<RoutePrivee><Profil /></RoutePrivee>} />
           <Route path="/logements/:id/reserver" element={<RoutePrivee><Reserver /></RoutePrivee>} />
           <Route path="/reservation/:id" element={<ReservationLocataire />} />

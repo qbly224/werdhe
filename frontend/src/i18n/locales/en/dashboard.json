@@ -992,6 +992,7 @@
     "document": "Document",
     "nouvelleConversation": "New conversation",
     "selectionnezConversation": "Select a conversation",
+    "retourConversations": "Back to conversations",
     "appeler": "Call",
     "demarrezConversation": "Start the conversation...",
     "repondreA": "Reply to",
@@ -1219,9 +1220,6 @@
       "monLogement": "My property",
       "enLigne": "Online",
       "especes": "Cash",
-      "moisPrecedent": "Previous month",
-      "ilYA2Mois": "2 months ago",
-      "ilYA3Mois": "3 months ago",
       "mesPaiements": "My payments",
       "debut": "Start",
       "fin": "End",
@@ -1229,8 +1227,9 @@
       "loyerPaye": "Rent paid - {{mois}}",
       "loyerImpaye": "Rent unpaid - {{mois}}",
       "quittanceEnvoyee": "Receipt sent",
-      "duDepuis3Jours": "Due for 3 days",
       "historiqueRecent": "Recent history",
+      "aucunPaiement": "No payment recorded yet.",
+      "aConfirmer": "To confirm",
       "paye": "Paid",
       "effectuerPaiement": "Make a payment",
       "nbMoisAPayer": "Number of months to pay",
@@ -2034,7 +2033,8 @@
     "dejaPayeAide": "Declare it to receive your receipt",
     "nomCourt": {
       "orange_money": "Orange Money",
-      "mtn_momo": "MTN MoMo"
+      "mtn_momo": "MTN MoMo",
+      "especes": "Cash"
     },
     "feuille": {
       "titre": "Coming soon on Werdhè",

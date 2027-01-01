@@ -75,6 +75,9 @@ const creerReservation = async (req, res) => {
       });
     }
 
+    // Message du candidat : transmis au propriétaire (application et e-mail)
+    const message = String(req.body.message_locataire || '').trim().slice(0, 1000) || null;
+
     // 5. Calculer le montant total
     // montant_total = loyer mensuel (pas multiplié par la durée)
     // La durée est stockée séparément dans duree_mois
@@ -95,8 +98,8 @@ const creerReservation = async (req, res) => {
     const result = await db.query(
       `INSERT INTO reservations
         (logement_id, locataire_id, date_debut, date_fin,
-         montant_total, duree_mois, type_location)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+         montant_total, duree_mois, type_location, message_locataire)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING *`,
       [
         logement_id,
@@ -105,14 +108,16 @@ const creerReservation = async (req, res) => {
         date_fin || null,
         montant_total,
         duree_calculee,
-        typeLocation
+        typeLocation,
+        message
       ]
     );
     // Notifier le propriétaire par email
     emailService.emailNouvelleCandidature(
       { prenom: l.prop_prenom, nom: l.prop_nom, email: l.prop_email },
       { prenom: req.user.prenom, nom: req.user.nom, email: req.user.email, telephone: req.user.telephone },
-      { titre: l.titre, ville: l.ville }
+      { titre: l.titre, ville: l.ville },
+      message
     ).catch(console.warn);
 
     res.status(201).json({

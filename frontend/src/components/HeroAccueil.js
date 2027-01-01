@@ -40,10 +40,10 @@ export default function HeroAccueil() {
   }
 
   var badges = [
-    { icone: <Building2 size={15} strokeWidth={1.75} aria-hidden="true" />, label: t('landingPage.quickBadges.appartements') },
-    { icone: <Home size={15} strokeWidth={1.75} aria-hidden="true" />,      label: t('landingPage.quickBadges.villas') },
-    { icone: <Key size={15} strokeWidth={1.75} aria-hidden="true" />,       label: t('landingPage.quickBadges.studios') },
-    { icone: <Users size={15} strokeWidth={1.75} aria-hidden="true" />,     label: t('landingPage.quickBadges.colocations') },
+    { icone: <Building2 size={15} strokeWidth={1.75} aria-hidden="true" />, label: t('landingPage.quickBadges.appartements'), type: 'appartement' },
+    { icone: <Home size={15} strokeWidth={1.75} aria-hidden="true" />,      label: t('landingPage.quickBadges.villas'), type: 'villa' },
+    { icone: <Key size={15} strokeWidth={1.75} aria-hidden="true" />,       label: t('landingPage.quickBadges.studios'), type: 'studio' },
+    { icone: <Users size={15} strokeWidth={1.75} aria-hidden="true" />,     label: t('landingPage.quickBadges.colocations'), type: 'chambre' },
   ];
 
   return (
@@ -64,7 +64,7 @@ export default function HeroAccueil() {
 
           <div className="hx__badges">
             {badges.map(function(b, i) {
-              return <button key={i} type="button" className="hx__badge" onClick={function() { navigate('/logements'); }}>{b.icone}{b.label}</button>;
+              return <button key={i} type="button" className="hx__badge" onClick={function() { navigate('/logements?categorie=' + b.type); }}>{b.icone}{b.label}</button>;
             })}
           </div>
         </div>

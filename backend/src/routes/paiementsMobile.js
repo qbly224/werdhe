@@ -9,6 +9,7 @@ const { uploadCapturePaiement, uploaderCapturePaiement } = require('../services/
 const cfg = require('../config/paiementMobile');
 const svc = require('../services/paiementMobileService');
 const loyerService = require('../services/loyerService');
+const loyerBail = require('../services/loyerBail');
 
 // ═══════════════════════════════════════════════════════════════════
 // PAIEMENT MOBILE DÉCLARÉ (Orange Money / MTN Mobile Money)
@@ -143,7 +144,9 @@ router.get('/ecran/:reservationId', verifierToken, exigerLocataire, async (req, 
       reservation_id: ctx.id,
       bien: ctx.logement_titre,
       proprietaire: { prenom: ctx.prop_prenom, nom: ctx.prop_nom },
-      loyer: Number(ctx.montant_total),
+      loyer: mois ? svc.montantPour(ctx, mois.debut, 1) : Number(ctx.montant_total),
+      // Total pour 1, 2, … nb_mois_max mois : tient compte d'un changement de loyer en cours de période.
+      totaux: mois ? loyerBail.totaux(ctx.montant_base, ctx.revisions, mois.debut, cfg.NB_MOIS_MAX) : [],
       periode: mois ? { debut: mois.debut, libelle: svc.libellePeriode(mois.debut, 1) } : null,
       echeance: mois ? jourEcheance(mois.debut) : null, // le loyer est payable avant le 5 du mois
       nb_mois_max: cfg.NB_MOIS_MAX,
@@ -235,7 +238,7 @@ router.post('/declarer', verifierToken, exigerLocataire, limiteurDeclaration, li
       catch (e) { console.error('[paiements/mobile] capture non téléversée:', e.message); return res.status(502).json({ erreur: 'La capture n\'a pas pu être envoyée. Réessayez ou envoyez sans capture.' }); }
     }
 
-    var montant = Number(ctx.montant_total) * value.nb_mois;
+    var montant = svc.montantPour(ctx, debut.debut, value.nb_mois);
     var ins = await db.query(
       `INSERT INTO paiements
          (reservation_id, locataire_id, proprietaire_id, montant, mode_paiement, statut,
@@ -306,7 +309,7 @@ router.post('/especes', verifierToken, exigerLocataire, limiteurDeclaration, asy
     var debut = await periodeDisponible(ctx, value.nb_mois, res);
     if (!debut) return;
 
-    var montant = Number(ctx.montant_total) * value.nb_mois;
+    var montant = svc.montantPour(ctx, debut.debut, value.nb_mois);
     var ins = null;
     for (var essai = 0; essai < 3 && !ins; essai++) {
       try {

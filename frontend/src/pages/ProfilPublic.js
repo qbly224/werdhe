@@ -1,7 +1,7 @@
 /* eslint-disable */
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Star, Home, MapPin, BedDouble, Maximize2, Award, ChevronLeft, Calendar, Building2 } from 'lucide-react';
+import { Star, Home, MapPin, BedDouble, Maximize2, Award, Calendar, Building2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
@@ -62,7 +62,7 @@ export default function ProfilPublic() {
 
       <div style={{ maxWidth: 900, margin: '0 auto', padding: '16px 16px 24px' }}>
         <button onClick={function() { navigate(-1); }} className="ds-btn ds-btn--ghost ds-btn--sm" style={{ marginBottom: 12 }}>
-          <ChevronLeft size={16} strokeWidth={2} /> {t('profilPublic.retour')}
+          {t('profilPublic.retour')}
         </button>
 
         {/* Carte profil */}
@@ -134,20 +134,6 @@ export default function ProfilPublic() {
                 <div style={{ fontSize: 16, fontWeight: 700, color: '#1B6B3A', flexShrink: 0 }}>{p.score_confiance}/100</div>
               </div>
             )}
-
-            {/* Bouton contacter */}
-            <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-              <a href={'mailto:' + (p.email || '')}
-                style={{ flex: 1, padding: '11px', borderRadius: 12, border: '1.5px solid #1B6B3A', background: '#fff', color: '#1B6B3A', textDecoration: 'none', fontSize: 13, fontWeight: 700, textAlign: 'center' }}>
-                {t('profilPublic.email')}
-              </a>
-              {p.telephone && (
-                <a href={'tel:' + p.telephone}
-                  style={{ flex: 1, padding: '11px', borderRadius: 12, border: 'none', background: '#1B6B3A', color: '#fff', textDecoration: 'none', fontSize: 13, fontWeight: 700, textAlign: 'center' }}>
-                  {t('profilPublic.appeler')}
-                </a>
-              )}
-            </div>
           </div>
         </div>
 

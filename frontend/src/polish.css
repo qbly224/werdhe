@@ -323,6 +323,22 @@
 }
 
 /* ─── MESSAGES ────────────────────────────────────────────────── */
+/* Retour à la liste : seulement sur mobile (voir la règle @media plus bas) */
+.messages-retour {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 .messages-container {
   display: grid !important;
   grid-template-columns: 280px 1fr !important;
@@ -489,7 +505,13 @@
     height: calc(100vh - 140px) !important;
   }
 
-  .messages-list { display: none !important; }
+  /* Un seul volet à la fois : la liste, puis la conversation choisie (avec un bouton retour) */
+  .messages-list { max-height: none !important; border-right: none !important; border-bottom: none !important; }
+  .messages-chat { display: none !important; min-height: 0 !important; }
+  .messages-chat-body { max-height: none !important; }
+  .messages-container--ouverte .messages-list { display: none !important; }
+  .messages-container--ouverte .messages-chat { display: flex !important; }
+  .messages-retour { display: inline-flex !important; }
 
   /* Header */
   .dash-header { padding: 0 14px !important; }

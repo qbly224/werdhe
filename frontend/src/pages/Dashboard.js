@@ -1,7 +1,7 @@
 /* eslint-disable */
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { urlPremierePhoto } from '../utils/photos';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import Sidebar from '../components/dashboard/Sidebar';
@@ -2290,25 +2290,48 @@ function PaiementsLocataire(props) {
     var r = (stats.reservations||[]).find(function(r){return r.statut==='confirmee';});
     if(r){
       setReservationReelle(r);
-      setLogement({nom:r.logement_titre||t('ongletPaiementsDash.locataireLegacy.monLogement'),proprio:(r.prop_prenom||'')+' '+(r.prop_nom||''),propIni:((r.prop_prenom||'').charAt(0)+(r.prop_nom||'').charAt(0)).toUpperCase()||'P',quartier:r.logement_ville||'Conakry',loyer:Number(r.prix_mensuel)||0,montantDu:Number(r.montant_total)||0,debut:r.date_debut?new Date(r.date_debut).toLocaleDateString('fr-FR'):'-',fin:r.date_fin?new Date(r.date_fin).toLocaleDateString('fr-FR'):'-'});
+      setLogement({nom:r.logement_titre||t('ongletPaiementsDash.locataireLegacy.monLogement'),proprio:(r.prop_prenom||'')+' '+(r.prop_nom||''),propIni:((r.prop_prenom||'').charAt(0)+(r.prop_nom||'').charAt(0)).toUpperCase()||'P',quartier:r.logement_ville||'Conakry',loyer:Number(r.montant_total)||Number(r.prix_mensuel)||0,debut:r.date_debut?new Date(r.date_debut).toLocaleDateString('fr-FR'):'-',fin:r.date_fin?new Date(r.date_fin).toLocaleDateString('fr-FR'):'-'});
     } else {
       setReservationReelle(null);
-      setLogement({nom:'Appartement F3 - Ratoma',proprio:'Mamadou Barry',propIni:'MB',quartier:'Ratoma, Conakry',loyer:1500000,montantDu:1500000,debut:'1 juillet 2025',fin:'30 juin 2026'});
+      setLogement(null);
     }
   }, [stats]);
-  if (!logement) return null;
   var moisActuel = new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
-  var paiementsResa = reservationReelle ? (stats.paiements||[]).filter(function(p){return p.reservation_id===reservationReelle.id;}) : [];
-  var paiementComplet = paiementsResa.find(function(p){return p.statut==='complete'||p.statut==='confirme';});
-  var paiementEnAttente = paiementsResa.find(function(p){return p.statut==='en_attente'||p.statut==='declare';});
-  var historique = (stats.paiements||[]).slice(0,3).map(function(p){return{mois:new Date(p.created_at).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}),montant:Number(p.montant),mode:p.mode_paiement==='especes'?t('ongletPaiementsDash.locataireLegacy.especes'):(p.mode_paiement==='mobile_money_declare'?t('paiementMobile.nomCourt.'+p.operateur):p.mode_paiement)};});
-  if(historique.length===0){historique=[{mois:t('ongletPaiementsDash.locataireLegacy.moisPrecedent'),montant:logement.loyer,mode:'Orange Money'},{mois:t('ongletPaiementsDash.locataireLegacy.ilYA2Mois'),montant:logement.loyer,mode:t('ongletPaiementsDash.locataireLegacy.especes')},{mois:t('ongletPaiementsDash.locataireLegacy.ilYA3Mois'),montant:logement.loyer,mode:'MTN MoMo'}];}
-
-  var statutPaye = !!paiementComplet;
+  // Historique : uniquement les paiements réellement enregistrés. Jamais d'exemple affiché comme un vrai paiement.
+  function libelleMode(p) {
+    if (p.mode_paiement === 'mobile_money_declare') return t('paiementMobile.nomCourt.' + p.operateur);
+    if (p.mode_paiement === 'especes') return t('ongletPaiementsDash.locataireLegacy.especes');
+    return t('ongletPaiementsDash.locataireLegacy.enLigne');
+  }
+  var historique = (stats.paiements || []).filter(function(p) { return ['complete', 'confirme', 'en_attente', 'declare'].includes(p.statut); }).slice(0, 5).map(function(p) {
+    return {
+      id: p.id,
+      mois: new Date(p.periode_debut_txt ? p.periode_debut_txt + 'T12:00:00' : p.created_at).toLocaleDateString(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { month: 'long', year: 'numeric' }) +
+        (p.nb_mois > 1 ? ' (' + t('paiementMobile.avance.mois', { count: p.nb_mois }) + ')' : ''),
+      montant: Number(p.montant), mode: libelleMode(p), paye: p.statut === 'complete' || p.statut === 'confirme',
+    };
+  });
+  var blocHistorique = (
+    <div>
+      <div style={{fontSize:'13px',fontWeight:'600',marginBottom:'8px'}}>{t('ongletPaiementsDash.locataireLegacy.historiqueRecent')}</div>
+      {historique.length === 0 && <div style={{fontSize:'12px',color:'var(--text-muted)',padding:'8px 10px',background:'var(--surface-soft)',borderRadius:'8px'}}>{t('ongletPaiementsDash.locataireLegacy.aucunPaiement')}</div>}
+      {historique.map(function(h) {
+        return (
+          <div key={h.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 10px',background:'var(--surface-soft)',borderRadius:'8px',marginBottom:'6px'}}>
+            <div><div style={{fontSize:'12px',fontWeight:'600'}}>{h.mois}</div><div style={{fontSize:'11px',color:'var(--text-muted)'}}>{h.mode}</div></div>
+            <div style={{display:'flex',alignItems:'center',gap:'8px'}}>
+              <span style={{fontSize:'12px',fontWeight:'700',color:h.paye?'var(--green)':'var(--warn)'}}>{GNF(h.montant)}</span>
+              <span style={{background:h.paye?'var(--green-light)':'var(--warn-soft)',color:h.paye?'var(--green)':'var(--warn)',padding:'2px 8px',borderRadius:'16px',fontSize:'10px',fontWeight:'700'}}>{h.paye?t('ongletPaiementsDash.locataireLegacy.paye'):t('ongletPaiementsDash.locataireLegacy.aConfirmer')}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div style={{fontFamily: 'var(--font-body)'}}>
-      {reservationReelle ? (
+      {reservationReelle && logement ? (
         <>
           <PayerLoyer reservationId={reservationReelle.id} onAccueil={props.onAccueil}
             apres={(
@@ -2322,12 +2345,7 @@ function PaiementsLocataire(props) {
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:'8px',marginBottom:'14px'}}>
           {[[t('ongletPaiementsDash.locataireLegacy.debut'),logement.debut],[t('ongletPaiementsDash.locataireLegacy.fin'),logement.fin],[t('ongletPaiementsDash.locataireLegacy.caution'),GNF(logement.loyer)]].map(function(row){return <div key={row[0]} style={{background:'var(--surface-soft)',borderRadius:'8px',padding:'8px 10px'}}><div style={{fontSize:'10px',color:'var(--text-muted)'}}>{row[0]}</div><div style={{fontSize:'11px',fontWeight:'600',color:'var(--text-primary)',marginTop:'2px'}}>{row[1]}</div></div>;})}
         </div>
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 14px',background:statutPaye?'var(--green-light)':(paiementEnAttente?'var(--warn-soft)':'var(--danger-soft)'),borderRadius: '8px',marginBottom:'14px',border:'0.5px solid '+(statutPaye?'var(--green-border)':(paiementEnAttente?'var(--warn)':'var(--danger)'))}}>
-          <div><div style={{fontSize:'13px',fontWeight:'700',color:statutPaye?'var(--green)':(paiementEnAttente?'var(--warn)':'var(--danger)')}}>{statutPaye?t('ongletPaiementsDash.locataireLegacy.loyerPaye', { mois: moisActuel }):(paiementEnAttente?t('ongletPaiementsDash.modal.enAttenteConfirmation'):t('ongletPaiementsDash.locataireLegacy.loyerImpaye', { mois: moisActuel }))}</div><div style={{fontSize:'11px',color:'var(--text-muted)',marginTop:'2px'}}>{statutPaye?t('ongletPaiementsDash.locataireLegacy.quittanceEnvoyee'):(paiementEnAttente?t('ongletPaiementsDash.modal.confirmationProprietaire'):t('ongletPaiementsDash.locataireLegacy.duDepuis3Jours'))}</div></div>
-          <div style={{fontSize:'16px',fontWeight:'700',color:statutPaye?'var(--green)':(paiementEnAttente?'var(--warn)':'var(--danger)')}}>{GNF(logement.montantDu)}</div>
-        </div>
-        <div style={{fontSize:'13px',fontWeight:'600',marginBottom:'8px'}}>{t('ongletPaiementsDash.locataireLegacy.historiqueRecent')}</div>
-        {historique.map(function(h,i){return(<div key={i} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 10px',background:'var(--surface-soft)',borderRadius:'8px',marginBottom:'6px'}}><div><div style={{fontSize:'12px',fontWeight:'600'}}>{h.mois}</div><div style={{fontSize:'11px',color:'var(--text-muted)'}}>{h.mode}</div></div><div style={{display:'flex',alignItems:'center',gap:'8px'}}><span style={{fontSize:'12px',fontWeight:'700',color:'var(--green)'}}>{GNF(h.montant)}</span><span style={{background:'var(--green-light)',color:'var(--green)',padding:'2px 8px',borderRadius: '16px',fontSize:'10px',fontWeight:'700'}}>{t('ongletPaiementsDash.locataireLegacy.paye')}</span></div></div>);})}
+        {blocHistorique}
       </div>
               </>
             )} />
@@ -2335,23 +2353,8 @@ function PaiementsLocataire(props) {
       ) : (
         <>
       <div style={{background:'#1B6B3A',borderRadius: '12px',padding:'16px 18px',marginBottom:'18px'}}><div style={{color:'#fff',fontWeight:'700',fontSize:'16px'}}>{t('ongletPaiementsDash.locataireLegacy.mesPaiements')}</div><div style={{color:'rgba(255,255,255,.75)',fontSize:'12px',marginTop:'2px'}}>{moisActuel}</div></div>
-      <div style={{background:'var(--bg-secondary)',borderRadius: '12px',padding:'16px',marginBottom:'14px',boxShadow: 'var(--shadow-md)'}}>
-        <div style={{display:'flex',gap:'12px',alignItems:'flex-start',marginBottom:'14px'}}>
-          <div style={{width:'52px',height:'52px',background:'var(--info-soft)',borderRadius:'12px',display:'flex',alignItems:'center',justifyContent:'center'}}><Building2 size={26} strokeWidth={1.5} color="var(--info)" /></div>
-          <div style={{flex:1}}><div style={{fontWeight:'700',fontSize:'14px',color:'var(--text-primary)'}}>{logement.nom}</div><div style={{fontSize:'12px',color:'var(--text-muted)',marginTop:'2px',display:'flex',alignItems:'center',gap:4}}><MapPin size={11} strokeWidth={1.5} /> {logement.quartier}</div><div style={{display:'flex',alignItems:'center',gap:'8px',marginTop:'6px'}}><div style={{width:'26px',height:'26px',background:'var(--green)',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontSize:'10px',fontWeight:'700'}}>{logement.propIni}</div><span style={{fontSize:'12px',color:'var(--text-secondary)'}}>{logement.proprio}</span></div></div>
-          <div style={{textAlign:'right'}}><div style={{fontSize:'16px',fontWeight:'700',color:'var(--green)'}}>{GNF(logement.loyer)}</div><div style={{fontSize:'10px',color:'var(--text-muted)'}}>/ mois</div></div>
-        </div>
-        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:'8px',marginBottom:'14px'}}>
-          {[[t('ongletPaiementsDash.locataireLegacy.debut'),logement.debut],[t('ongletPaiementsDash.locataireLegacy.fin'),logement.fin],[t('ongletPaiementsDash.locataireLegacy.caution'),GNF(logement.loyer)]].map(function(row){return <div key={row[0]} style={{background:'var(--surface-soft)',borderRadius:'8px',padding:'8px 10px'}}><div style={{fontSize:'10px',color:'var(--text-muted)'}}>{row[0]}</div><div style={{fontSize:'11px',fontWeight:'600',color:'var(--text-primary)',marginTop:'2px'}}>{row[1]}</div></div>;})}
-        </div>
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 14px',background:statutPaye?'var(--green-light)':(paiementEnAttente?'var(--warn-soft)':'var(--danger-soft)'),borderRadius: '8px',marginBottom:'14px',border:'0.5px solid '+(statutPaye?'var(--green-border)':(paiementEnAttente?'var(--warn)':'var(--danger)'))}}>
-          <div><div style={{fontSize:'13px',fontWeight:'700',color:statutPaye?'var(--green)':(paiementEnAttente?'var(--warn)':'var(--danger)')}}>{statutPaye?t('ongletPaiementsDash.locataireLegacy.loyerPaye', { mois: moisActuel }):(paiementEnAttente?t('ongletPaiementsDash.modal.enAttenteConfirmation'):t('ongletPaiementsDash.locataireLegacy.loyerImpaye', { mois: moisActuel }))}</div><div style={{fontSize:'11px',color:'var(--text-muted)',marginTop:'2px'}}>{statutPaye?t('ongletPaiementsDash.locataireLegacy.quittanceEnvoyee'):(paiementEnAttente?t('ongletPaiementsDash.modal.confirmationProprietaire'):t('ongletPaiementsDash.locataireLegacy.duDepuis3Jours'))}</div></div>
-          <div style={{fontSize:'16px',fontWeight:'700',color:statutPaye?'var(--green)':(paiementEnAttente?'var(--warn)':'var(--danger)')}}>{GNF(logement.montantDu)}</div>
-        </div>
-        <div style={{fontSize:'13px',fontWeight:'600',marginBottom:'8px'}}>{t('ongletPaiementsDash.locataireLegacy.historiqueRecent')}</div>
-        {historique.map(function(h,i){return(<div key={i} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 10px',background:'var(--surface-soft)',borderRadius:'8px',marginBottom:'6px'}}><div><div style={{fontSize:'12px',fontWeight:'600'}}>{h.mois}</div><div style={{fontSize:'11px',color:'var(--text-muted)'}}>{h.mode}</div></div><div style={{display:'flex',alignItems:'center',gap:'8px'}}><span style={{fontSize:'12px',fontWeight:'700',color:'var(--green)'}}>{GNF(h.montant)}</span><span style={{background:'var(--green-light)',color:'var(--green)',padding:'2px 8px',borderRadius: '16px',fontSize:'10px',fontWeight:'700'}}>{t('ongletPaiementsDash.locataireLegacy.paye')}</span></div></div>);})}
-      </div>
         <div style={{background:'var(--surface-soft)',borderRadius: '12px',padding:'20px',textAlign:'center',color:'var(--text-muted)',fontSize:'13px'}}>{t('ongletPaiementsDash.modal.aucuneReservationActive')}</div>
+        {historique.length > 0 && <div style={{background:'var(--bg-secondary)',borderRadius:'12px',padding:'16px',marginTop:'14px',boxShadow:'var(--shadow-md)'}}>{blocHistorique}</div>}
         </>
       )}
     </div>
@@ -3440,7 +3443,7 @@ function OngletMessages() {
   return (
     <div>
       <div className="dash-page-header"><div><h1>{t('ongletMessages.titre')}</h1><p>{t('ongletMessages.sousTitre')}</p></div></div>
-      <div className="messages-container">
+      <div className={'messages-container' + (convActive ? ' messages-container--ouverte' : '')}>
         <div className="messages-list">
           <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>
             {t('ongletMessages.conversations', { count: conversations.length })}
@@ -3496,6 +3499,9 @@ function OngletMessages() {
               <div className="messages-chat-header">
                 {convCourante && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <button type="button" className="messages-retour" onClick={function() { setConvActive(null); }} aria-label={t('ongletMessages.retourConversations')}>
+                      <ChevronLeft size={20} strokeWidth={2} aria-hidden="true" />
+                    </button>
                     <div className="msg-avatar" style={{ width: 32, height: 32, fontSize: 12 }}>
                       {((convCourante.prenom || '').charAt(0) + (convCourante.nom || '').charAt(0)).toUpperCase()}
                     </div>
@@ -4521,8 +4527,7 @@ function OngletRapports(props) {
 function SupprimerCompte({ onRetour, user }) {
   var t = useTranslation('dashboard').t;
   var auth     = useAuth();
-  var navigate = useNavigate();
-  var [etape, setEtape]     = useState(1); // 1=avertissement, 2=confirmation, 3=succès
+  var [etape, setEtape]     = useState(1); // 1=avertissement, 2=confirmation
   var [motDePasse, setMotDePasse] = useState('');
   var [loading, setLoading] = useState(false);
   var [erreur, setErreur]   = useState('');
@@ -4533,28 +4538,15 @@ function SupprimerCompte({ onRetour, user }) {
     setLoading(true);
     api.delete('/auth/compte', { data: { mot_de_passe: motDePasse } })
       .then(function() {
-        setEtape(3);
-        setTimeout(function() {
-          auth.logout();
-          navigate('/');
-        }, 3000);
+        // Le compte n'existe plus : on quitte tout de suite l'espace personnel (sinon il se recharge et
+        // affiche « session expirée »).
+        toast.success(t('supprimerCompte.compteSupprime'), { duration: 6000 });
+        auth.logout('/');
       })
       .catch(function(err) {
         setErreur(err.response && err.response.data ? err.response.data.erreur : t('supprimerCompte.erreurSuppression'));
         setLoading(false);
       });
-  }
-
-  if (etape === 3) {
-    return (
-      <div className="dash-form-card" style={{ maxWidth: 500, textAlign: 'center' }}>
-        <div style={{ width: 64, height: 64, background: 'var(--green-light)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
-          <CheckCircle size={32} strokeWidth={1.5} color="var(--green)" />
-        </div>
-        <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 10px' }}>{t('supprimerCompte.compteSupprime')}</h3>
-        <p style={{ fontSize: 14, color: 'var(--text-muted)' }}>{t('supprimerCompte.donneesSupprimees')}</p>
-      </div>
-    );
   }
 
   return (
@@ -5392,6 +5384,14 @@ useEffect(function() {
     clearInterval(interval);
   };
 }, []);
+
+  // ── Lien direct vers un onglet : /dashboard/paiements (e-mails, notifications, raccourcis) ──
+  var ongletDemande = useParams().onglet;
+  useEffect(function() {
+    if (!ongletDemande) return;
+    if (pageTitle['/dashboard/' + ongletDemande]) setOnglet('/dashboard/' + ongletDemande);
+    navigate('/dashboard' + window.location.search, { replace: true });
+  }, [ongletDemande]);
 
   // ── Retour depuis la page de paiement Djomy (loyer ou abonnement) ─
   useEffect(function() {

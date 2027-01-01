@@ -440,12 +440,12 @@ router.patch('/onboarding-termine', verifierToken, async (req, res) => {
 router.get('/profil-public/:id', async (req, res) => {
   try {
     var { id } = req.params;
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return res.status(404).json({ erreur: 'Propriétaire non trouvé' });
 
     // Infos du propriétaire
     var userResult = await db.query(
       `SELECT
-         u.nom, u.prenom, u.note_moyenne, u.nb_notations, u.plan,
-            u.telephone, u.score_confiance, u.created_at
+         id, nom, prenom, note_moyenne, nb_notations, plan, created_at
        FROM users
        WHERE id = $1
          AND role IN ('proprietaire', 'les_deux')
@@ -466,6 +466,7 @@ router.get('/profil-public/:id', async (req, res) => {
        FROM logements
        WHERE proprietaire_id = $1
          AND statut IN ('disponible', 'reserve', 'loue')
+         AND masque IS NOT TRUE
        ORDER BY created_at DESC
        LIMIT 12`,
       [id]
@@ -519,7 +520,7 @@ router.get('/profil-public/:id', async (req, res) => {
 
   } catch (err) {
     console.error('[GET /profil-public/:id]', err.message);
-    res.status(500).json({ erreur: err.message });
+    res.status(500).json({ erreur: 'Erreur serveur' });
   }
 });
 // ─── GOOGLE OAUTH ────────────────────────────────────────────────
@@ -901,46 +902,65 @@ router.delete('/compte', verifierToken, async (req, res) => {
       if (!valide) return res.status(401).json({ erreur: 'Mot de passe incorrect' });
     }
 
-    // 1. Annuler les réservations actives
-    await db.query(
-      `UPDATE reservations SET statut = 'annulee'
-       WHERE (locataire_id = $1 OR logement_id IN (SELECT id FROM logements WHERE proprietaire_id = $1))
-         AND statut NOT IN ('terminee', 'annulee', 'refusee')`,
-      [userId]
-    );
-    // Les logements que ces réservations retenaient redeviennent disponibles
-    await require('../services/logementService').libererLogementsOrphelins(db).catch(function(err) {
-      console.warn('[Compte] Libération des logements réservés:', err.message);
-    });
+    // Tout ou rien : un échec en cours de route ne doit pas laisser un compte à moitié supprimé
+    // (locations annulées et biens suspendus alors que le compte existe encore).
+    var client = await db.connect();
+    try {
+      await client.query('BEGIN');
 
-    // 2. Masquer les logements du proprio
-    await db.query(
-      `UPDATE logements SET statut = 'suspendu' WHERE proprietaire_id = $1`,
-      [userId]
-    );
+      // 1. Annuler les réservations actives (en notant d'abord les logements qu'il louait)
+      var loues = await client.query(
+        "SELECT logement_id FROM reservations WHERE locataire_id = $1 AND statut = 'confirmee'", [userId]);
+      await client.query(
+        `UPDATE reservations SET statut = 'annulee'
+         WHERE (locataire_id = $1 OR logement_id IN (SELECT id FROM logements WHERE proprietaire_id = $1))
+           AND statut NOT IN ('terminee', 'annulee', 'refusee')`,
+        [userId]
+      );
+      // Les logements que ces réservations retenaient redeviennent disponibles
+      await client.query(
+        `UPDATE logements l SET statut = 'disponible'
+         WHERE l.id = ANY($1::uuid[]) AND l.statut = 'loue'
+           AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.logement_id = l.id AND r.statut = 'confirmee')
+           AND NOT EXISTS (SELECT 1 FROM locataires_manuels m WHERE m.logement_id = l.id)`,
+        [loues.rows.map(function(x) { return x.logement_id; })]
+      );
+      await require('../services/logementService').libererLogementsOrphelins(client);
 
-    // 3. Supprimer les push subscriptions
-    await db.query('DELETE FROM push_subscriptions WHERE user_id = $1', [userId]);
+      // 2. Masquer les logements du proprio
+      await client.query(
+        `UPDATE logements SET statut = 'suspendu' WHERE proprietaire_id = $1`,
+        [userId]
+      );
 
-    // 4. Supprimer les OTP
-    await db.query('DELETE FROM otp_telephone WHERE user_id = $1', [userId]);
-    await db.query('DELETE FROM otp_admin WHERE user_id = $1', [userId]).catch(function() {});
+      // 3. Supprimer les abonnements aux notifications et les codes de connexion
+      await client.query('DELETE FROM push_subscriptions WHERE user_id = $1', [userId]);
+      await client.query('DELETE FROM otp_telephone WHERE telephone = (SELECT telephone FROM users WHERE id = $1)', [userId]);
+      await client.query('DELETE FROM otp_admin WHERE user_id = $1', [userId]);
 
-    // 5. Anonymiser l'utilisateur (soft delete — garde les données contractuelles)
-    await db.query(
-      `UPDATE users SET
-         nom              = 'Utilisateur',
-         prenom           = 'Supprimé',
-         email            = 'deleted_' || id || '@werdhe.com',
-         telephone        = NULL,
-         mot_de_passe     = '',
-         google_id        = NULL,
-         score_confiance  = 0,
-         suspendu         = TRUE,
-         onboarding_termine = TRUE
-       WHERE id = $1`,
-      [userId]
-    );
+      // 4. Anonymiser l'utilisateur (soft delete — garde les données contractuelles)
+      await client.query(
+        `UPDATE users SET
+           nom              = 'Utilisateur',
+           prenom           = 'Supprimé',
+           email            = 'deleted_' || id || '@werdhe.com',
+           telephone        = NULL,
+           mot_de_passe     = '',
+           google_id        = NULL,
+           identite         = NULL,
+           score_confiance  = 0,
+           suspendu         = TRUE,
+           onboarding_termine = TRUE
+         WHERE id = $1`,
+        [userId]
+      );
+      await client.query('COMMIT');
+    } catch (errTx) {
+      await client.query('ROLLBACK').catch(function() {});
+      throw errTx;
+    } finally {
+      client.release();
+    }
 
     // Log audit
     await db.query(
@@ -953,7 +973,7 @@ router.delete('/compte', verifierToken, async (req, res) => {
 
   } catch (err) {
     console.error('[DELETE /auth/compte]', err.message);
-    res.status(500).json({ erreur: err.message });
+    res.status(500).json({ erreur: 'Le compte n\'a pas pu être supprimé. Rien n\'a été modifié : réessayez ou contactez le support.' });
   }
 });
 module.exports = router;

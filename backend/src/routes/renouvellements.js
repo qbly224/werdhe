@@ -2,6 +2,7 @@ const express = require('express');
 const router  = express.Router();
 const db      = require('../database');
 const verifierToken = require('../middleware/auth');
+const loyerBail = require('../services/loyerBail');
 
 // Un renouvellement se négocie : le propriétaire propose (durée, loyer,
 // message), le locataire accepte, refuse ou contre-propose, et le propriétaire
@@ -176,6 +177,8 @@ router.post('/', verifierToken, gerer(async function(req, res) {
   if (req.user.id !== r.proprietaire_id) throw erreur(403, 'Seul le propriétaire peut proposer un renouvellement');
 
   var nouvelleDateFin = ajouterMois(debutDeProlongation(r), duree);
+  // Sans nouveau montant, on garde le dernier loyer convenu (même s'il n'est pas encore en vigueur).
+  var loyerActuel = loyerBail.loyerConvenu(r.montant_total, await loyerBail.revisions(reservationId));
 
   var cree = await enTransaction(async function(client) {
     await client.query(
@@ -185,7 +188,7 @@ router.post('/', verifierToken, gerer(async function(req, res) {
       `INSERT INTO renouvellements_bail
          (reservation_id, proposeur_id, nouveau_prix, nouvelle_duree_mois, nouvelle_date_fin, message)
        VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-      [reservationId, req.user.id, prix || r.montant_total, duree, nouvelleDateFin, message]);
+      [reservationId, req.user.id, prix || loyerActuel, duree, nouvelleDateFin, message]);
   });
 
   await alerter(r, r.locataire_id, 'Proposition de renouvellement pour ' + r.logement_titre,
@@ -226,16 +229,18 @@ router.patch('/:id/repondre', verifierToken, gerer(async function(req, res) {
       if (resa.rows.length === 0 || resa.rows[0].statut !== 'confirmee') {
         throw erreur(409, "Cette location n'est plus active");
       }
-      var nouvelleFin = ajouterMois(debutDeProlongation(resa.rows[0]), rn.nouvelle_duree_mois);
-      // Valeurs « avant », conservées pour l'avenant (tableau avant / après).
+      var debutProlongation = debutDeProlongation(resa.rows[0]);
+      var nouvelleFin = ajouterMois(debutProlongation, rn.nouvelle_duree_mois);
+      var loyerAvant = loyerBail.loyerConvenu(resa.rows[0].montant_total, await loyerBail.revisions(rn.reservation_id, client));
+      // Valeurs « avant », conservées pour l'avenant (tableau avant / après). Le nouveau loyer s'applique
+      // au début de la prolongation, pas le jour de l'accord : voir services/loyerBail.js.
       await client.query(
-        `UPDATE renouvellements_bail SET date_fin_avant = $1, loyer_avant = $2 WHERE id = $3`,
-        [debutDeProlongation(resa.rows[0]), resa.rows[0].montant_total, rn.id]);
+        `UPDATE renouvellements_bail SET date_fin_avant = $1::timestamp, date_effet = ($1::timestamp)::date, loyer_avant = $2 WHERE id = $3`,
+        [debutProlongation, loyerAvant, rn.id]);
       await client.query(
-        `UPDATE reservations SET date_fin = $1, duree_mois = COALESCE(duree_mois, 0) + $2,
-           montant_total = COALESCE($3, montant_total), updated_at = NOW()
-         WHERE id = $4`,
-        [nouvelleFin, rn.nouvelle_duree_mois, rn.nouveau_prix, rn.reservation_id]);
+        `UPDATE reservations SET date_fin = $1, duree_mois = COALESCE(duree_mois, 0) + $2, updated_at = NOW()
+         WHERE id = $3`,
+        [nouvelleFin, rn.nouvelle_duree_mois, rn.reservation_id]);
       await client.query(
         `UPDATE renouvellements_bail SET statut = 'expire', updated_at = NOW()
          WHERE reservation_id = $1 AND statut = 'en_attente' AND id <> $2`, [rn.reservation_id, rn.id]);
@@ -243,6 +248,8 @@ router.patch('/:id/repondre', verifierToken, gerer(async function(req, res) {
   });
 
   if (reponse === 'accepte') {
+    // Bail déjà échu : la prolongation commence tout de suite, le loyer aussi.
+    await loyerBail.appliquerRevisionsEchues().catch(function(err) { console.warn('[renouvellements] loyer:', err.message); });
     await alerter(rn, autrePartie, 'Renouvellement accepté pour ' + rn.logement_titre,
       qui + ' a accepté le renouvellement : ' + resume(rn.nouvelle_duree_mois, rn.nouveau_prix) + '.');
     envoyerEmail(emailAutre, 'Renouvellement accepté pour ' + rn.logement_titre, 'Werdhe · Renouvellement', '#1B6B3A',
