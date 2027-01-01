@@ -1,4 +1,4 @@
-const { valider } = require('../middleware/valider');
+const { valider, ROLES_INSCRIPTION } = require('../middleware/valider');
 const audit = require('../services/auditService');
 const express       = require('express');
 const router        = require('express').Router();
@@ -299,6 +299,9 @@ res.json({
 router.post('/telephone/verifier-otp', async (req, res) => {
   try {
     var { telephone, code, nom, prenom, role } = req.body;
+    if (!telephone || !code) return res.status(400).json({ erreur: 'Numéro et code requis' });
+    // Seuls les profils ouverts à l'inscription : jamais « admin » ni « superviseur ».
+    if (role && ROLES_INSCRIPTION.indexOf(role) === -1) return res.status(400).json({ erreur: 'Profil invalide' });
 
     var tel = telephone.replace(/\s+/g, '').replace(/^00/, '+');
     if (!tel.startsWith('+')) tel = '+224' + tel.replace(/^0/, '');
@@ -317,6 +320,10 @@ router.post('/telephone/verifier-otp', async (req, res) => {
 
     var userResult = await db.query('SELECT * FROM users WHERE telephone = $1', [tel]);
     var user;
+
+    if (userResult.rows.length > 0 && userResult.rows[0].suspendu) {
+      return res.status(403).json({ erreur: 'Compte suspendu. Contactez le support.' });
+    }
 
     if (userResult.rows.length === 0 && !role) {
       // Nouvel utilisateur : on ne consomme pas encore le code, il devra être
@@ -383,7 +390,7 @@ router.post('/telephone/verifier-otp', async (req, res) => {
 router.post('/login', valider('connexion'), connexionHandler);
 
 // Alias inscription
-router.post('/register', async (req, res) => {
+router.post('/register', valider('inscription'), async (req, res) => {
   var { nom, prenom, email, mot_de_passe, role, telephone } = req.body;
   if (!nom || !email || !mot_de_passe) {
     return res.status(400).json({ erreur: 'Champs obligatoires manquants' });

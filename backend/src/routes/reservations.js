@@ -1,5 +1,6 @@
 const express = require('express');
 const { activerLocation } = require('../services/bailService');
+const transitions = require('../services/reservationTransitions');
 const { reserverLogement, libererSiPlusReserve, STATUTS_RETENANT } = require('../services/logementService');
 const router = express.Router();
 const crypto = require('crypto');
@@ -181,10 +182,11 @@ router.patch('/:id/soumettre-dossier', verifierToken, async (req, res) => {
     if (check.rows.length === 0) {
       return res.status(403).json({ erreur: 'Non autorisé' });
     }
-    await db.query(
-      'UPDATE reservations SET statut = $1, updated_at = NOW() WHERE id = $2',
-      ['en_examen', id]
+    const maj = await db.query(
+      'UPDATE reservations SET statut = $1, updated_at = NOW() WHERE id = $2 AND statut = ANY($3::text[])',
+      ['en_examen', id, transitions.DOSSIER_ATTENDU]
     );
+    if (maj.rowCount === 0) return res.status(409).json({ erreur: 'Le dossier n\'est pas demandé pour cette candidature' });
     res.json({ message: 'Dossier soumis', statut: 'en_examen' });
   } catch (err) {
     res.status(500).json({ erreur: 'Erreur serveur' });
@@ -231,6 +233,12 @@ router.patch('/:id/signer-bail', verifierToken, async (req, res) => {
     ).catch(function() { return { rows: [] }; });
     if (acteBail.rows.length > 0) {
       return res.status(409).json({ erreur: 'Ce bail se signe avec ses conditions particulières : ouvrez le bail depuis la location.' });
+    }
+
+    // Chacun à son tour : le propriétaire après la caution, le locataire après la signature du propriétaire.
+    const signables = estProprio ? ['caution_payee', 'bail_en_cours'] : ['bail_signe_proprio'];
+    if (!signables.includes(r.statut)) {
+      return res.status(409).json({ erreur: 'Ce bail n\'est pas prêt à être signé' + (estLocataire && r.statut === 'bail_en_cours' ? ' : le propriétaire doit signer en premier' : '') });
     }
 
     const dejaSigne = await db.query(
@@ -371,6 +379,9 @@ router.patch('/:id/decision', verifierToken, async (req, res) => {
     const { id }           = req.params;
     const { decision, motif } = req.body;
 
+    const departs = transitions.departsPour(transitions.DECISIONS, decision);
+    if (!departs) return res.status(400).json({ erreur: 'Décision invalide' });
+
     const check = await db.query(
       `SELECT r.id, r.locataire_id, r.logement_id, l.proprietaire_id, l.titre as logement_titre,
               l.ville as logement_ville, l.prix_mensuel,
@@ -390,19 +401,15 @@ router.patch('/:id/decision', verifierToken, async (req, res) => {
 
     const r = check.rows[0];
 
-    const correspondance = {
-      dossier_requis : 'dossier_requis',
-      acceptee       : 'acceptee',
-      echanges       : 'echanges',
-      refusee        : 'refusee',
-      bail_en_cours  : 'bail_en_cours',
-    };
-    const nouveauStatut = correspondance[decision] || decision;
+    const nouveauStatut = decision;
 
-    await db.query(
-      `UPDATE reservations SET statut = $1, motif_refus = $2, updated_at = NOW() WHERE id = $3`,
-      [nouveauStatut, motif || null, id]
+    const maj = await db.query(
+      `UPDATE reservations SET statut = $1, motif_refus = $2, updated_at = NOW() WHERE id = $3 AND statut = ANY($4::text[])`,
+      [nouveauStatut, motif || null, id, departs]
     );
+    if (maj.rowCount === 0) {
+      return res.status(409).json({ erreur: 'Cette décision n\'est plus possible à cette étape. Actualisez la page.' });
+    }
 
     // Une réservation abandonnée libère le logement si c'était la seule à le retenir.
     if (['refusee', 'annulee', 'terminee'].includes(nouveauStatut)) {
@@ -498,26 +505,29 @@ router.patch('/:id/statut', verifierToken, async (req, res) => {
     const estProprietaire = req.user.id === r.proprietaire_id;
     const estLocataire    = req.user.id === r.locataire_id;
 
-    // Transitions autorisées selon le rôle
-    const permisProprietaire = ['bail_en_cours', 'echanges', 'confirmee'];
-    const permisLocataire    = ['caution_requise', 'echanges'];
+    // Un tiers n'a aucun droit sur la réservation (404 : on ne révèle pas qu'elle existe).
+    if (!estProprietaire && !estLocataire) {
+      return res.status(404).json({ erreur: 'Réservation non trouvée' });
+    }
 
-    const permis = estProprietaire ? permisProprietaire : permisLocataire;
-
-    if (!permis.includes(statut)) {
+    const departs = transitions.departsPour(
+      estProprietaire ? transitions.PAR_PROPRIETAIRE : transitions.PAR_LOCATAIRE, statut);
+    if (!departs) {
       return res.status(400).json({ erreur: 'Transition non autorisée vers ' + statut });
     }
 
-    // La caution ne peut être demandée qu'une fois la candidature acceptée par le
-    // propriétaire : sinon n'importe quel candidat pourrait retenir un logement.
-    if (!estProprietaire && statut === 'caution_requise' && !['acceptee', 'echanges'].includes(r.statut)) {
-      return res.status(409).json({ erreur: 'La caution n\'est possible qu\'après acceptation de votre candidature' });
-    }
-
-    await db.query(
-      'UPDATE reservations SET statut = $1, updated_at = NOW() WHERE id = $2',
-      [statut, id]
+    // Le statut de départ est contrôlé dans la mise à jour elle-même : deux requêtes simultanées ne passent pas.
+    const maj = await db.query(
+      'UPDATE reservations SET statut = $1, updated_at = NOW() WHERE id = $2 AND statut = ANY($3::text[])',
+      [statut, id, departs]
     );
+    if (maj.rowCount === 0) {
+      return res.status(409).json({
+        erreur: statut === 'caution_requise'
+          ? 'La caution n\'est possible qu\'après acceptation de votre candidature'
+          : 'Ce changement n\'est pas possible à cette étape'
+      });
+    }
 
     res.json({ message: 'Statut mis à jour', statut });
 
@@ -544,11 +554,15 @@ router.post('/:id/dossier', verifierToken, uploadDossier.fields([
     const { id } = req.params;
 
     const check = await db.query(
-      'SELECT id FROM reservations WHERE id = $1 AND locataire_id = $2',
+      'SELECT id, statut FROM reservations WHERE id = $1 AND locataire_id = $2',
       [id, req.user.id]
     );
     if (check.rows.length === 0) {
       return res.status(403).json({ erreur: 'Non autorisé' });
+    }
+    // Avant tout envoi de fichier : une candidature refusée ou déjà conclue ne repart pas en examen.
+    if (!transitions.DOSSIER_ATTENDU.includes(check.rows[0].statut)) {
+      return res.status(409).json({ erreur: 'Le dossier n\'est pas demandé pour cette candidature' });
     }
 
    const { cloudinary } = require('../services/cloudinaryService');
@@ -585,7 +599,7 @@ router.post('/:id/dossier', verifierToken, uploadDossier.fields([
     }
 
     // Mettre à jour le statut et les URLs en base
-    await db.query(
+    const maj = await db.query(
       `UPDATE reservations SET
          statut          = 'en_examen',
          doc_cni_url     = COALESCE($1, doc_cni_url),
@@ -593,15 +607,17 @@ router.post('/:id/dossier', verifierToken, uploadDossier.fields([
          doc_paie_url    = COALESCE($3, doc_paie_url),
          doc_garant_url  = COALESCE($4, doc_garant_url),
          updated_at      = NOW()
-       WHERE id = $5`,
+       WHERE id = $5 AND statut = ANY($6::text[])`,
       [
         urls.doc_cni_url    || null,
         urls.doc_emploi_url || null,
         urls.doc_paie_url   || null,
         urls.doc_garant_url || null,
-        id
+        id,
+        transitions.DOSSIER_ATTENDU
       ]
     );
+    if (maj.rowCount === 0) return res.status(409).json({ erreur: 'Le dossier n\'est pas demandé pour cette candidature' });
 
     res.json({ message: 'Dossier soumis', statut: 'en_examen', urls });
 

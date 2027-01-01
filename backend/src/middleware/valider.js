@@ -10,6 +10,7 @@ var schemas = {
     mot_de_passe: Joi.string().min(6).max(100).required(),
     role:         Joi.string().valid('locataire', 'proprietaire', 'les_deux').default('locataire'),
     telephone:    Joi.string().allow('', null),
+    code_parrainage: Joi.string().max(40).allow('', null),
   }),
 
   connexion: Joi.object({
@@ -87,4 +88,7 @@ function valider(schema) {
   };
 }
 
-module.exports = { valider };
+// Rôles qu'une personne peut choisir elle-même en s'inscrivant. Jamais « admin » ni « superviseur ».
+var ROLES_INSCRIPTION = ['locataire', 'proprietaire', 'les_deux'];
+
+module.exports = { valider, ROLES_INSCRIPTION };

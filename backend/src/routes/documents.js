@@ -3,8 +3,6 @@ const router = express.Router();
 const verifierToken = require('../middleware/auth');
 const {
   genererDocumentManuel,
-  genererQuittancesMensuelles,
-  signerBail,
   getMesDocuments,
   telechargerDocument,
   telechargerBailReservation,
@@ -23,14 +21,6 @@ router.get('/', verifierToken, getMesDocuments);
 
 // Générer un document (tous types)
 router.post('/generer', verifierToken, genererDocumentManuel);
-
-// Générer les quittances mensuelles automatiques
-// (à appeler par un CRON job ou manuellement)
-router.post('/quittances-mensuelles', verifierToken, genererQuittancesMensuelles);
-
-// Signer un bail (proprio uniquement)
-// Active officiellement la location
-router.post('/signer-bail', verifierToken, signerBail);
 
 // Télécharger le bail d'une location (généré à la demande s'il n'existe pas)
 router.get('/bail/:reservation_id/telecharger', verifierToken, telechargerBailReservation);

@@ -3309,7 +3309,7 @@ if (user && user.role !== 'locataire' && !plan.droits.documents_pdf) {
                     style={{ padding: '7px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-secondary)', color: 'var(--text-secondary)', fontSize: 12, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5 }}>
                     <Mail size={13} strokeWidth={2} /> {t('ongletDocuments.email')}
                   </button>
-                  {!doc.est_manuel && doc.statut !== 'annule' && (
+                  {!doc.est_manuel && doc.statut !== 'annule' && (doc.type === 'preavis' || (user && doc.proprietaire_id === user.id)) && (
                     <button onClick={function() { setAAnnuler(doc); setMotifAnnul(''); }}
                       style={{ padding: '7px 12px', borderRadius: 8, border: '1px solid var(--danger)', background: 'var(--bg-secondary)', color: 'var(--danger)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
                       {t('ongletDocuments.annuler')}
