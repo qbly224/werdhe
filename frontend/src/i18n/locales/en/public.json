@@ -334,20 +334,6 @@
       "overline": "Testimonials",
       "title": "Trusted by Werdhe's community"
     },
-    "testimonials": {
-      "mamadou": {
-        "role": "Landlord, Conakry",
-        "texte": "Werdhe lets me manage my 3 apartments from my phone. Payments, contracts, everything is centralized."
-      },
-      "fatoumata": {
-        "role": "Tenant, Ratoma",
-        "texte": "I found my apartment in 48 hours. The landlord was serious, the contract signed online. No middleman needed."
-      },
-      "ibrahima": {
-        "role": "Landlord, Kaloum",
-        "texte": "The automatic alerts for late rent payments have saved me several times. A real game changer."
-      }
-    },
     "faqSection": {
       "overline": "FAQ",
       "title": "Frequently asked questions"
@@ -500,15 +486,9 @@
     "slides": [
       { "titre": "Welcome to Werdhe", "sous": "Guinea's leading real-estate platform" },
       { "titre": "Manage your properties", "sous": "Applications, leases and payments all in one place" },
-      { "titre": "Find your home", "sous": "Hundreds of properties available in Conakry and across Guinea" },
+      { "titre": "Find your home", "sous": "Homes for rent in Conakry and across Guinea" },
       { "titre": "A home that fits your style", "sous": "Villas, bungalows, apartments: for every lifestyle" }
     ],
-    "compteurs": {
-      "logements": "Listings",
-      "utilisateurs": "Users",
-      "villesSuffixe": "cities",
-      "couvertes": "Covered"
-    },
     "titre": "Log in",
     "sousTitre": "Access your Werdhe account",
     "continuerGoogle": "Continue with Google",
@@ -677,7 +657,8 @@
     "entrezVotreCode": "Enter your code",
     "creerVotreCompte": "Create your account",
     "entrezNumero": "Enter your phone number",
-    "codeEnvoyeAu": "Code sent to {{tel}}",
+    "codeEnvoyeAu": "If an account with an email address is linked to {{tel}}, a code has just been sent to that address.",
+    "pasDeCompte": "No code received? This number may not have an account.",
     "quelquesInfos": "A few details to finish up",
     "numeroDeTelephone": "Phone number",
     "placeholderTelephone": "e.g. 621 41 42 85",
@@ -1226,6 +1207,8 @@
   },
   "avisWerdhe": {
     "donnerAvis": "Leave my review",
+    "titreSansAvis": "Your opinion matters",
+    "texteSansAvis": "Do you use Werdhe? Share your experience: the reviews published here come only from our users.",
     "epingle": "Pinned",
     "reponseWerdhe": "Reply from Werdhe",
     "nbAvis_one": "{{count}} review",

@@ -137,9 +137,9 @@ function FormulaireAvis(props) {
   );
 }
 
-// Section « Avis » de l'accueil : vrais avis approuvés (épinglés d'abord), puis les témoignages
-// statiques conservés. Le bouton ouvre le formulaire (compte requis).
-export default function AvisWerdhe(props) {
+// Section « Avis » de l'accueil : uniquement de vrais avis, déposés par des comptes et approuvés
+// (épinglés d'abord). Le bouton ouvre le formulaire (compte requis).
+export default function AvisWerdhe() {
   var t = useTranslation('public').t;
   var tr = useTranslation('public');
   var P = 'avisWerdhe.';
@@ -150,21 +150,21 @@ export default function AvisWerdhe(props) {
     api.get('/avis/public').then(function(res) {
       var d = res.data || {};
       setDonnees({ total: Number(d.total) || 0, moyenne: d.moyenne || null, avis: Array.isArray(d.avis) ? d.avis : [] });
-    }).catch(function() { /* section statique seule */ });
+    }).catch(function() { /* la section garde son invitation */ });
   }, []);
   useEffect(function() { charger(); }, [charger]);
 
   function fermer() { setOuvert(false); charger(); }
 
   var locale = tr.i18n.language === 'en' ? 'en-GB' : 'fr-FR';
-  var statiques = props.temoignages || [];
 
   return (
     <section id="avis" className="avw-section">
       <div className="avw-wrap">
         <div className="avw-head">
           <div className="ds-eyebrow">{t('landingPage.testimonialsSection.overline')}</div>
-          <h2 className="ds-title">{t('landingPage.testimonialsSection.title')}</h2>
+          <h2 className="ds-title">{donnees.total > 0 ? t('landingPage.testimonialsSection.title') : t(P + 'titreSansAvis')}</h2>
+          {donnees.total === 0 && <p className="avw-muted">{t(P + 'texteSansAvis')}</p>}
 
           {donnees.total > 0 && (
             <div className="avw-resume">
@@ -199,22 +199,6 @@ export default function AvisWerdhe(props) {
                     <p>{a.reponse}</p>
                   </div>
                 )}
-              </article>
-            );
-          })}
-
-          {statiques.map(function(s, i) {
-            return (
-              <article key={'s' + i} className="avw-card">
-                <Etoiles note={5} label={t(P + 'etoilesSur5', { count: 5 })} />
-                <p className="avw-texte">« {s.texte} »</p>
-                <div className="avw-auteur">
-                  <span className="avw-avatar" aria-hidden="true">{s.initiales}</span>
-                  <div>
-                    <div className="avw-nom">{s.nom}</div>
-                    <div className="avw-meta">{s.role}</div>
-                  </div>
-                </div>
               </article>
             );
           })}

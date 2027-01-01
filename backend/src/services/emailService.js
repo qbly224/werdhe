@@ -265,7 +265,7 @@ const emailBienvenue = async (user) => {
     </div>`, 'Bienvenue'));
 };
 // ─── NOUVELLE CANDIDATURE (proprio) ─────────────
-const emailNouvelleCandidature = async (proprio, locataire, logement) => {
+const emailNouvelleCandidature = async (proprio, locataire, logement, message) => {
   return envoyer(proprio.email, 'Nouvelle candidature pour ' + logement.titre, templateBase(`
     ${hdr('#1565C0', '', 'Nouvelle candidature !', logement.titre)}
     <div style="padding:24px;">
@@ -273,7 +273,8 @@ const emailNouvelleCandidature = async (proprio, locataire, logement) => {
       <div style="background:#F7F8F7;border-radius:10px;padding:14px 18px;margin:16px 0;">
         ${ligne('Logement', logement.titre)}${ligne('Candidat', locataire.prenom + ' ' + locataire.nom)}${ligne('Email', locataire.email)}
       </div>
-      ${btn('Voir la candidature', 'https://werdhe.com/dashboard', '#1565C0')}
+      ${message ? `<p style="font-size:12px;color:#888;margin:0 0 6px;">Son message</p><div style="background:#F0F7FF;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:14px;color:#1B2B22;line-height:1.6;white-space:pre-wrap;">${echapperHtml(message)}</div>` : ''}
+      ${btn('Voir la candidature', 'https://werdhe.com/dashboard/reservations', '#1565C0')}
     </div>`, 'Nouvelle candidature'));
 };
 // ─── CANDIDATURE ACCEPTÉE (locataire) ────────────

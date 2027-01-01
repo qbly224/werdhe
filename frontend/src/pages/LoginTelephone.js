@@ -1,6 +1,6 @@
 /* eslint-disable */
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import toast from 'react-hot-toast';
@@ -54,12 +54,8 @@ export default function LoginTelephone() {
 
     api.post('/auth/telephone/envoyer-otp', { telephone: tel })
       .then(function(res) {
-        toast.success(t('loginTelephone.codeEnvoye'));
         setEtape('otp');
         setTimer(60);
-        // Mode dev : afficher le code automatiquement
-        // Le code est maintenant envoyé par email
-         toast.success(t('loginTelephone.codeEnvoyeParEmail'));
       })
       .catch(function(err) {
         toast.error(err.response && err.response.data ? err.response.data.erreur : t('loginTelephone.erreurEnvoi'));
@@ -211,6 +207,10 @@ export default function LoginTelephone() {
         {/* ── ÉTAPE 2 : CODE OTP ──────────────────────────── */}
         {etape === 'otp' && (
           <div>
+            <p style={{ fontSize: 13, color: '#666', textAlign: 'center', margin: '0 0 18px' }}>
+              {t('loginTelephone.pasDeCompte')}{' '}
+              <Link to="/inscription" style={{ color: '#1B6B3A', fontWeight: 600 }}>{t('loginTelephone.creerMonCompte')}</Link>
+            </p>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 20 }}>
               {otp.map(function(digit, i) {
                 return (

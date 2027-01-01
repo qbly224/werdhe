@@ -162,6 +162,13 @@ async function ajouterSignature(acteId, role, fabriquerSignature) {
       `UPDATE actes SET signatures = $2, statut = $3, garant = $4, updated_at = NOW() WHERE id = $1`,
       [acteId, JSON.stringify(signatures), complet ? 'signe' : 'a_valider', garant ? JSON.stringify(garant) : null]
     );
+    // Avenant signé par tous : sa date d'effet fixe le début du nouveau loyer (s'il n'est pas déjà appliqué).
+    if (complet && a.type === 'avenant' && a.donnees && a.donnees.renouvellement_id && a.donnees.date_effet) {
+      await client.query(
+        `UPDATE renouvellements_bail SET date_effet = $2::date
+         WHERE id = $1 AND reservation_id = $3 AND statut = 'accepte' AND loyer_applique_le IS NULL`,
+        [a.donnees.renouvellement_id, a.donnees.date_effet, a.reservation_id]);
+    }
     await client.query('COMMIT');
     return { ok: true, complet: complet };
   } catch (err) {

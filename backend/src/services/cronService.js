@@ -468,6 +468,9 @@ cron.schedule('0 * * * *', async function() {
   } catch (err) {
     console.warn('[CRON OTP]', err.message);
   }
+  // Loyers renouvelés : le nouveau montant s'applique à sa date d'effet.
+  try { await require('./loyerBail').appliquerRevisionsEchues(); }
+  catch (err) { console.warn('[CRON loyers renouvelés]', err.message); }
 });
 
 // ════════════════════════════════════════════════════════

@@ -29,34 +29,6 @@ function getStats(t) {
   ];
 }
 
-function getTemoignages(t) {
-  return [
-    {
-      nom:       'Mamadou Diallo',
-      role:      t('landingPage.testimonials.mamadou.role'),
-      note:      5,
-      texte:     t('landingPage.testimonials.mamadou.texte'),
-      initiales: 'MD',
-      couleur:   '#1B6B3A'
-    },
-    {
-      nom:       'Fatoumata Camara',
-      role:      t('landingPage.testimonials.fatoumata.role'),
-      note:      5,
-      texte:     t('landingPage.testimonials.fatoumata.texte'),
-      initiales: 'FC',
-      couleur:   '#1565C0'
-    },
-    {
-      nom:       'Ibrahima Bah',
-      role:      t('landingPage.testimonials.ibrahima.role'),
-      note:      5,
-      texte:     t('landingPage.testimonials.ibrahima.texte'),
-      initiales: 'IB',
-      couleur:   '#7B1FA2'
-    },
-  ];
-}
 
 function getFaqLanding(t, limites) {
   return [
@@ -101,7 +73,6 @@ export default function LandingPage() {
   var { user }             = useAuth();
   var [compteurs, setCompteurs] = useState({ logements: 0, utilisateurs: 0 });
   var STATS                = getStats(t);
-  var TEMOIGNAGES          = getTemoignages(t);
   var limitesPlans         = useLimitesPlans();
 
 useEffect(function() {
@@ -201,8 +172,8 @@ useEffect(function() {
         <CommentCaMarche />
       </section>
 
-      {/* ─── AVIS : vrais avis approuvés + témoignages conservés */}
-      <AvisWerdhe temoignages={TEMOIGNAGES} />
+      {/* ─── AVIS : uniquement de vrais avis approuvés */}
+      <AvisWerdhe />
       {/* ─── FAQ ───────────────────────────────────────────────── */}
       <section id="faq" style={{ padding: 'clamp(50px, 8vw, 80px) 24px', maxWidth: 700, margin: '0 auto' }}>
         <div style={{ textAlign: 'center', marginBottom: 36 }}>

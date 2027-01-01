@@ -8,6 +8,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [sortie, setSortie] = useState(null); // page à ouvrir après une déconnexion, au lieu de /login
 
   // Au démarrage → récupérer l'utilisateur depuis localStorage
   // Comme lire un fichier de session au boot
@@ -24,6 +25,7 @@ export const AuthProvider = ({ children }) => {
 
   // Connexion → sauvegarder token et user
   const login = (userData, userToken) => {
+    setSortie(null);
     setUser(userData);
     setToken(userToken);
     localStorage.setItem('token', userToken);
@@ -31,7 +33,8 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Déconnexion → tout effacer
-  const logout = () => {
+  const logout = (vers) => {
+    setSortie(typeof vers === 'string' ? vers : null);
     setUser(null);
     setToken(null);
     localStorage.removeItem('token');
@@ -39,7 +42,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, token, login, logout, loading, sortie }}>
       {children}
     </AuthContext.Provider>
   );

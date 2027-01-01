@@ -334,20 +334,6 @@
       "overline": "Témoignages",
       "title": "Ils font confiance à Werdhe"
     },
-    "testimonials": {
-      "mamadou": {
-        "role": "Propriétaire, Conakry",
-        "texte": "Werdhe m'a permis de gérer mes 3 appartements depuis mon téléphone. Les paiements, les contrats, tout est centralisé."
-      },
-      "fatoumata": {
-        "role": "Locataire, Ratoma",
-        "texte": "J'ai trouvé mon appartement en 48h. Le propriétaire était sérieux, le contrat signé en ligne. Plus besoin d'intermédiaire."
-      },
-      "ibrahima": {
-        "role": "Propriétaire, Kaloum",
-        "texte": "Le système d'alertes automatiques pour les loyers en retard m'a sauvé plusieurs fois. Une vraie révolution."
-      }
-    },
     "faqSection": {
       "overline": "FAQ",
       "title": "Questions fréquentes"
@@ -500,15 +486,9 @@
     "slides": [
       { "titre": "Bienvenue sur Werdhe", "sous": "La plateforme immobilière de référence en Guinée" },
       { "titre": "Gérez vos biens", "sous": "Candidatures, baux et paiements depuis un seul endroit" },
-      { "titre": "Trouvez votre logement", "sous": "Des centaines de biens disponibles à Conakry et partout en Guinée" },
+      { "titre": "Trouvez votre logement", "sous": "Des logements à louer à Conakry et partout en Guinée" },
       { "titre": "Un chez-vous à votre image", "sous": "Villas, bungalows, appartements : pour chaque style de vie" }
     ],
-    "compteurs": {
-      "logements": "Logements",
-      "utilisateurs": "Utilisateurs",
-      "villesSuffixe": "villes",
-      "couvertes": "Couvertes"
-    },
     "titre": "Connectez-vous",
     "sousTitre": "Accédez à votre espace Werdhe",
     "continuerGoogle": "Continuer avec Google",
@@ -677,7 +657,8 @@
     "entrezVotreCode": "Entrez votre code",
     "creerVotreCompte": "Créer votre compte",
     "entrezNumero": "Entrez votre numéro de téléphone",
-    "codeEnvoyeAu": "Code envoyé au {{tel}}",
+    "codeEnvoyeAu": "Si un compte avec une adresse e-mail est lié au {{tel}}, un code vient d'être envoyé à cette adresse.",
+    "pasDeCompte": "Aucun code reçu ? Ce numéro n'a peut-être pas de compte.",
     "quelquesInfos": "Quelques informations pour finir",
     "numeroDeTelephone": "Numéro de téléphone",
     "placeholderTelephone": "Ex: 621 41 42 85",
@@ -1226,6 +1207,8 @@
   },
   "avisWerdhe": {
     "donnerAvis": "Donner mon avis",
+    "titreSansAvis": "Votre avis compte",
+    "texteSansAvis": "Vous utilisez Werdhe ? Partagez votre expérience : les avis publiés ici viennent uniquement de nos utilisateurs.",
     "epingle": "Épinglé",
     "reponseWerdhe": "Réponse de Werdhe",
     "nbAvis_one": "{{count}} avis",

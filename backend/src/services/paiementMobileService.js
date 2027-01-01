@@ -1,4 +1,5 @@
 const db = require('../database');
+const loyerBail = require('./loyerBail');
 const { genererDocument } = require('./documentService');
 const { emailPaiementDeclare } = require('./emailService');
 const { envoyerPush } = require('../routes/push');
@@ -83,7 +84,18 @@ async function contexteBail(reservationId) {
       WHERE r.id = $1`,
     [reservationId]
   );
-  return r.rows[0] || null;
+  var ctx = r.rows[0];
+  if (!ctx) return null;
+  // Loyers par mois (renouvellements acceptés) ; montant_total = loyer du mois en cours.
+  ctx.revisions = await loyerBail.revisions(ctx.id);
+  ctx.montant_base = ctx.montant_total;
+  ctx.montant_total = loyerBail.loyerDuMois(ctx.montant_base, ctx.revisions, loyerBail.cleCourante());
+  return ctx;
+}
+
+// Montant dû pour nbMois mois à partir de `debut` (« AAAA-MM-JJ »).
+function montantPour(ctx, debut, nbMois) {
+  return loyerBail.totaux(ctx.montant_base, ctx.revisions, debut, nbMois)[nbMois - 1];
 }
 
 function formaterGnf(n) { return new Intl.NumberFormat('fr-FR').format(n) + ' GNF'; }
@@ -171,7 +183,7 @@ async function finaliserConfirmation(paiementId) {
       proprietaire: { id: ctx.proprietaire_id, nom: ctx.prop_nom, prenom: ctx.prop_prenom, email: ctx.prop_email, telephone: ctx.prop_tel },
       locataire: { id: ctx.locataire_id, nom: ctx.loc_nom, prenom: ctx.loc_prenom, email: ctx.loc_email, telephone: ctx.loc_tel },
       periode: { debut: ctx.date_debut, fin: ctx.date_fin },
-      montant: Number(ctx.montant_total),
+      montant: loyerBail.loyerDuMois(ctx.montant_base, ctx.revisions, loyerBail.cleDe(m.annee, m.mois0)),
       mode_paiement: p.operateur,
       mois: m.mois0 + 1,
       annee: m.annee,
@@ -239,6 +251,7 @@ async function balayerQuittances() {
 }
 
 module.exports = {
+  montantPour,
   moisCouverts, premierMoisAPayer, contexteBail, libellePeriode, formaterGnf,
   notifierDeclaration, finaliserConfirmation, finaliserContestation,
   programmer, annulerProgrammation, balayerQuittances,

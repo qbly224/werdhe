@@ -34,6 +34,11 @@ function getSlidesLogin(t) {
   ];
 }
 
+// Page à rouvrir après la connexion : uniquement une adresse interne au site.
+function pageDemandee(redirect) {
+  return redirect && /^\/(?![/\\])/.test(redirect) ? redirect : '/dashboard';
+}
+
 export default function Login() {
   var t         = useTranslation('public').t;
   var navigate  = useNavigate();
@@ -48,28 +53,9 @@ export default function Login() {
   var [erreur, setErreur]       = useState(erreurGoogle ? t('login.erreursGoogle.' + (['google', 'google_email', 'suspendu', 'superviseur', 'serveur'].indexOf(erreurGoogle) !== -1 ? erreurGoogle : 'google')) : '');
   var [remember, setRemember]   = useState(false);
   var [slideActif, setSlideActif] = useState(0);
-  var [compteurs, setCompteurs] = useState({ logements: 0, utilisateurs: 0, villes: 0 });
   var SLIDES_LOGIN = getSlidesLogin(t);
 
   var emailValide = email.length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-  // Compteurs animés
-  useEffect(function() {
-    var start    = Date.now();
-    var duration = 2000;
-    var targets  = { logements: 47, utilisateurs: 124, villes: 5 };
-    var raf = requestAnimationFrame(function step() {
-      var pct  = Math.min((Date.now() - start) / duration, 1);
-      var ease = 1 - Math.pow(1 - pct, 3);
-      setCompteurs({
-        logements:    Math.round(targets.logements    * ease),
-        utilisateurs: Math.round(targets.utilisateurs * ease),
-        villes:       Math.round(targets.villes       * ease),
-      });
-      if (pct < 1) requestAnimationFrame(step);
-    });
-    return function() { cancelAnimationFrame(raf); };
-  }, []);
 
   // Slideshow automatique
   useEffect(function() {
@@ -93,7 +79,7 @@ export default function Login() {
       }
       login(res.data.user, res.data.token);
       toast.success(t('login.bonRetour', { prenom: res.data.user.prenom }));
-      navigate('/dashboard');
+      navigate(pageDemandee(params.get('redirect')));
     } catch (err) {
       setErreur(err.response && err.response.data ? err.response.data.erreur : t('login.erreurIdentifiants'));
     } finally { setLoading(false); }
@@ -125,22 +111,6 @@ export default function Login() {
         <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.75)', margin: '0 0 24px', lineHeight: 1.6 }}>
           {SLIDES_LOGIN[slideActif].sous}
         </p>
-
-        {/* Compteurs */}
-        <div style={{ display: 'flex', gap: 16 }}>
-          {[
-            { val: compteurs.logements + '+',    label: t('login.compteurs.logements')    },
-            { val: compteurs.utilisateurs + '+',  label: t('login.compteurs.utilisateurs') },
-            { val: compteurs.villes + ' ' + t('login.compteurs.villesSuffixe'),  label: t('login.compteurs.couvertes')    },
-          ].map(function(s, i) {
-            return (
-              <div key={i} style={{ background: 'rgba(255,255,255,0.12)', borderRadius: 8, padding: '10px 14px', border: '1px solid rgba(255,255,255,0.15)', textAlign: 'center' }}>
-                <div style={{ fontSize: 18, fontWeight: 700, color: '#fff' }}>{s.val}</div>
-                <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.6)', marginTop: 3 }}>{s.label}</div>
-              </div>
-            );
-          })}
-        </div>
 
         {/* Indicateurs slides */}
         <div style={{ display: 'flex', gap: 6, marginTop: 24 }}>

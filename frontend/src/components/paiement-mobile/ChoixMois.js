@@ -40,7 +40,7 @@ export default function ChoixMois(props) {
         })}
       </div>
       {periode && <p className="pm-aide" aria-live="polite">{t(P + 'periode')} <b>{periode}</b></p>}
-      <p className="pm-montant" aria-live="polite">{t(P + 'montant')} <b>{gnf(data.loyer * n)}</b></p>
+      <p className="pm-montant" aria-live="polite">{t(P + 'montant')} <b>{gnf(data.totaux && data.totaux[n - 1] ? data.totaux[n - 1] : data.loyer * n)}</b></p>
       {options.length > 1 && <p className="pm-aide">{t(P + 'aide', { max: max })}</p>}
     </fieldset>
   );
