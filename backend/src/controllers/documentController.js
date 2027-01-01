@@ -6,6 +6,7 @@ const {
 } = require('../services/documentService');
 const { envoyerEmailDocument } = require('../services/emailService');
 const { obtenirDroits } = require('../middleware/verifierPlan');
+const { moisCouverts } = require('../services/paiementMobileService');
 const multer = require('multer');
 
 // ================================================
@@ -190,6 +191,20 @@ const genererDocumentManuel = async (req, res) => {
       }
     }
 
+    // Une quittance atteste d'un loyer reçu : le locataire ne l'obtient que pour un mois dont le
+    // paiement est confirmé (le propriétaire, lui, atteste lui-même de ce qu'il a reçu).
+    if (type === 'quittance' && r.proprietaire_id !== req.user.id) {
+      var maintenant = new Date();
+      var cleMois = (anneeNum || maintenant.getFullYear()) + '-' + String(moisNum || maintenant.getMonth() + 1).padStart(2, '0');
+      var couverts = await moisCouverts(r.id);
+      if (!couverts.confirmes.has(cleMois) && !couverts.anciens.has(cleMois)) {
+        return res.status(409).json({
+          erreur: 'Aucun paiement confirmé pour ce mois : la quittance sera disponible dès que votre propriétaire aura confirmé la réception du loyer.',
+          code: 'LOYER_NON_CONFIRME'
+        });
+      }
+    }
+
     // Construire les données pour la génération
     const genResult = await genererDocument(paramsGeneration(r, type, moisNum, anneeNum, extra));
 
@@ -218,154 +233,6 @@ const genererDocumentManuel = async (req, res) => {
   } catch (err) {
     console.error('Erreur generation document:', err.message);
     res.status(500).json({ erreur: 'Erreur serveur : ' + err.message });
-  }
-};
-
-// ================================================
-// GÉNERER QUITTANCES MENSUELLES AUTOMATIQUES
-// Appelé chaque mois pour toutes les réservations actives
-// ================================================
-const genererQuittancesMensuelles = async (req, res) => {
-  try {
-    // Récupérer toutes les réservations confirmées actives
-    const reservations = await db.query(
-      `SELECT
-          r.*,
-          l.id as logement_id, l.titre as logement_titre,
-          l.adresse, l.ville, l.prix_mensuel,
-          l.nb_chambres, l.nb_salles_bain, l.superficie,
-          l.proprietaire_id,
-          u_prop.nom as prop_nom, u_prop.prenom as prop_prenom,
-          u_prop.email as prop_email, u_prop.telephone as prop_tel,
-          u_loc.nom as loc_nom, u_loc.prenom as loc_prenom,
-          u_loc.email as loc_email, u_loc.telephone as loc_tel
-       FROM reservations r
-       JOIN logements l ON r.logement_id = l.id
-       JOIN users u_prop ON l.proprietaire_id = u_prop.id
-       JOIN users u_loc ON r.locataire_id = u_loc.id
-       WHERE r.statut = 'confirmee'
-       AND r.bail_signe = TRUE
-       AND (r.date_fin IS NULL OR r.date_fin > NOW())
-       AND u_prop.plan IN ('pro', 'agence')`
-    );
-
-    var moisActuel = new Date().getMonth() + 1;
-    var anneeActuelle = new Date().getFullYear();
-    var nbGeneres = 0;
-
-    for (var r of reservations.rows) {
-      // Vérifier si la quittance du mois n'existe pas déjà
-      var existe = await db.query(
-        `SELECT id FROM documents
-         WHERE reservation_id = $1
-         AND type = 'quittance'
-         AND EXTRACT(MONTH FROM created_at) = $2
-         AND EXTRACT(YEAR FROM created_at) = $3`,
-        [r.id, moisActuel, anneeActuelle]
-      );
-
-      if (existe.rows.length === 0) {
-        // Générer la quittance du mois
-        await genererDocument({
-          type: 'quittance',
-          reservation_id: r.id,
-          logement: {
-            id: r.logement_id, titre: r.logement_titre,
-            adresse: r.adresse, ville: r.ville,
-            superficie: r.superficie,
-            nb_chambres: r.nb_chambres,
-            nb_salles_bain: r.nb_salles_bain
-          },
-          proprietaire: {
-            id: r.proprietaire_id,
-            nom: r.prop_nom, prenom: r.prop_prenom,
-            email: r.prop_email, telephone: r.prop_tel
-          },
-          locataire: {
-            id: r.locataire_id,
-            nom: r.loc_nom, prenom: r.loc_prenom,
-            email: r.loc_email, telephone: r.loc_tel
-          },
-          periode: { debut: r.date_debut, fin: r.date_fin },
-          montant: r.prix_mensuel,
-          mois: moisActuel,
-          annee: anneeActuelle,
-          envoyer_email: true
-        });
-        nbGeneres++;
-      }
-    }
-
-    res.json({
-      message: nbGeneres + ' quittance(s) generee(s) pour ' +
-        moisActuel + '/' + anneeActuelle,
-      nb_generes: nbGeneres
-    });
-
-  } catch (err) {
-    console.error('Erreur quittances mensuelles:', err.message);
-    res.status(500).json({ erreur: 'Erreur serveur' });
-  }
-};
-
-// ================================================
-// SIGNER LE BAIL → Active la réservation
-// C'est uniquement après la signature que le bail commence
-// ================================================
-const signerBail = async (req, res) => {
-  try {
-    const { reservation_id } = req.body;
-
-    const acteBail = await db.query(
-      `SELECT 1 FROM actes WHERE type = 'bail' AND reservation_id = $1 AND statut <> 'annule' LIMIT 1`, [reservation_id]
-    ).catch(function() { return { rows: [] }; });
-    if (acteBail.rows.length > 0) {
-      return res.status(409).json({ erreur: 'Ce bail se signe avec ses conditions particulières, depuis la location' });
-    }
-
-    // Vérifier que la réservation existe et appartient au proprio
-    const resa = await db.query(
-      `SELECT r.*, l.proprietaire_id
-       FROM reservations r
-       JOIN logements l ON r.logement_id = l.id
-       WHERE r.id = $1`,
-      [reservation_id]
-    );
-
-    if (resa.rows.length === 0) {
-      return res.status(404).json({ erreur: 'Reservation non trouvee' });
-    }
-
-    if (resa.rows[0].proprietaire_id !== req.user.id) {
-      return res.status(403).json({
-        erreur: 'Seul le proprietaire peut valider la signature du bail'
-      });
-    }
-
-    // Marquer le bail comme signé et activer la location
-    await db.query(
-      `UPDATE reservations
-       SET bail_signe = TRUE,
-           date_signature_bail = NOW(),
-           statut = 'confirmee'
-       WHERE id = $1`,
-      [reservation_id]
-    );
-
-    // Mettre le logement en statut "loue"
-    await db.query(
-      'UPDATE logements SET statut = $1 WHERE id = $2',
-      ['loue', resa.rows[0].logement_id]
-    );
-
-    res.json({
-      message: 'Bail signe ! La location commence officiellement.',
-      date_signature: new Date().toISOString()
-    });
-
-  } catch (err) {
-    console.error('Erreur signature bail:', err.message);
-    res.status(500).json({ erreur: 'Erreur serveur' });
   }
 };
 
@@ -607,6 +474,12 @@ const annulerDocument = async (req, res) => {
       return res.status(409).json({ erreur: 'Un bail signé par les deux parties ne peut pas être annulé' });
     }
 
+    // Seul le bailleur annule les documents de la location (quittance, mise en demeure…) : le locataire
+    // ne peut pas faire annuler une pièce qui le concerne. Le préavis suit sa propre règle (son auteur).
+    if (doc.type !== 'preavis' && doc.proprietaire_id !== req.user.id) {
+      return res.status(403).json({ erreur: 'Seul le propriétaire peut annuler ce document' });
+    }
+
     // Un préavis ne peut être retiré que par son auteur, et plus une fois que
     // le destinataire en a accusé réception.
     var preavisLie = null;
@@ -736,8 +609,6 @@ const uploaderDocumentManuel = async (req, res) => {
 
 module.exports = {
   genererDocumentManuel,
-  genererQuittancesMensuelles,
-  signerBail,
   getMesDocuments,
   telechargerDocument,
   telechargerBailReservation,

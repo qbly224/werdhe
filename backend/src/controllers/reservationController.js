@@ -1,6 +1,7 @@
 const db = require('../database');
 const emailService = require('../services/emailService');
 const { libererSiPlusReserve } = require('../services/logementService');
+const { ANNULABLE_PAR_PROPRIETAIRE } = require('../services/reservationTransitions');
 // ================================
 // CRÉER UNE RÉSERVATION
 // ================================
@@ -213,13 +214,10 @@ const traiterReservation = async (req, res) => {
   try {
     const { id } = req.params;
     const { statut } = req.body;
-    // statut peut être : 'confirmee' ou 'annulee'
 
-    // 1. Vérifier que le statut est valide
-    if (!['confirmee', 'annulee'].includes(statut)) {
-      return res.status(400).json({
-        erreur: 'Statut invalide. Utilisez confirmee ou annulee'
-      });
+    // Une location ne se confirme que par la signature du bail : ici, le propriétaire ne peut qu'annuler.
+    if (statut !== 'annulee') {
+      return res.status(400).json({ erreur: 'Statut invalide : une location se confirme par la signature du bail' });
     }
 
     // 2. Vérifier que la réservation appartient bien à un logement du propriétaire
@@ -238,27 +236,20 @@ const traiterReservation = async (req, res) => {
 
     // 3. Mettre à jour le statut de la réservation
     const result = await db.query(
-      `UPDATE reservations SET statut = $1 WHERE id = $2 RETURNING *`,
-      [statut, id]
+      `UPDATE reservations SET statut = $1, updated_at = NOW() WHERE id = $2 AND statut = ANY($3::text[]) RETURNING *`,
+      [statut, id, ANNULABLE_PAR_PROPRIETAIRE]
     );
-
-    // 4. Si confirmée → mettre le logement en statut "loue"
-    if (statut === 'confirmee') {
-      await db.query(
-        `UPDATE logements SET statut = 'loue' WHERE id = $1`,
-        [reservation.rows[0].logement_id]
-      );
+    if (result.rows.length === 0) {
+      return res.status(409).json({ erreur: 'Cette réservation ne peut plus être annulée ici' });
     }
 
     // Une réservation annulée libère le logement si c'était la seule à le retenir
-    if (statut === 'annulee') {
-      await libererSiPlusReserve(db, reservation.rows[0].logement_id).catch(function(err) {
-        console.warn('[Logement] Libération après annulation:', err.message);
-      });
-    }
+    await libererSiPlusReserve(db, reservation.rows[0].logement_id).catch(function(err) {
+      console.warn('[Logement] Libération après annulation:', err.message);
+    });
 
     res.json({
-      message: `✅ Réservation ${statut === 'confirmee' ? 'confirmée' : 'annulée'} !`,
+      message: '✅ Réservation annulée !',
       reservation: result.rows[0]
     });
 

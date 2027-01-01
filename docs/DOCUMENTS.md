@@ -5,7 +5,7 @@ Ce document décrit le système de documents (bail, quittance, état des lieux, 
 ## 1. Principes
 
 - **Une feuille A4 par document** (le bail est une feuille recto-verso). Les textes saisis sont bornés pour que la page ne déborde jamais (voir §8).
-- **Un document généré est verrouillé** : plus de modification, plus de suppression. On peut le télécharger, l'envoyer par e-mail ou l'**annuler** (il reste visible, marqué « annulé »). Se tromper = annuler puis recréer.
+- **Un document généré est verrouillé** : plus de modification, plus de suppression. On peut le télécharger, l'envoyer par e-mail ou l'**annuler** (il reste visible, marqué « annulé »). Seul le bailleur annule un document ; un préavis, seulement son auteur. Se tromper = annuler puis recréer.
 - **Un document qui engage deux personnes se signe avant d'exister** : le rédacteur prépare et signe, l'autre partie relit et signe, puis le document est généré. Toute correction efface les signatures.
 - **Chaque document est vérifiable** : numéro, empreinte SHA-256 et QR code renvoient vers `/verifier/<numéro>` (page publique, sans donnée personnelle).
 - **Les valeurs saisies par les utilisateurs sont toujours échappées** dans les modèles HTML.
@@ -86,7 +86,7 @@ Textes : `i18n/locales/{fr,en}/dashboard.json` (blocs `edl`, `actes`, `ongletDoc
 
 ## 6. API
 
-**Documents** (`/documents`) : `GET /` · `POST /generer` (facture, quittance, mise en demeure, rapport, caution ; le locataire : quittance) · `GET /:id/telecharger?format=pdf` · `GET /bail/:reservation_id/telecharger` · `POST /:id/renvoyer-email` · `POST /:id/annuler` · `POST /upload-manuel` · **public** `GET /verifier/:numero`.
+**Documents** (`/documents`) : `GET /` · `POST /generer` (facture, quittance, mise en demeure, rapport, caution ; le locataire : quittance, seulement pour un mois dont le paiement est confirmé) · `GET /:id/telecharger?format=pdf` · `GET /bail/:reservation_id/telecharger` · `POST /:id/renvoyer-email` · `POST /:id/annuler` · `POST /upload-manuel` · **public** `GET /verifier/:numero`.
 
 **Préavis** (`/preavis`) : `POST /apercu` (aucune écriture) · `POST /` · `GET /` · `GET /recus` · `GET /delai-minimum` · `PATCH /:id/repondre` (accusé de réception ou demande de renouvellement).
 
