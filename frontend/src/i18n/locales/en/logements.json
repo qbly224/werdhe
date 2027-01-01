@@ -451,10 +451,10 @@
     },
     "passerTutoriel": {
       "titre": "Skip the tutorial?",
-      "descProprio": "A few minutes now will save you a lot of time later.",
-      "descLocataire": "You can come back to it from settings.",
       "continuer": "Continue",
-      "passerQuandMeme": "Skip anyway"
+      "plusTard": "Later",
+      "nePlusAfficher": "Don't show again",
+      "explication": "“Later”: it will come back next time you log in."
     },
     "passer": "Skip",
     "retour": "Back",
@@ -560,7 +560,27 @@
     "jeConnaisDejaWerdhe": "I already know Werdhe, skip"
   },
   "tourTooltip": {
-    "passerLeTutoriel": "Skip the tutorial",
+    "nePlusAfficher": "Don't show again",
+    "plusTard": "Close, show it again next time I log in",
+    "masque": "Tour hidden. You can start it again from Settings.",
+    "etapes": {
+      "proprio": {
+        "menu-bas": { "titre": "Menu", "desc": "Your main sections are at the bottom of the screen. The others are in the menu at the top left." },
+        "sidebar": { "titre": "Navigation", "desc": "Reach all your features from the sidebar." },
+        "header-tabs": { "titre": "Quick tabs", "desc": "Move between sections from the top of the page." },
+        "kpis": { "titre": "Your figures", "desc": "See your income, properties, applications and alerts at a glance." },
+        "ajouter-bien": { "titre": "Add a property", "desc": "Publish your first home: photos, price, location." },
+        "recherche": { "titre": "Quick search", "desc": "Press Ctrl+K to find a tenant, a property or a page." },
+        "notifications": { "titre": "Notifications", "desc": "Find your rents, applications and messages here." }
+      },
+      "locataire": {
+        "menu-bas": { "titre": "Menu", "desc": "Your rentals, messages and payments are at the bottom of the screen. The rest is in the menu at the top left." },
+        "sidebar": { "titre": "Navigation", "desc": "Reach your rentals, payments and messages from the sidebar." },
+        "kpis": { "titre": "Your situation", "desc": "See your rentals, applications and payments." },
+        "recherche": { "titre": "Quick search", "desc": "Press Ctrl+K to quickly open any section." },
+        "notifications": { "titre": "Notifications", "desc": "Find new messages and updates on your applications here." }
+      }
+    },
     "suivant": "Next",
     "terminer": "Finish"
   }

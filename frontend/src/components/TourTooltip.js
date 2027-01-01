@@ -1,149 +1,101 @@
-/* eslint-disable */
 import { useEffect, useState } from 'react';
-import { X, ChevronRight, ChevronLeft } from 'lucide-react';
+import { X, ChevronRight } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
-export default function TourTooltip({ actif, etapeActuelle, etape, totalEtapes, suivant, passer, terminer }) {
+var MARGE = 12;
+
+// Bulle de la visite guidée : « Suivant », « Ne plus afficher », ou la croix pour la revoir à la prochaine connexion.
+export default function TourTooltip({ tour }) {
   var t = useTranslation('logements').t;
-  var [pos, setPos] = useState({ top: 0, left: 0 });
-  var [visible, setVisible] = useState(false);
+  var etape = tour.etapeActuelle;
+  var id = etape ? etape.id : null;
+  var [rect, setRect] = useState(null);
 
   useEffect(function() {
-    if (!actif || !etapeActuelle) { setVisible(false); return; }
-
-    function calculerPosition() {
-      var cible = document.querySelector(etapeActuelle.cible);
-      if (!cible) {
-        // Élément non trouvé — centrer
-        setPos({ top: '50%', left: '50%', center: true });
-        setVisible(true);
-        return;
-      }
-
-      var rect    = cible.getBoundingClientRect();
-      var padding = 12;
-      var pos     = etapeActuelle.position || 'bottom';
-      var newPos  = {};
-
-      if (pos === 'bottom') {
-        newPos = { top: rect.bottom + padding, left: rect.left + rect.width / 2, anchor: 'top-center' };
-      } else if (pos === 'top') {
-        newPos = { top: rect.top - padding, left: rect.left + rect.width / 2, anchor: 'bottom-center' };
-      } else if (pos === 'right') {
-        newPos = { top: rect.top + rect.height / 2, left: rect.right + padding, anchor: 'left-center' };
-      } else if (pos === 'left') {
-        newPos = { top: rect.top + rect.height / 2, left: rect.left - padding, anchor: 'right-center' };
-      }
-
-      setPos(newPos);
-      setVisible(true);
-
-      // Scroller vers l'élément
-      cible.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!id) { setRect(null); return undefined; }
+    function mesurer() {
+      var el = document.querySelector('[data-tour="' + id + '"]');
+      if (!el) { setRect(null); return; }
+      var r = el.getBoundingClientRect();
+      setRect({ top: r.top, left: r.left, width: r.width, height: r.height });
     }
+    var el = document.querySelector('[data-tour="' + id + '"]');
+    if (el) el.scrollIntoView({ block: 'nearest' });
+    mesurer();
+    window.addEventListener('resize', mesurer);
+    window.addEventListener('scroll', mesurer, true);
+    return function() { window.removeEventListener('resize', mesurer); window.removeEventListener('scroll', mesurer, true); };
+  }, [id]);
 
-    var t = setTimeout(calculerPosition, 100);
-    window.addEventListener('resize', calculerPosition);
-    return function() { clearTimeout(t); window.removeEventListener('resize', calculerPosition); };
-  }, [actif, etapeActuelle]);
+  useEffect(function() {
+    if (!id) return undefined;
+    function touche(e) { if (e.key === 'Escape') tour.plusTard(); }
+    window.addEventListener('keydown', touche);
+    return function() { window.removeEventListener('keydown', touche); };
+  });
 
-  if (!actif || !etapeActuelle || !visible) return null;
+  if (!etape || !rect) return null;
 
-  // Calculer la transformation selon l'ancrage
-  var transform = 'translate(-50%, 0)';
-  if (pos.anchor === 'bottom-center') transform = 'translate(-50%, -100%)';
-  if (pos.anchor === 'left-center')   transform = 'translate(0, -50%)';
-  if (pos.anchor === 'right-center')  transform = 'translate(-100%, -50%)';
-  if (pos.center) transform = 'translate(-50%, -50%)';
+  // La bulle reste toujours entière à l'écran, même à côté d'un élément placé au bord.
+  var largeur = Math.min(310, window.innerWidth - 2 * MARGE);
+  var gauche, style;
+  if (etape.position === 'right') {
+    gauche = rect.left + rect.width + MARGE;
+    style = { top: '50%', transform: 'translateY(-50%)' };
+  } else {
+    gauche = rect.left + rect.width / 2 - largeur / 2;
+    var place = window.innerHeight - (rect.top + rect.height);
+    // Dessous, sinon dessus, sinon en bas de l'écran (élément plus haut que l'écran d'un téléphone)
+    style = place > 240 ? { top: rect.top + rect.height + MARGE }
+      : rect.top > 240 ? { bottom: window.innerHeight - rect.top + MARGE } : { bottom: MARGE };
+  }
+  gauche = Math.max(MARGE, Math.min(gauche, window.innerWidth - largeur - MARGE));
+
+  var dernier = tour.etape === tour.totalEtapes - 1;
+  var base = 'tourTooltip.etapes.' + tour.role + '.' + etape.id + '.';
+
+  function masquer() {
+    tour.masquer();
+    toast(t('tourTooltip.masque'), { duration: 5000 });
+  }
 
   return (
     <>
-      {/* Overlay semi-transparent */}
-      <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 9990, pointerEvents: 'none' }} />
-
-      {/* Spotlight sur l'élément cible */}
-      <SpotlightElement cible={etapeActuelle.cible} />
-
-      {/* Tooltip */}
-      <div style={{
-        position: 'fixed',
-        top:      pos.top,
-        left:     pos.left,
-        transform: transform,
-        zIndex:   9999,
-        background: 'var(--bg-secondary)',
-        borderRadius: 16,
-        padding: '20px 22px',
-        maxWidth: 300,
-        boxShadow: '0 16px 48px rgba(0,0,0,0.25)',
-        border: '2px solid var(--green)',
-        animation: 'fadeInUp 0.2s ease-out',
-      }}>
-        {/* Progression */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <div style={{ display: 'flex', gap: 4 }}>
-            {Array.from({ length: totalEtapes }).map(function(_, i) {
-              return (
-                <div key={i} style={{ width: i === etape ? 18 : 6, height: 6, borderRadius: 3, background: i === etape ? 'var(--green)' : 'var(--bg-tertiary)', transition: 'all .3s' }} />
-              );
-            })}
-          </div>
-          <button onClick={passer}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#aaa', padding: 2, display: 'flex', alignItems: 'center' }}>
-            <X size={16} strokeWidth={2} />
+      {/* Toucher à côté referme la visite : elle ne bloque jamais la page */}
+      <div onClick={tour.plusTard} data-tour-fond="" style={{ position: 'fixed', inset: 0, zIndex: 9990 }} />
+      <div aria-hidden="true" style={{
+        position: 'fixed', top: rect.top - 6, left: rect.left - 6, width: rect.width + 12, height: rect.height + 12,
+        borderRadius: 12, zIndex: 9991, boxShadow: '0 0 0 9999px rgba(0,0,0,0.55)', border: '2px solid var(--green)',
+        pointerEvents: 'none', transition: 'all .3s ease',
+      }} />
+      <div role="dialog" aria-labelledby="tour-titre" aria-describedby="tour-texte" style={Object.assign({
+        position: 'fixed', left: gauche, width: largeur, boxSizing: 'border-box', zIndex: 9999, background: 'var(--bg-secondary)',
+        borderRadius: 16, padding: '16px 20px 18px', boxShadow: '0 16px 48px rgba(0,0,0,0.25)', border: '2px solid var(--green)',
+      }, style)}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{tour.etape + 1} / {tour.totalEtapes}</span>
+          <button type="button" onClick={tour.plusTard} aria-label={t('tourTooltip.plusTard')} title={t('tourTooltip.plusTard')}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', width: 40, height: 40, marginRight: -12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
-
-        {/* Contenu */}
-        <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 8px' }}>
-          {etapeActuelle.titre}
-        </h3>
-        <p style={{ fontSize: 13, color: '#666', lineHeight: 1.6, margin: '0 0 18px' }}>
-          {etapeActuelle.desc}
-        </p>
-
-        {/* Actions */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <button onClick={passer}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: '#aaa', padding: 0 }}>
-            {t('tourTooltip.passerLeTutoriel')}
-          </button>
-          <button onClick={suivant}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '9px 16px', borderRadius: 8, border: 'none', background: 'var(--green)', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-            {etape === totalEtapes - 1 ? t('tourTooltip.terminer') : t('tourTooltip.suivant')}
-            <ChevronRight size={15} strokeWidth={2.5} />
+        <h3 id="tour-titre" style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 8px' }}>{t(base + 'titre')}</h3>
+        <p id="tour-texte" style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0 0 16px' }}>{t(base + 'desc')}</p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+          {dernier ? <span /> : (
+            <button type="button" onClick={masquer}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', textDecoration: 'underline', minHeight: 40, padding: 0 }}>
+              {t('tourTooltip.nePlusAfficher')}
+            </button>
+          )}
+          <button type="button" onClick={tour.suivant}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 40, padding: '0 16px', borderRadius: 8, border: 'none', background: 'var(--green)', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+            {dernier ? t('tourTooltip.terminer') : t('tourTooltip.suivant')}
+            {!dernier && <ChevronRight size={15} strokeWidth={2.5} aria-hidden="true" />}
           </button>
         </div>
       </div>
     </>
-  );
-}
-
-function SpotlightElement({ cible }) {
-  var [rect, setRect] = useState(null);
-
-  useEffect(function() {
-    var el = document.querySelector(cible);
-    if (!el) return;
-    var r = el.getBoundingClientRect();
-    setRect({ top: r.top - 6, left: r.left - 6, width: r.width + 12, height: r.height + 12 });
-  }, [cible]);
-
-  if (!rect) return null;
-
-  return (
-    <div style={{
-      position: 'fixed',
-      top:    rect.top,
-      left:   rect.left,
-      width:  rect.width,
-      height: rect.height,
-      borderRadius: 12,
-      zIndex: 9991,
-      boxShadow: '0 0 0 9999px rgba(0,0,0,0.45)',
-      border: '2px solid var(--green)',
-      pointerEvents: 'none',
-      transition: 'all .3s ease',
-    }} />
   );
 }

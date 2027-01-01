@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import api from '../services/api';
+import { nePlusAfficher } from '../services/tutoriels';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import useLimitesPlans from '../hooks/useLimitesPlans';
@@ -14,6 +14,25 @@ import {
   BarChart3, Wallet, ClipboardList, Camera, MapPin, BedDouble,
   PartyPopper, Rocket, ListChecks
 } from 'lucide-react';
+
+// ─── QUITTER LA PRÉSENTATION : plus tard, ou ne plus jamais l'afficher ─────
+function QuitterPresentation({ onContinuer, onPlusTard, onMasquer }) {
+  var t = useTranslation('logements').t;
+  var bouton = { minHeight: 44, padding: '0 12px', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer' };
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <div role="dialog" aria-labelledby="quitter-titre" style={{ background: 'var(--bg-secondary)', borderRadius: 16, padding: 24, maxWidth: 360, width: '100%', boxSizing: 'border-box', textAlign: 'center' }}>
+        <h3 id="quitter-titre" style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 8px' }}>{t('onboarding.passerTutoriel.titre')}</h3>
+        <p style={{ fontSize: 14, color: 'var(--text-secondary)', margin: '0 0 20px', lineHeight: 1.6 }}>{t('onboarding.passerTutoriel.explication')}</p>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <button type="button" onClick={onPlusTard} style={Object.assign({}, bouton, { border: '1px solid var(--border)', background: 'var(--bg-secondary)', color: 'var(--text-primary)' })}>{t('onboarding.passerTutoriel.plusTard')}</button>
+          <button type="button" onClick={onMasquer} style={Object.assign({}, bouton, { border: '1px solid var(--border)', background: 'var(--bg-secondary)', color: 'var(--text-primary)' })}>{t('onboarding.passerTutoriel.nePlusAfficher')}</button>
+          <button type="button" onClick={onContinuer} style={Object.assign({}, bouton, { gridColumn: '1 / -1', border: 'none', background: 'var(--green)', color: '#fff' })}>{t('onboarding.passerTutoriel.continuer')}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // ─── ONBOARDING PROPRIÉTAIRE AVANCÉ ─────────────────────────────
 function OnboardingProprioAvance({ onTermine }) {
@@ -37,7 +56,7 @@ function OnboardingProprioAvance({ onTermine }) {
   var TOTAL = 5;
 
   function marquerTermine() {
-    api.patch('/auth/onboarding-termine').catch(console.warn);
+    nePlusAfficher('bienvenue', user, auth.majUser);
     if (onTermine) onTermine();
   }
 
@@ -59,29 +78,7 @@ function OnboardingProprioAvance({ onTermine }) {
     setQuitter(true);
   }
 
-  if (quitter) {
-    return (
-      <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 16, padding: '28px 24px', maxWidth: 340, width: '100%', textAlign: 'center' }}>
-          <div style={{ fontSize: 40, marginBottom: 14 }}>🤔</div>
-          <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 10px' }}>{t('onboarding.passerTutoriel.titre')}</h3>
-          <p style={{ fontSize: 14, color: '#666', margin: '0 0 24px', lineHeight: 1.6 }}>
-            {t('onboarding.passerTutoriel.descProprio')}
-          </p>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button onClick={function() { setQuitter(false); }}
-              style={{ flex: 1, padding: '12px', borderRadius: 8, border: '1.5px solid var(--border)', background: 'var(--bg-secondary)', color: 'var(--text-primary)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
-              {t('onboarding.passerTutoriel.continuer')}
-            </button>
-            <button onClick={marquerTermine}
-              style={{ flex: 1, padding: '12px', borderRadius: 8, border: 'none', background: 'var(--surface-soft)', color: 'var(--text-muted)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
-              {t('onboarding.passerTutoriel.passerQuandMeme')}
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (quitter) return <QuitterPresentation onContinuer={function() { setQuitter(false); }} onPlusTard={onTermine} onMasquer={marquerTermine} />;
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
@@ -378,7 +375,7 @@ export default function Onboarding({ onTermine }) {
   var estProprio = user && (user.role === 'proprietaire' || user.role === 'les_deux' || user.role === 'admin');
 
   function marquerTermine() {
-    api.patch('/auth/onboarding-termine').catch(console.warn);
+    nePlusAfficher('bienvenue', user, auth.majUser);
     if (onTermine) onTermine();
   }
 
@@ -436,27 +433,7 @@ export default function Onboarding({ onTermine }) {
     navigate('/logements');
   }
 
-  if (quitter) {
-    return (
-      <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 16, padding: '28px 24px', maxWidth: 340, width: '100%', textAlign: 'center' }}>
-          <div style={{ fontSize: 36, marginBottom: 14 }}>🤔</div>
-          <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 10px' }}>{t('onboarding.passerTutoriel.titre')}</h3>
-          <p style={{ fontSize: 14, color: '#666', margin: '0 0 24px', lineHeight: 1.6 }}>{t('onboarding.passerTutoriel.descLocataire')}</p>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button onClick={function() { setQuitter(false); }}
-              style={{ flex: 1, padding: '12px', borderRadius: 8, border: '1.5px solid var(--border)', background: 'var(--bg-secondary)', color: 'var(--text-primary)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
-              {t('onboarding.passerTutoriel.continuer')}
-            </button>
-            <button onClick={marquerTermine}
-              style={{ flex: 1, padding: '12px', borderRadius: 8, border: 'none', background: 'var(--surface-soft)', color: 'var(--text-muted)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
-              {t('onboarding.passerTutoriel.passerQuandMeme')}
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (quitter) return <QuitterPresentation onContinuer={function() { setQuitter(false); }} onPlusTard={onTermine} onMasquer={marquerTermine} />;
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>

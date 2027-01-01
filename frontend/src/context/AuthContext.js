@@ -23,6 +23,16 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
   }, []);
 
+  // Met à jour quelques champs du compte connecté (sans nouvelle connexion)
+  const majUser = (champs) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const suivant = { ...prev, ...champs };
+      localStorage.setItem('user', JSON.stringify(suivant));
+      return suivant;
+    });
+  };
+
   // Connexion → sauvegarder token et user
   const login = (userData, userToken) => {
     setSortie(null);
@@ -42,7 +52,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, loading, sortie }}>
+    <AuthContext.Provider value={{ user, token, login, logout, majUser, loading, sortie }}>
       {children}
     </AuthContext.Provider>
   );
