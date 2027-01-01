@@ -629,8 +629,8 @@ function OngletBiens(props) {
 
   function handleDelete(id) {
     api.delete('/logements/' + id)
-      .then(function() { toast.success(t('ongletBiens.toastBienSupprime')); setShowConfirm(null); recharger(); })
-      .catch(function() { toast.error(t('ongletBiens.toastErreurSuppression')); });
+      .then(function(res) { toast.success(t(res.data.historique_conserve ? 'ongletBiens.toastBienSupprimeHistorique' : 'ongletBiens.toastBienSupprime')); setShowConfirm(null); recharger(); })
+      .catch(function(err) { setShowConfirm(null); toast.error((err.response && err.response.data && err.response.data.erreur) || t('ongletBiens.toastErreurSuppression')); });
   }
 
   function handleSave(id) {
@@ -700,8 +700,10 @@ function OngletBiens(props) {
 
   function libererBien(id) {
   api.patch('/logements/' + id + '/liberer')
-    .then(function() {
-      toast.success(t('ongletBiens.toastBienLibere'));
+    .then(function(res) {
+      // On ne dit « prévenu » que si un locataire avec un compte Werdhe l'a vraiment été.
+      var d = res.data || {};
+      toast.success(t(d.locataires_prevenus > 0 ? 'ongletBiens.toastBienLiberePrevenu' : d.locataires_sans_compte > 0 ? 'ongletBiens.toastBienLibereSansCompte' : 'ongletBiens.toastBienLibere'), { duration: 6000 });
       setShowLiberer(null);
       recharger();
     })
@@ -808,7 +810,7 @@ function OngletBiens(props) {
         {t('ongletBiens.libererModal.descAvant')}<b>{t('ongletBiens.libererModal.descGras')}</b>{t('ongletBiens.libererModal.descApres')}
       </p>
       <div style={{ background: 'var(--danger-soft)', borderRadius: 8, padding: 12, marginBottom: 16, fontSize: 12, color: 'var(--danger)' }}>
-        <span style={{display:'flex',alignItems:'center',gap:6}}><AlertTriangle size={14} strokeWidth={1.5} /> {t('ongletBiens.libererModal.avertissement')}</span>
+        <span style={{display:'flex',alignItems:'center',gap:6}}><AlertTriangle size={14} strokeWidth={1.5} /> {t(getLocataireInfo(showLiberer) ? 'ongletBiens.libererModal.avertissement' : 'ongletBiens.libererModal.avertissementSansCompte')}</span>
       </div>
       <div className="modal-actions">
         <button

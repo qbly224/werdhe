@@ -352,6 +352,19 @@ const emailPreavisRecu = async (destinataire, expediteur, logement, motif) => {
       ${btn('Voir le préavis', 'https://werdhe.com/dashboard', '#37474F')}
     </div>`, 'Préavis reçu'));
 };
+// ─── LOCATION TERMINÉE PAR LE PROPRIÉTAIRE ─────
+const emailLocationTerminee = async (locataire, proprio, logement) => {
+  return envoyer(locataire.email, 'Votre location est terminée : ' + logement.titre, templateBase(`
+    ${hdr('#37474F', '', 'Location terminée', echapperHtml(logement.titre))}
+    <div style="padding:24px;">
+      <p style="font-size:14px;color:#555;line-height:1.7;">Bonjour <strong>${echapperHtml(locataire.prenom)}</strong>, votre propriétaire a mis fin à la location sur Werdhe.</p>
+      <div style="background:#ECEFF1;border-radius:10px;padding:14px 18px;margin:16px 0;border-left:4px solid #37474F;">
+        ${ligne('Propriétaire', echapperHtml(proprio.prenom + ' ' + proprio.nom))}${ligne('Date', new Date().toLocaleDateString('fr-FR', { timeZone: 'Africa/Conakry' }))}
+      </div>
+      <p style="font-size:14px;color:#555;line-height:1.7;">Vos paiements, quittances et documents restent dans votre espace. Si vous n'êtes pas d'accord, écrivez à votre propriétaire depuis la messagerie.</p>
+      ${btn('Voir mes documents', 'https://werdhe.com/dashboard/documents', '#1B6B3A')}
+    </div>`, 'Location terminée'));
+};
 // ─── PAIEMENT ENREGISTRÉ ───────────────────────
 const emailPaiementEnregistre = async (locataire, logement, paiement) => {
   return envoyer(locataire.email, 'Paiement enregistré pour ' + logement.titre, templateBase(`
@@ -595,6 +608,7 @@ module.exports = {
   emailNouveauMessage,
   emailBailExpirant,
   emailPreavisRecu,
+  emailLocationTerminee,
   emailPaiementEnregistre,
   emailPaiementDeclare,
   emailInvitationEquipe,

@@ -1,4 +1,5 @@
 const { valider } = require('../middleware/valider');
+const { libererBien } = require('../services/finBienService');
 const { upload, cloudinary } = require('../services/cloudinaryService');
 const express = require('express');
 const db = require('../database');
@@ -37,6 +38,11 @@ function invalidateCache(pattern) {
   Object.keys(cache).forEach(function(k) {
     if (k.startsWith(pattern)) delete cache[k];
   });
+}
+// Un bien supprimé ou libéré doit apparaître (ou disparaître) tout de suite dans la liste publique.
+function rafraichirListe(req, res, next) {
+  res.on('finish', function() { invalidateCache('logements:'); });
+  next();
 }
 // Routes publiques (sans token)
 // N'importe qui peut voir les logements disponibles
@@ -143,7 +149,7 @@ router.get('/proprietaire/mes-logements', verifierToken, resoudreProprietaireEff
        LEFT JOIN preavis p
          ON p.reservation_id = r.id AND p.statut = 'envoye'
        LEFT JOIN users u ON r.locataire_id = u.id
-       WHERE l.proprietaire_id = $1
+       WHERE l.proprietaire_id = $1 AND l.supprime_le IS NULL
        ORDER BY l.created_at DESC`,
       [req.proprietaireEffectifId]
     );
@@ -154,43 +160,18 @@ router.get('/proprietaire/mes-logements', verifierToken, resoudreProprietaireEff
   }
 });
 
-// Libérer un bien immédiatement (sans préavis)
-router.patch('/:id/liberer', verifierToken, resoudreProprietaireEffectif, async (req, res) => {
+// Libérer un bien immédiatement (sans préavis) : termine la location et prévient le locataire
+router.patch('/:id/liberer', verifierToken, resoudreProprietaireEffectif, rafraichirListe, async (req, res) => {
   try {
     const { id } = req.params;
 
-    // Vérifier que c'est bien le proprio
-    const check = await db.query(
-      'SELECT id FROM logements WHERE id = $1 AND proprietaire_id = $2',
-      [id, req.proprietaireEffectifId]
-    );
-    if (check.rows.length === 0) {
-      return res.status(403).json({ erreur: 'Non autorisé' });
-    }
+    const fait = await libererBien(id, req.proprietaireEffectifId);
+    if (fait.erreur) return res.status(fait.statut).json({ erreur: fait.erreur });
 
-    // Terminer la réservation active
-    await db.query(
-      `UPDATE reservations SET statut = 'terminee', updated_at = NOW()
-       WHERE logement_id = $1 AND statut = 'confirmee'`,
-      [id]
-    );
-
-    // Terminer le préavis actif si existant
-    await db.query(
-      `UPDATE preavis SET statut = 'termine'
-       WHERE reservation_id IN (
-         SELECT id FROM reservations WHERE logement_id = $1
-       ) AND statut = 'envoye'`,
-      [id]
-    );
-
-    // Remettre le logement disponible
-    await db.query(
-      `UPDATE logements SET statut = 'disponible' WHERE id = $1`,
-      [id]
-    );
-
-    res.json({ message: 'Bien libéré avec succès', statut: 'disponible' });
+    res.json({
+      message: 'Bien libéré avec succès', statut: 'disponible',
+      locataires_prevenus: fait.prevenus, locataires_sans_compte: fait.sansCompte,
+    });
 
   } catch (err) {
     console.error('[PATCH /logements/:id/liberer]', err.message);
@@ -202,7 +183,7 @@ const { verifierLimiteBiens, verifierFonctionnalite } = require('../middleware/v
 // Ajouter un bien — vérifier la limite du plan
 router.post('/', verifierToken, resoudreProprietaireEffectif, verifierLimiteBiens, valider('logement'), ajouterLogement);
 router.put('/:id', verifierToken, resoudreProprietaireEffectif, modifierLogement);
-router.delete('/:id', verifierToken, resoudreProprietaireEffectif, supprimerLogement);
+router.delete('/:id', verifierToken, resoudreProprietaireEffectif, rafraichirListe, supprimerLogement);
 
 // ─── UPLOAD PHOTOS D'UN LOGEMENT ─────────────────────────────────
 router.post('/:id/photos', verifierToken, resoudreProprietaireEffectif, upload.array('photos', 10), async (req, res) => {
@@ -211,7 +192,7 @@ router.post('/:id/photos', verifierToken, resoudreProprietaireEffectif, upload.a
 
     // Vérifier que c'est bien le proprio
     var check = await db.query(
-      'SELECT id FROM logements WHERE id = $1 AND proprietaire_id = $2',
+      'SELECT id FROM logements WHERE id = $1 AND proprietaire_id = $2 AND supprime_le IS NULL',
       [id, req.proprietaireEffectifId]
     );
     if (check.rows.length === 0) {
@@ -253,7 +234,7 @@ router.delete('/:id/photos', verifierToken, resoudreProprietaireEffectif, async 
     const { photoUrl } = req.body;
 
     var check = await db.query(
-      'SELECT id, photos FROM logements WHERE id = $1 AND proprietaire_id = $2',
+      'SELECT id, photos FROM logements WHERE id = $1 AND proprietaire_id = $2 AND supprime_le IS NULL',
       [id, req.proprietaireEffectifId]
     );
     if (check.rows.length === 0) {

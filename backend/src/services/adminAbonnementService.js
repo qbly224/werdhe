@@ -128,7 +128,7 @@ async function detail(userId) {
        FROM abonnements a LEFT JOIN users adm ON adm.id = a.offert_par WHERE a.user_id = $1`, [userId]),
     db.query(
       `SELECT COUNT(*)::int AS nb_biens, COUNT(*) FILTER (WHERE masque_limite_plan = TRUE)::int AS biens_masques
-       FROM logements WHERE proprietaire_id = $1`, [userId]),
+       FROM logements WHERE proprietaire_id = $1 AND supprime_le IS NULL`, [userId]),
     db.query(
       `SELECT id, plan, montant, cycle, periode_debut, periode_fin, statut, operateur, reference_externe, origine, created_at
        FROM factures_abonnements WHERE user_id = $1 ORDER BY created_at DESC LIMIT 10`, [userId]),

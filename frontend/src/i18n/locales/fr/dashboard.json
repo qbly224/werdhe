@@ -119,10 +119,13 @@
     "aucunBienEnregistre": "Aucun bien enregistré",
     "ajouterMonPremierBien": "+ Ajouter mon premier bien",
     "toastBienSupprime": "Bien supprimé !",
+    "toastBienSupprimeHistorique": "Bien supprimé. Son historique est conservé.",
     "toastErreurSuppression": "Erreur suppression",
     "toastBienModifie": "Bien modifié !",
     "toastErreurModification": "Erreur modification",
     "toastBienLibere": "Bien libéré immédiatement !",
+    "toastBienLiberePrevenu": "Bien libéré. Le locataire est prévenu.",
+    "toastBienLibereSansCompte": "Bien libéré. Votre locataire n'a pas de compte Werdhe : prévenez-le vous-même.",
     "toastErreur": "Erreur",
     "preavisEnvoye": "Préavis envoyé",
     "occupe": "• Occupé",
@@ -148,7 +151,7 @@
     },
     "confirmSuppression": {
       "titre": "Confirmer la suppression",
-      "description": "Voulez-vous vraiment supprimer ce bien ? Cette action est irréversible.",
+      "description": "Le bien disparaît du site et de votre liste, sans retour possible. S'il a déjà servi, ses paiements, quittances, baux et états des lieux restent dans votre espace.",
       "supprimer": "Supprimer",
       "annuler": "Annuler"
     },
@@ -157,7 +160,8 @@
       "descAvant": "Cette action va ",
       "descGras": "terminer la location en cours",
       "descApres": " et remettre le bien en \"Disponible\" immédiatement, sans délai de préavis.",
-      "avertissement": "Le locataire sera notifié. Cette action est irréversible.",
+      "avertissement": "Le locataire sera prévenu dans son espace et par e-mail. Cette action est irréversible.",
+      "avertissementSansCompte": "Aucun locataire avec un compte Werdhe sur ce bien : personne ne sera prévenu automatiquement. Cette action est irréversible.",
       "libererMaintenant": "Libérer maintenant"
     },
     "editForm": {

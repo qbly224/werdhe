@@ -72,6 +72,7 @@ var intervalDB = {
         LEFT JOIN paiements p ON p.reservation_id = r.id
         WHERE l.proprietaire_id = $1
         GROUP BY l.id, l.titre, l.prix_mensuel, l.statut
+        HAVING l.supprime_le IS NULL OR COUNT(p.id) FILTER (WHERE p.statut IN ('complete', 'confirme')) > 0
         ORDER BY total_encaisse DESC
       `, [userId]),
 
@@ -109,7 +110,7 @@ var intervalDB = {
         ) AS g(mois)
         CROSS JOIN logements l
         LEFT JOIN reservations r ON r.logement_id = l.id
-        WHERE l.proprietaire_id = $1
+        WHERE l.proprietaire_id = $1 AND (l.supprime_le IS NULL OR l.supprime_le > g.mois)
         GROUP BY DATE_TRUNC('month', g.mois)
         ORDER BY DATE_TRUNC('month', g.mois) ASC
       `, [userId]),
@@ -207,7 +208,7 @@ router.get('/overview', verifierToken, resoudreProprietaireEffectif, async (req,
             WHERE p.statut IN ('complete', 'confirme')
             AND DATE_TRUNC('month', p.created_at) = DATE_TRUNC('month', NOW() - INTERVAL '1 month')
           ), 0) as revenus_mois_precedent,
-          COUNT(DISTINCT l.id) as total_biens,
+          COUNT(DISTINCT l.id) FILTER (WHERE l.supprime_le IS NULL) as total_biens,
           COUNT(DISTINCT l.id) FILTER (WHERE l.statut = 'loue') as biens_loues,
           COUNT(DISTINCT r.id) FILTER (WHERE r.statut = 'en_attente') as candidatures_attente,
           COUNT(DISTINCT r.id) FILTER (
@@ -234,7 +235,7 @@ router.get('/overview', verifierToken, resoudreProprietaireEffectif, async (req,
         FROM logements l
         LEFT JOIN reservations r ON r.logement_id = l.id AND r.statut = 'confirmee'
         LEFT JOIN users u ON r.locataire_id = u.id
-        WHERE l.proprietaire_id = $1
+        WHERE l.proprietaire_id = $1 AND l.supprime_le IS NULL
         ORDER BY l.created_at DESC
         LIMIT 8
       `, [userId]),

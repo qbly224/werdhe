@@ -64,7 +64,7 @@ async function verifierLimiteBiens(req, res, next) {
     var droits = PLANS[plan] || PLANS.gratuit;
 
     var result = await db.query(
-      'SELECT COUNT(*) FROM logements WHERE proprietaire_id = $1',
+      'SELECT COUNT(*) FROM logements WHERE proprietaire_id = $1 AND supprime_le IS NULL',
       [proprietaireId]
     );
     var nbBiens = parseInt(result.rows[0].count);
