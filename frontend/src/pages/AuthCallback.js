@@ -43,7 +43,8 @@ export default function AuthCallback() {
         nom:                payload.nom,
         prenom:             payload.prenom,
         plan:               payload.plan || 'gratuit',
-        onboarding_termine: payload.onboarding_termine || false
+        onboarding_termine: payload.onboarding_termine || false,
+        visite_terminee:    payload.visite_terminee || false
       };
 
       localStorage.setItem('token', token);

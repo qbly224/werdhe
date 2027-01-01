@@ -130,14 +130,14 @@ async function creerCompte(p, role, ip) {
 
 function emettreSession(user) {
   return jwt.sign(
-    { id: user.id, email: user.email, role: user.role, nom: user.nom, prenom: user.prenom, plan: user.plan || 'gratuit', onboarding_termine: user.onboarding_termine || false },
+    { id: user.id, email: user.email, role: user.role, nom: user.nom, prenom: user.prenom, plan: user.plan || 'gratuit', onboarding_termine: user.onboarding_termine || false, visite_terminee: user.visite_terminee || false },
     process.env.JWT_SECRET,
     { expiresIn: '7d' }
   );
 }
 
 function utilisateurPublic(user) {
-  return { id: user.id, nom: user.nom, prenom: user.prenom, email: user.email, role: user.role, telephone: user.telephone, plan: user.plan || 'gratuit', onboarding_termine: user.onboarding_termine || false };
+  return { id: user.id, nom: user.nom, prenom: user.prenom, email: user.email, role: user.role, telephone: user.telephone, plan: user.plan || 'gratuit', onboarding_termine: user.onboarding_termine || false, visite_terminee: user.visite_terminee || false };
 }
 
 module.exports = {

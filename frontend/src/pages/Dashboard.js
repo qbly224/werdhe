@@ -45,6 +45,7 @@ import Logo from '../components/Logo';
 import { SkeletonKPI, SkeletonListe, SkeletonCard } from '../components/Skeleton';
 import TourTooltip from '../components/TourTooltip';
 import useOnboarding from '../hooks/useOnboarding';
+import { estMasque, dejaVuCetteConnexion, marquerVu } from '../services/tutoriels';
 import { useTranslation } from 'react-i18next';
 import useLimitesPlans from '../hooks/useLimitesPlans';
 import i18n, { changerLangue } from '../i18n';
@@ -220,7 +221,7 @@ function OngletOverviewLocataire(props) {
       <SituationLoyer onVoir={function() { setOnglet('/dashboard/paiements'); }} />
 
       {/* KPIs */}
-      <div className="stats-grid-4" style={{ marginBottom: 24 }}>
+      <div className="stats-grid-4" data-tour="kpis" style={{ marginBottom: 24 }}>
         {[
           { label: t('ongletOverviewLocataire.kpi.locationsActives'), val: String(locationsActives.length),         icon: <Home size={22} strokeWidth={1.5}/>,         color: 'var(--green)', bg: 'var(--green-light)' },
           { label: t('ongletOverviewLocataire.kpi.candidatures'),     val: String(candidatures.length),              icon: <CalendarCheck size={22} strokeWidth={1.5}/>, color: 'var(--green)', bg: 'var(--green-light)' },
@@ -493,7 +494,7 @@ function OngletOverview(props) {
           <div style={{ textAlign: 'center', padding: 20 }}>
             <Home size={36} strokeWidth={1} color="var(--green-border)" style={{ marginBottom: 8 }} />
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 12 }}>{t('ongletOverview.mesBiens.aucunBien')}</div>
-            <button onClick={function() { if(setOnglet) setOnglet('/dashboard/biens'); }}
+            <button data-tour="ajouter-bien" onClick={function() { if(setOnglet) setOnglet('/dashboard/biens'); }}
               style={{ background: 'var(--green)', color: '#fff', border: 'none', borderRadius: 8, padding: '9px 20px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
               {t('ongletOverview.mesBiens.ajouterBien')}
             </button>
@@ -4640,7 +4641,6 @@ function SupprimerCompte({ onRetour, user }) {
 function OngletParametres(props) {
   var t = useTranslation('dashboard').t;
   var user = props.user;
-  var tour = props.tour;
   var auth = useAuth();
   var navigate = useNavigate();
   var [section, setSection] = useState(null);
@@ -5004,7 +5004,7 @@ function OngletParametres(props) {
     <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: '0 0 24px', lineHeight: 1.6 }}>
       {t('ongletParametres.tour.description')}
     </p>
-    <button onClick={function() { tour.relancer(); setSection(null); }}
+    <button onClick={props.relancerVisite}
       style={{ padding: '12px 24px', borderRadius: 8, border: 'none', background: 'var(--green)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
       {t('ongletParametres.tour.lancer')}
     </button>
@@ -5284,7 +5284,8 @@ useInactivite(true);
 
   var premierChargement = useRef(true);
   var { darkMode, toggleDarkMode } = useDarkMode();
-  var tour = useOnboarding(user && user.role);
+  // La visite guidée attend que le tableau de bord soit affiché et que la présentation de bienvenue soit fermée.
+  var tour = useOnboarding(user, auth.majUser, onglet === '/dashboard' && !loading && !showOnboarding);
   // ================================================
   // Titres et icones des onglets
   // ================================================
@@ -5354,7 +5355,8 @@ useEffect(function() {
   // ── Écouter les événements de refresh ────────────────────────
   function handleRefresh() { chargerDonnees(); }
   // Afficher l'onboarding si premier login
-  if (user && !user.onboarding_termine) {
+  if (user && !dejaVuCetteConnexion() && !estMasque('bienvenue', user)) {
+    marquerVu();
     setShowOnboarding(true);
   }
   window.addEventListener('werdhe:refresh', handleRefresh);
@@ -5503,7 +5505,7 @@ function chargerDonnees() {
     if (onglet === '/dashboard/alertes') return <OngletAlertes />;
     if (onglet === '/dashboard/messages') return <OngletMessages />;
     if (onglet === '/dashboard/reclamations') return <OngletReclamations />;
-    if (onglet === '/dashboard/parametres') return <OngletParametres user={user} tour={tour} />;
+    if (onglet === '/dashboard/parametres') return <OngletParametres user={user} relancerVisite={function() { setOnglet('/dashboard'); tour.relancer(); }} />;
     if (onglet === '/dashboard/mes-locations') return <OngletMesLocations stats={stats} setOnglet={setOnglet} />;
     if (onglet === '/dashboard/rapports') return <OngletRapports user={user} plan={monPlan} />;
     if (onglet === '/dashboard/historique') return <OngletHistorique user={user} />;
@@ -5533,15 +5535,7 @@ function chargerDonnees() {
 {showOnboarding && (
   <Onboarding onTermine={function() { setShowOnboarding(false); }} />
 )}
-<TourTooltip
-  actif={tour.actif}
-  etapeActuelle={tour.etapeActuelle}
-  etape={tour.etape}
-  totalEtapes={tour.totalEtapes}
-  suivant={tour.suivant}
-  passer={tour.passer}
-  terminer={tour.terminer}
-/>
+<TourTooltip tour={tour} />
 {isMobile && sidebarOpen && (
   <div
     onClick={function() { setSidebarOpen(false); }}
@@ -5687,7 +5681,7 @@ function chargerDonnees() {
         </div>
         {/* Barre navigation mobile */}
 {isMobile && (
-  <div style={{
+  <div data-tour="menu-bas" style={{
     position: 'fixed', bottom: 0, left: 0, right: 0,
     background: 'var(--bg-secondary)', borderTop: '0.5px solid var(--border)',
     display: 'flex', justifyContent: 'space-around',

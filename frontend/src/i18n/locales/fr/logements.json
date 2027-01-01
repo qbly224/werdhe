@@ -451,10 +451,10 @@
     },
     "passerTutoriel": {
       "titre": "Passer le tutoriel ?",
-      "descProprio": "Quelques minutes maintenant vous feront gagner beaucoup de temps plus tard.",
-      "descLocataire": "Vous pouvez y revenir depuis les paramètres.",
       "continuer": "Continuer",
-      "passerQuandMeme": "Passer quand même"
+      "plusTard": "Plus tard",
+      "nePlusAfficher": "Ne plus afficher",
+      "explication": "« Plus tard » : il reviendra à votre prochaine connexion."
     },
     "passer": "Passer",
     "retour": "Retour",
@@ -560,7 +560,27 @@
     "jeConnaisDejaWerdhe": "Je connais déjà Werdhe, passer"
   },
   "tourTooltip": {
-    "passerLeTutoriel": "Passer le tutoriel",
+    "nePlusAfficher": "Ne plus afficher",
+    "plusTard": "Fermer, me la montrer à la prochaine connexion",
+    "masque": "Visite masquée. Vous pouvez la relancer depuis Paramètres.",
+    "etapes": {
+      "proprio": {
+        "menu-bas": { "titre": "Menu", "desc": "Vos sections principales sont en bas de l'écran. Les autres sont dans le menu en haut à gauche." },
+        "sidebar": { "titre": "Navigation", "desc": "Accédez à toutes vos fonctionnalités depuis la barre latérale." },
+        "header-tabs": { "titre": "Onglets rapides", "desc": "Passez d'une section à l'autre depuis le haut de la page." },
+        "kpis": { "titre": "Vos indicateurs", "desc": "Suivez vos revenus, biens, candidatures et alertes en un coup d'œil." },
+        "ajouter-bien": { "titre": "Ajouter un bien", "desc": "Publiez votre premier logement : photos, prix, localisation." },
+        "recherche": { "titre": "Recherche rapide", "desc": "Ctrl+K pour chercher un locataire, un logement ou une page." },
+        "notifications": { "titre": "Notifications", "desc": "Retrouvez ici vos loyers, candidatures et messages." }
+      },
+      "locataire": {
+        "menu-bas": { "titre": "Menu", "desc": "Vos locations, messages et paiements sont en bas de l'écran. Le reste est dans le menu en haut à gauche." },
+        "sidebar": { "titre": "Navigation", "desc": "Accédez à vos locations, paiements et messages depuis la barre latérale." },
+        "kpis": { "titre": "Votre situation", "desc": "Consultez vos locations, vos candidatures et vos paiements." },
+        "recherche": { "titre": "Recherche rapide", "desc": "Ctrl+K pour ouvrir rapidement n'importe quelle section." },
+        "notifications": { "titre": "Notifications", "desc": "Retrouvez ici les nouveaux messages et le suivi de vos candidatures." }
+      }
+    },
     "suivant": "Suivant",
     "terminer": "Terminer"
   }

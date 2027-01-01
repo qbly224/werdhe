@@ -42,7 +42,7 @@ emailService.emailBienvenue(user).catch(console.warn);
     await audit.log(user.id, 'inscription', { email: user.email, role: user.role }, req.ip);
 
     var token = jwt.sign(
-      { id: user.id, email: user.email, role: user.role, nom: user.nom, prenom: user.prenom, plan: user.plan || 'gratuit', onboarding_termine: user.onboarding_termine || false },
+      { id: user.id, email: user.email, role: user.role, nom: user.nom, prenom: user.prenom, plan: user.plan || 'gratuit', onboarding_termine: user.onboarding_termine || false, visite_terminee: user.visite_terminee || false },
       process.env.JWT_SECRET,
       { expiresIn: '30d' }
     );
@@ -50,7 +50,7 @@ emailService.emailBienvenue(user).catch(console.warn);
     res.status(201).json({
       message: 'Compte créé !',
       token,
-      user: { id: user.id, nom: user.nom, prenom: user.prenom, email: user.email, role: user.role, telephone: user.telephone, plan: user.plan || 'gratuit', onboarding_termine: user.onboarding_termine || false }
+      user: { id: user.id, nom: user.nom, prenom: user.prenom, email: user.email, role: user.role, telephone: user.telephone, plan: user.plan || 'gratuit', onboarding_termine: user.onboarding_termine || false, visite_terminee: user.visite_terminee || false }
     });
   } catch (err) {
     console.error('[POST /inscription]', err.message);
@@ -88,7 +88,7 @@ async function connexionHandler(req, res) {
     }
 
     var token = jwt.sign(
-      { id: user.id, email: user.email, role: user.role, nom: user.nom, prenom: user.prenom, plan: user.plan || 'gratuit', onboarding_termine: user.onboarding_termine || false },
+      { id: user.id, email: user.email, role: user.role, nom: user.nom, prenom: user.prenom, plan: user.plan || 'gratuit', onboarding_termine: user.onboarding_termine || false, visite_terminee: user.visite_terminee || false },
       process.env.JWT_SECRET,
       { expiresIn: '30d' }
     );
@@ -163,7 +163,7 @@ if (user.role === 'admin' || user.role === 'superviseur') {
     res.json({
       message: 'Connexion réussie',
       token,
-      user: { id: user.id, nom: user.nom, prenom: user.prenom, email: user.email, role: user.role, telephone: user.telephone, plan: user.plan || 'gratuit', onboarding_termine: user.onboarding_termine || false }
+      user: { id: user.id, nom: user.nom, prenom: user.prenom, email: user.email, role: user.role, telephone: user.telephone, plan: user.plan || 'gratuit', onboarding_termine: user.onboarding_termine || false, visite_terminee: user.visite_terminee || false }
     });
   } catch (err) {
     console.error('[POST /connexion]', err.message);
@@ -426,8 +426,11 @@ router.post('/register', valider('inscription'), async (req, res) => {
 // Marquer l'onboarding comme terminé
 router.patch('/onboarding-termine', verifierToken, async (req, res) => {
   try {
+    // « visite » : visite guidée du tableau de bord. Sinon : présentation de bienvenue.
     await db.query(
-      'UPDATE users SET onboarding_termine = TRUE WHERE id = $1',
+      (req.body || {}).guide === 'visite'
+        ? 'UPDATE users SET visite_terminee = TRUE WHERE id = $1'
+        : 'UPDATE users SET onboarding_termine = TRUE WHERE id = $1',
       [req.user.id]
     );
     res.json({ message: 'Onboarding terminé' });
