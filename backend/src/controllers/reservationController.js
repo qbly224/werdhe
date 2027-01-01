@@ -1,6 +1,7 @@
 const db = require('../database');
 const emailService = require('../services/emailService');
 const { libererSiPlusReserve } = require('../services/logementService');
+const { notifier } = require('../services/preferencesNotif');
 const { ANNULABLE_PAR_PROPRIETAIRE } = require('../services/reservationTransitions');
 // ================================
 // CRÉER UNE RÉSERVATION
@@ -112,13 +113,19 @@ const creerReservation = async (req, res) => {
         message
       ]
     );
-    // Notifier le propriétaire par email
-    emailService.emailNouvelleCandidature(
-      { prenom: l.prop_prenom, nom: l.prop_nom, email: l.prop_email },
-      { prenom: req.user.prenom, nom: req.user.nom, email: req.user.email, telephone: req.user.telephone },
-      { titre: l.titre, ville: l.ville },
-      message
-    ).catch(console.warn);
+    // Notifier le propriétaire (selon ses préférences)
+    notifier({
+      userId: l.proprietaire_id, sujet: 'candidatures',
+      push: { titre: 'Nouvelle candidature', corps: req.user.prenom + ' ' + req.user.nom + ' est intéressé par ' + l.titre + '.', url: '/dashboard/reservations' },
+      email: function() {
+        return emailService.emailNouvelleCandidature(
+          { prenom: l.prop_prenom, nom: l.prop_nom, email: l.prop_email },
+          { prenom: req.user.prenom, nom: req.user.nom, email: req.user.email, telephone: req.user.telephone },
+          { titre: l.titre, ville: l.ville },
+          message
+        );
+      },
+    });
 
     res.status(201).json({
       message: typeLocation === 'longue_duree'

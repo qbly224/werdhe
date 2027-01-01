@@ -2,6 +2,7 @@ const cron      = require('node-cron');
 const db        = require('../database');
 const { Resend } = require('resend');
 const emailService = require('./emailService');
+const { notifier } = require('./preferencesNotif');
 const { verrouillerBiensExcedentaires } = require('./abonnementService');
 const adminAbonnementService = require('./adminAbonnementService');
 
@@ -55,7 +56,7 @@ cron.schedule('0 8 * * *', async function() {
 
     for (var r of result.rows) {
       // Email au locataire
-      await resend.emails.send({
+      await notifier({ userId: r.locataire_id, sujet: 'loyers', push: { titre: 'Rappel : loyer dû dans 3 jours', corps: r.logement_titre + ' : à régler avant le 5 du mois.', url: '/dashboard/paiements' }, email: function() { return resend.emails.send({
         from: process.env.EMAIL_FROM || 'Werdhe <onboarding@resend.dev>',
         to: r.loc_email,
         subject: 'Rappel : votre loyer est dû dans 3 jours',
@@ -76,19 +77,16 @@ cron.schedule('0 8 * * *', async function() {
             </div>
           </div>
         `
-      });
+      }); } });
 
       // Créer une alerte dans la DB
       await db.query(
         `INSERT INTO alertes (proprietaire_id, logement_id, type, titre, description, priorite)
-         SELECT l.proprietaire_id, r.logement_id, 'loyer_retard',
-           'Rappel loyer J-3',
-           '${r.loc_prenom} ${r.loc_nom} : loyer de ${new Intl.NumberFormat('fr-FR').format(r.loyer)} GNF dû dans 3 jours',
-           'normale'
+         SELECT l.proprietaire_id, r.logement_id, 'loyer_retard', 'Rappel loyer J-3', $2, 'normale'
          FROM reservations r
          JOIN logements l ON r.logement_id = l.id
-         WHERE r.id = '${r.reservation_id}'`,
-        []
+         WHERE r.id = $1`,
+        [r.reservation_id, r.loc_prenom + ' ' + r.loc_nom + ' : loyer de ' + new Intl.NumberFormat('fr-FR').format(r.loyer) + ' GNF dû dans 3 jours']
       );
 
       // Notification dans l'application pour le locataire (en plus de l'e-mail)
@@ -98,13 +96,6 @@ cron.schedule('0 8 * * *', async function() {
            FROM reservations r WHERE r.id = $1`,
         [r.reservation_id, 'Votre loyer de ' + new Intl.NumberFormat('fr-FR').format(r.loyer) + ' GNF pour ' + r.logement_titre + ' est à régler avant le 5 du mois.']
       ).catch(console.warn);
-
-      // Email de rappel au locataire
-emailService.emailRappelLoyer(
-  { prenom: r.locataire_prenom, email: r.locataire_email },
-  { titre: r.logement_titre },
-  r.prix_mensuel
-).catch(console.warn);
 
       console.log('[CRON] Rappel envoyé à ' + r.loc_email);
     }
@@ -124,7 +115,7 @@ cron.schedule('0 9 * * *', async function() {
   try {
     var result = await db.query(
       `SELECT
-         r.id, r.date_fin, r.duree_mois, r.montant_total,
+         r.id, r.date_fin, r.duree_mois, r.montant_total, r.locataire_id,
          l.titre as logement_titre, l.proprietaire_id,
          u_loc.nom as loc_nom, u_loc.prenom as loc_prenom, u_loc.email as loc_email,
          u_prop.nom as prop_nom, u_prop.prenom as prop_prenom, u_prop.email as prop_email
@@ -143,7 +134,7 @@ cron.schedule('0 9 * * *', async function() {
       var dateFin = new Date(r.date_fin).toLocaleDateString('fr-FR');
 
       // Notifier le propriétaire
-      await resend.emails.send({
+      await notifier({ userId: r.proprietaire_id, sujet: 'bails', push: { titre: 'Bail bientôt terminé', corps: r.logement_titre + ' : le bail se termine le ' + dateFin + '.', url: '/dashboard/biens' }, email: function() { return resend.emails.send({
         from: process.env.EMAIL_FROM || 'Werdhe <onboarding@resend.dev>',
         to: r.prop_email,
         subject: 'Bail expirant dans 30 jours pour ' + r.logement_titre,
@@ -160,10 +151,10 @@ cron.schedule('0 9 * * *', async function() {
             </div>
           </div>
         `
-      });
+      }); } });
 
       // Notifier le locataire
-      await resend.emails.send({
+      await notifier({ userId: r.locataire_id, sujet: 'bails', push: { titre: 'Bail bientôt terminé', corps: r.logement_titre + ' : votre bail se termine le ' + dateFin + '.', url: '/dashboard/mes-locations' }, email: function() { return resend.emails.send({
         from: process.env.EMAIL_FROM || 'Werdhe <onboarding@resend.dev>',
         to: r.loc_email,
         subject: 'Votre bail expire dans 30 jours',
@@ -180,7 +171,7 @@ cron.schedule('0 9 * * *', async function() {
             </div>
           </div>
         `
-      });
+      }); } });
 
       // Marquer comme notifié
       await db.query(
@@ -197,13 +188,6 @@ cron.schedule('0 9 * * *', async function() {
         [r.proprietaire_id, r.id, r.logement_titre + ', ' + r.loc_prenom + ' ' + r.loc_nom + ' · Expire le ' + dateFin]
       );
     }
-
-    emailService.emailBailExpirant(
-  { prenom: r.locataire_prenom, email: r.locataire_email },
-  { prenom: r.prop_prenom, telephone: r.prop_telephone, email: r.prop_email },
-  { titre: r.logement_titre },
-  r.date_fin
-).catch(console.warn);
 
     console.log('[CRON] ' + result.rows.length + ' renouvellement(s) notifié(s)');
   } catch (err) {
@@ -400,7 +384,7 @@ cron.schedule('0 7 * * *', async function() {
           });
 
           // Email au propriétaire
-          await resend.emails.send({
+          await notifier({ userId: loc.proprietaire_id, sujet: 'loyers', push: { titre: 'Loyer impayé', corps: loc.logement_titre + ' : ' + loc.loc_prenom + ' ' + loc.loc_nom, url: '/dashboard/paiements' }, email: function() { return resend.emails.send({
             from:    process.env.EMAIL_FROM || 'Werdhe <onboarding@resend.dev>',
             to:      loc.prop_email,
             subject: 'Loyer impayé pour ' + loc.logement_titre,
@@ -420,7 +404,7 @@ cron.schedule('0 7 * * *', async function() {
                 </div>
               </div>
             `
-          });
+          }); } });
         } catch (emailErr) {
           console.warn('[CRON J+5] Email:', emailErr.message);
         }

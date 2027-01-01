@@ -258,7 +258,7 @@ router.get('/overview', verifierToken, resoudreProprietaireEffectif, async (req,
       // Alertes non lues
       db.query(`
         SELECT * FROM alertes
-        WHERE proprietaire_id = $1 AND lu = FALSE
+        WHERE ((proprietaire_id = $1 AND destinataire_id IS NULL) OR destinataire_id = $1) AND lu = FALSE
         ORDER BY created_at DESC
         LIMIT 5
       `, [userId]),

@@ -1,4 +1,5 @@
 const db = require('../database');
+const { notifier } = require('../services/preferencesNotif');
 const { cloudinary } = require('../services/cloudinaryService');
 const multer = require('multer');
 
@@ -85,8 +86,13 @@ const envoyerMessage = async (req, res) => {
       [expediteur_id]
     );
 
+    notifier({
+      userId: destinataire_id, sujet: 'messages',
+      push: { titre: 'Nouveau message', corps: expediteur.rows[0].prenom + ' ' + expediteur.rows[0].nom + ' vous a écrit.', url: '/dashboard/messages' },
+    });
+
     res.status(201).json({
-      message: 'Message envoye !',
+      message: 'Message envoyé !',
       data: Object.assign({}, result.rows[0], {
         expediteur_nom: expediteur.rows[0].nom,
         expediteur_prenom: expediteur.rows[0].prenom

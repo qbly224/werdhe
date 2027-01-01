@@ -1,4 +1,6 @@
 const db = require('../database');
+const { notifier } = require('../services/preferencesNotif');
+const { emailReclamationRecue } = require('../services/emailService');
 const cloudinary = require('../services/cloudinaryService');
 const multer = require('multer');
 
@@ -43,12 +45,13 @@ const creerReclamation = async (req, res) => {
 
     // Trouver le proprio du logement
     var logement = await db.query(
-      'SELECT proprietaire_id FROM logements WHERE id = $1',
+      `SELECT l.proprietaire_id, l.titre, u.prenom AS prop_prenom, u.email AS prop_email
+         FROM logements l JOIN users u ON u.id = l.proprietaire_id WHERE l.id = $1`,
       [logement_id]
     );
 
     if (logement.rows.length === 0) {
-      return res.status(404).json({ erreur: 'Logement non trouve' });
+      return res.status(404).json({ erreur: 'Logement non trouvé' });
     }
 
     var proprietaireId = logement.rows[0].proprietaire_id;
@@ -74,7 +77,7 @@ const creerReclamation = async (req, res) => {
       `INSERT INTO reclamations_timeline
         (reclamation_id, auteur_id, type, contenu, nouveau_statut, photo_url)
        VALUES ($1, $2, 'creation', $3, 'ouverte', $4)`,
-      [reclamation.id, locataireId, 'Reclamation ouverte : ' + titre, photoUrl]
+      [reclamation.id, locataireId, 'Réclamation ouverte : ' + titre, photoUrl]
     );
 
     // Créer une alerte pour le propriétaire
@@ -84,14 +87,21 @@ const creerReclamation = async (req, res) => {
        VALUES ($1, $2, 'panne', $3, $4, $5)`,
       [
         proprietaireId, logement_id,
-        'Reclamation : ' + titre,
-        description || 'Le locataire a signale un probleme',
+        'Réclamation : ' + titre,
+        description || 'Le locataire a signalé un problème',
         priorite || 'normale'
       ]
     );
+    notifier({
+      userId: proprietaireId, sujet: 'pannes',
+      push: { titre: 'Nouvelle réclamation', corps: logement.rows[0].titre + ' : ' + titre, url: '/dashboard/reclamations' },
+      email: function() {
+        return emailReclamationRecue({ prenom: logement.rows[0].prop_prenom, email: logement.rows[0].prop_email }, { titre: logement.rows[0].titre }, { titre: titre, description: description });
+      },
+    });
 
     res.status(201).json({
-      message: 'Reclamation envoyee au proprietaire !',
+      message: 'Réclamation envoyée au propriétaire !',
       reclamation: reclamation
     });
 
@@ -164,7 +174,7 @@ const getTimeline = async (req, res) => {
     );
 
     if (recl.rows.length === 0) {
-      return res.status(404).json({ erreur: 'Reclamation non trouvee' });
+      return res.status(404).json({ erreur: 'Réclamation non trouvée' });
     }
 
     // Récupérer la timeline
@@ -246,7 +256,7 @@ const mettreAJourStatut = async (req, res) => {
       await recalculerScore(userId);
     }
 
-    res.json({ message: 'Statut mis a jour ! Timeline mise a jour.' });
+    res.json({ message: 'Statut mis à jour !' });
 
   } catch (err) {
     console.error('Erreur update statut:', err.message);

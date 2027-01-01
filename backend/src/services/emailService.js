@@ -352,6 +352,19 @@ const emailPreavisRecu = async (destinataire, expediteur, logement, motif) => {
       ${btn('Voir le préavis', 'https://werdhe.com/dashboard', '#37474F')}
     </div>`, 'Préavis reçu'));
 };
+// ─── RÉCLAMATION D'UN LOCATAIRE ────────────────
+const emailReclamationRecue = async (proprio, logement, reclamation) => {
+  return envoyer(proprio.email, 'Nouvelle réclamation pour ' + logement.titre, templateBase(`
+    ${hdr('#E65100', '', 'Nouvelle réclamation', echapperHtml(logement.titre))}
+    <div style="padding:24px;">
+      <p style="font-size:14px;color:#555;line-height:1.7;">Bonjour <strong>${echapperHtml(proprio.prenom)}</strong>, votre locataire signale un problème.</p>
+      <div style="background:#FFF3E0;border-radius:10px;padding:14px 18px;margin:16px 0;border-left:4px solid #E65100;">
+        <div style="font-size:14px;font-weight:700;color:#1B2B22;">${echapperHtml(reclamation.titre)}</div>
+        ${reclamation.description ? `<div style="font-size:13px;color:#555;line-height:1.6;margin-top:6px;">${echapperHtml(reclamation.description)}</div>` : ''}
+      </div>
+      ${btn('Voir la réclamation', 'https://werdhe.com/dashboard/reclamations', '#1B6B3A')}
+    </div>`, 'Nouvelle réclamation'));
+};
 // ─── LOCATION TERMINÉE PAR LE PROPRIÉTAIRE ─────
 const emailLocationTerminee = async (locataire, proprio, logement) => {
   return envoyer(locataire.email, 'Votre location est terminée : ' + logement.titre, templateBase(`
@@ -609,6 +622,7 @@ module.exports = {
   emailBailExpirant,
   emailPreavisRecu,
   emailLocationTerminee,
+  emailReclamationRecue,
   emailPaiementEnregistre,
   emailPaiementDeclare,
   emailInvitationEquipe,

@@ -21,7 +21,7 @@ function erreurServeur(err, defaut) {
 }
 
 // ─── SIGNATURE : dessinée ou nom tapé ─────────────────────────────
-export function SignatureForm({ titre, nomCompte, onValider, onAnnuler, envoi, libelleBouton }) {
+export function SignatureForm({ titre, nomCompte, onValider, onAnnuler, envoi, libelleBouton, texteAccord }) {
   var t = useTranslation('dashboard').t;
   var canvasRef = useRef(null);
   var [mode, setMode] = useState('dessin');
@@ -91,7 +91,7 @@ export function SignatureForm({ titre, nomCompte, onValider, onAnnuler, envoi, l
       )}
       <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', margin: '14px 0', fontSize: 13, color: '#444', cursor: 'pointer' }}>
         <input type="checkbox" checked={accepte} onChange={function(e) { setAccepte(e.target.checked); }} style={{ marginTop: 3 }} />
-        <span>{t('edl.signature.luEtApprouve')}</span>
+        <span>{texteAccord || t('edl.signature.luEtApprouve')}</span>
       </label>
       <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>{t('edl.signature.preuve')}</div>
       <div style={{ display: 'flex', gap: 10 }}>

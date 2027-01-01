@@ -46,6 +46,7 @@ import { SkeletonKPI, SkeletonListe, SkeletonCard } from '../components/Skeleton
 import TourTooltip from '../components/TourTooltip';
 import useOnboarding from '../hooks/useOnboarding';
 import { estMasque, dejaVuCetteConnexion, marquerVu } from '../services/tutoriels';
+import PreferencesNotifs from '../components/PreferencesNotifs';
 import { useTranslation } from 'react-i18next';
 import useLimitesPlans from '../hooks/useLimitesPlans';
 import i18n, { changerLangue } from '../i18n';
@@ -226,7 +227,7 @@ function OngletOverviewLocataire(props) {
           { label: t('ongletOverviewLocataire.kpi.locationsActives'), val: String(locationsActives.length),         icon: <Home size={22} strokeWidth={1.5}/>,         color: 'var(--green)', bg: 'var(--green-light)' },
           { label: t('ongletOverviewLocataire.kpi.candidatures'),     val: String(candidatures.length),              icon: <CalendarCheck size={22} strokeWidth={1.5}/>, color: 'var(--green)', bg: 'var(--green-light)' },
           { label: t('ongletOverviewLocataire.kpi.loyersPayes'),      val: String(paiementsOk.length),               icon: <CreditCard size={22} strokeWidth={1.5}/>,    color: 'var(--green)', bg: 'var(--green-light)' },
-          { label: t('ongletOverviewLocataire.kpi.totalVerse'),       val: GNF(totalPaye) + ' GNF',                 icon: <Banknote size={22} strokeWidth={1.5}/>,      color: 'var(--warn)', bg: 'var(--warn-soft)' },
+          { label: t('ongletOverviewLocataire.kpi.totalVerse'),       val: GNF(totalPaye),                 icon: <Banknote size={22} strokeWidth={1.5}/>,      color: 'var(--warn)', bg: 'var(--warn-soft)' },
         ].map(function(s, i) {
           return (
             <div key={i} className="stat-card-colored" style={{ background: s.bg, borderLeft: '4px solid ' + s.color }}>
@@ -266,7 +267,7 @@ function OngletOverviewLocataire(props) {
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
                   <div>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t('ongletOverviewLocataire.loyerMensuel')}</div>
-                    <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--green)' }}>{GNF(r.prix_mensuel)} <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 400 }}>GNF</span></div>
+                    <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--green)' }}>{GNF(r.prix_mensuel)}</div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t('ongletOverviewLocataire.dureeDuBail')}</div>
@@ -3288,13 +3289,13 @@ if (user && user.role !== 'locataire' && !plan.droits.documents_pdf) {
             }[doc.type] || { icon: FileText, color: 'var(--text-muted)', bg: 'var(--surface-soft)', label: t('ongletDocuments.cfgDoc.document') };
             var CfgDocIcon = cfgDoc.icon;
             return (
-              <div key={doc.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 16px', borderRadius: 12, background: 'var(--surface-soft)', marginBottom: 8 }}>
+              <div key={doc.id} className="doc-ligne" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 16px', borderRadius: 12, background: 'var(--surface-soft)', marginBottom: 8 }}>
                 <div style={{ width: 42, height: 42, background: cfgDoc.bg, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <CfgDocIcon size={20} strokeWidth={1.5} color={cfgDoc.color} />
                 </div>
-                <div style={{ flex: 1 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 13, fontWeight: 700, color: doc.statut === 'annule' ? '#9AA39E' : 'var(--text-primary)', textDecoration: doc.statut === 'annule' ? 'line-through' : 'none' }}>{doc.titre}</div>
-                  <div style={{ display: 'flex', gap: 8, marginTop: 3, alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: 8, marginTop: 3, alignItems: 'center', flexWrap: 'wrap' }}>
                     <span style={{ background: cfgDoc.bg, color: cfgDoc.color, borderRadius: 16, padding: '1px 8px', fontSize: 10, fontWeight: 700 }}>{cfgDoc.label}</span>
                     <span style={{ fontSize: 11, color: '#aaa' }}>{new Date(doc.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                     {doc.statut === 'annule'
@@ -3302,7 +3303,7 @@ if (user && user.role !== 'locataire' && !plan.droits.documents_pdf) {
                       : doc.verrouille_at && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: 'var(--text-secondary)', fontSize: 10, fontWeight: 600 }}><Lock size={10} strokeWidth={2} />{t('ongletDocuments.verrouille')}</span>}
                   </div>
                 </div>
-                <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+                <div className="doc-ligne__actions" style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
                   <button onClick={function() { telecharger(doc); }}
                     style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: cfgDoc.color, color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5 }}>
                     <Download size={13} strokeWidth={2} /> PDF
@@ -3867,44 +3868,6 @@ function OngletReclamations() {
   );
 }
 
-function PushToggle() {
-  var t = useTranslation('dashboard').t;
-  var [abonne, setAbonne] = useState(false);
-  var [loading, setLoading] = useState(false);
-
-  useEffect(function() {
-    estAbonne().then(setAbonne);
-  }, []);
-
-  function toggle() {
-    setLoading(true);
-    if (abonne) {
-      desactiverNotifications()
-        .then(function() { setAbonne(false); toast.success(t('pushToggle.toastDesactivees')); })
-        .finally(function() { setLoading(false); });
-    } else {
-      activerNotificationsPush()
-        .then(function(ok) {
-          if (ok) { setAbonne(true); toast.success(t('pushToggle.toastActivees')); }
-          else toast.error(t('pushToggle.toastPermissionRefusee'));
-        })
-        .finally(function() { setLoading(false); });
-    }
-  }
-
-  return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 0', borderBottom: '1px solid var(--border)', marginBottom: 8 }}>
-      <div>
-        <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{t('pushToggle.titre')}</div>
-        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{t('pushToggle.sousTitre')}</div>
-      </div>
-      <button onClick={toggle} disabled={loading}
-        style={{ padding: '8px 16px', borderRadius: 16, border: 'none', background: abonne ? 'var(--green)' : 'var(--bg-tertiary)', color: abonne ? '#fff' : 'var(--text-muted)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
-        {loading ? '...' : abonne ? t('pushToggle.activees') : t('pushToggle.desactivees')}
-      </button>
-    </div>
-  );
-}
 function BoutonNotifPush() {
   var t = useTranslation('dashboard').t;
   var [abonne, setAbonne]     = useState(false);
@@ -3922,7 +3885,7 @@ function BoutonNotifPush() {
     if (abonne) {
       desactiverNotifications().then(function() {
         setAbonne(false);
-        toast.success(t('pushToggle.toastDesactivees'));
+        toast.success(t('boutonNotifPush.toastDesactivees'));
       }).catch(function() {
         toast.error(t('boutonNotifPush.toastErreurDesactivation'));
       }).finally(function() { setLoading(false); });
@@ -4309,9 +4272,9 @@ function OngletRapports(props) {
       {/* KPIs */}
       <div className="stats-grid-4" style={{ marginBottom: 24 }}>
         {[
-          { label: t('ongletRapports.kpi.encaisseCeMois'),    val: GNF(r.encaisse) + ' GNF',    icon: <Banknote size={22} strokeWidth={1.5}/>,  color: 'var(--green)', bg: 'var(--green-light)' },
-          { label: t('ongletRapports.kpi.enAttente'),          val: GNF(r.en_attente) + ' GNF',  icon: <Clock size={22} strokeWidth={1.5}/>,     color: 'var(--warn)', bg: 'var(--warn-soft)' },
-          { label: t('ongletRapports.kpi.totalAnnuel'),        val: GNF(r.total_annuel) + ' GNF', icon: <TrendingUp size={22} strokeWidth={1.5}/>, color: 'var(--green)', bg: 'var(--green-light)' },
+          { label: t('ongletRapports.kpi.encaisseCeMois'),    val: GNF(r.encaisse),    icon: <Banknote size={22} strokeWidth={1.5}/>,  color: 'var(--green)', bg: 'var(--green-light)' },
+          { label: t('ongletRapports.kpi.enAttente'),          val: GNF(r.en_attente),  icon: <Clock size={22} strokeWidth={1.5}/>,     color: 'var(--warn)', bg: 'var(--warn-soft)' },
+          { label: t('ongletRapports.kpi.totalAnnuel'),        val: GNF(r.total_annuel), icon: <TrendingUp size={22} strokeWidth={1.5}/>, color: 'var(--green)', bg: 'var(--green-light)' },
           { label: t('ongletRapports.kpi.paiementsCeMois'),   val: t('ongletRapports.kpi.recus', { n: r.nb_paiements }),    icon: <Receipt size={22} strokeWidth={1.5}/>,   color: 'var(--green)', bg: 'var(--green-light)' },
         ].map(function(s, i) {
           return (
@@ -4468,9 +4431,9 @@ function OngletRapports(props) {
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
               {[
-                { label: t('ongletRapports.moisProchain'),    val: GNF(Math.round(moyenneMensuelle)) + ' GNF' },
-                { label: t('ongletRapports.trimestre'),        val: GNF(prevision3mois) + ' GNF'               },
-                { label: t('ongletRapports.projectionAnnuelle'), val: GNF(prevision12mois) + ' GNF'           },
+                { label: t('ongletRapports.moisProchain'),    val: GNF(Math.round(moyenneMensuelle)) },
+                { label: t('ongletRapports.trimestre'),        val: GNF(prevision3mois)               },
+                { label: t('ongletRapports.projectionAnnuelle'), val: GNF(prevision12mois)           },
               ].map(function(p, i) {
                 return (
                   <div key={i} style={{ background: 'rgba(255,255,255,0.1)', borderRadius: 12, padding: '14px', textAlign: 'center' }}>
@@ -4646,7 +4609,6 @@ function OngletParametres(props) {
   var [section, setSection] = useState(null);
   var [formProfil, setFormProfil] = useState({ prenom: user ? user.prenom : '', nom: user ? user.nom : '', email: user ? user.email : '', telephone: user ? user.telephone || '' : '' });
   var [formMdp, setFormMdp] = useState({ ancien: '', nouveau: '', confirmer: '' });
-  var [notifs, setNotifs] = useState({ email: true, sms: true, loyers: true, bails: true, pannes: false });
   var [langue, setLangue] = useState(i18n.language === 'en' ? 'en' : 'fr');
   // Le choix proposé part toujours de la langue réellement active (et non d'une valeur gardée d'une ouverture précédente).
   useEffect(function() { if (section === 'langue') setLangue(i18n.language === 'en' ? 'en' : 'fr'); }, [section]);
@@ -5030,46 +4992,15 @@ function OngletParametres(props) {
       )}
 
       {section === 'notifs' && (
-        <div className="dash-form-card" style={{ maxWidth: 480 }}>
-          <h3>{t('ongletParametres.preferencesNotifs')}</h3>
-          <PushToggle />
-          {[
-            { key: 'email', label: t('ongletParametres.notifs.email') },
-            { key: 'sms', label: t('ongletParametres.notifs.sms') },
-            { key: 'loyers', label: t('ongletParametres.notifs.loyers') },
-            { key: 'bails', label: t('ongletParametres.notifs.bails') },
-            { key: 'pannes', label: t('ongletParametres.notifs.pannes') }
-          ].map(function(n) {
-            return (
-              <div key={n.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid var(--border)' }}>
-                <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>{n.label}</div>
-                <div onClick={function() { setNotifs(function(prev) { var next = Object.assign({}, prev); next[n.key] = !next[n.key]; return next; }); }}
-                  style={{ width: 44, height: 24, borderRadius: 12, cursor: 'pointer', background: notifs[n.key] ? 'var(--green)' : 'var(--bg-tertiary)', position: 'relative', transition: 'background 0.2s' }}>
-                  <div style={{ width: 18, height: 18, borderRadius: '50%', background: 'var(--bg-secondary)', position: 'absolute', top: 3, left: notifs[n.key] ? 23 : 3, transition: 'left 0.2s', boxShadow: 'var(--shadow-sm)' }} />
-                </div>
-              </div>
-            );
-          })}
-          <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-            <button className="btn-green" onClick={function() { toast.success(t('ongletParametres.toastPreferencesSauvegardees')); setSection(null); }}>{t('ongletLocataires.form.sauvegarder')}</button>
-            <button className="btn-outline-green" onClick={function() { setSection(null); }}>{t('ongletLocataires.form.annuler')}</button>
+        <>
+          <PreferencesNotifs user={user} onFermer={function() { setSection(null); }} />
+          <div className="dash-form-card" style={{ maxWidth: 560, marginTop: 16 }}>
+            <h3>{t('ongletParametres.notifsPushTitre')}</h3>
+            <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 20 }}>{t('ongletParametres.notifsPushDescription')}</p>
+            <BoutonNotifPush />
           </div>
-        </div>
-
+        </>
       )}
-      {section === 'notifs' && (
-  <div className="dash-form-card" style={{ maxWidth: 560 }}>
-    <h3>{t('ongletMessages.titre')}</h3>
-    <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 20 }}>
-      {t('ongletParametres.notifsPushDescription')}
-    </p>
-    <BoutonNotifPush />
-    <button className="btn-outline-green" style={{ width: '100%', marginTop: 14 }}
-      onClick={function() { setSection(null); }}>
-      {t('ongletReservationsProprio.retourListe')}
-    </button>
-  </div>
-)}
 
       {section === 'langue' && (
         <div className="dash-form-card" style={{ maxWidth: 480 }}>

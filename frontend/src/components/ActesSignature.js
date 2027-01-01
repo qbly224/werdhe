@@ -6,6 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { FileSignature, Lock, Download, Send, AlertTriangle, Plus, Eye, Copy, Trash2 } from 'lucide-react';
 import { SignatureForm } from './EtatDesLieux';
 
+// Identité demandée au locataire pour signer le bail : [champ, type, longueur maximale, longueur minimale]
+var CHAMPS_IDENTITE = [['naissance', 'date', 10, 10], ['cni', 'text', 30, 3], ['adresse', 'text', 120, 3], ['profession', 'text', 50, 2], ['telephone', 'tel', 24, 6]];
+
 // ================================================
 // ACTES À SIGNER : avenant, décompte de restitution, cautionnement.
 // Même parcours que l'état des lieux : le bailleur prépare et signe, l'autre
@@ -127,7 +130,10 @@ export default function ActesSignature({ reservationId, type, onFermer, onChange
     if (courant.type === 'bail') api.get('/actes/identite').then(function(res) { if (res.data.identite) setIdentiteSign(Object.assign({ naissance: '', cni: '', adresse: '', profession: '', telephone: '' }, res.data.identite)); }).catch(function() {});
     setModal('signer');
   }
-  function identiteComplete() { return identiteSign.naissance && identiteSign.cni.trim().length >= 3 && identiteSign.adresse.trim().length >= 5 && identiteSign.profession.trim().length >= 2 && identiteSign.telephone.trim().length >= 6; }
+  // Champs encore à corriger avant de pouvoir signer : ils sont nommés à l'écran
+  function champsManquants() {
+    return CHAMPS_IDENTITE.filter(function(c) { return String(identiteSign[c[0]] || '').trim().length < c[3]; }).map(function(c) { return c[0]; });
+  }
   function majIdentite(champ, valeur) { setLocal(function(l) { return Object.assign({}, l, { identite_proprietaire: Object.assign({}, l.identite_proprietaire, { [champ]: valeur }) }); }); setSale(true); }
   function corriger() { lancer(function() { return api.post('/actes/' + courant.id + '/corriger', { motif: motif }).then(function(res) { appliquer(res.data.acte); setMotif(''); toast.success(t('actes.toastCorrection')); }); }); }
   function generer() { simple('generer', {}, 'actes.toastGenere'); }
@@ -418,19 +424,24 @@ export default function ActesSignature({ reservationId, type, onFermer, onChange
       )}
 
       {/* Formulaires d'action */}
-      {modal === 'envoyer' && <SignatureForm titre={t('actes.signature.titreEnvoi')} nomCompte="" envoi={action} libelleBouton={t('edl.signature.signerEtEnvoyer')} onAnnuler={function() { setModal(null); }} onValider={envoyer} />}
+      {modal === 'envoyer' && <SignatureForm titre={t('actes.signature.titreEnvoi')} nomCompte="" envoi={action} texteAccord={t('actes.signature.luEtApprouve')} libelleBouton={t('edl.signature.signerEtEnvoyer')} onAnnuler={function() { setModal(null); }} onValider={envoyer} />}
       {modal === 'signer' && a.type === 'bail' && (
         <div style={carte}>
           <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>{t('actes.bail.identiteLocataire')}</div>
           <div style={{ fontSize: 12, color: '#666', marginBottom: 10 }}>{t('actes.bail.identiteLocataireExplication')}</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10 }}>
-            {[['naissance', 'date', 10], ['cni', 'text', 30], ['adresse', 'text', 120], ['profession', 'text', 50], ['telephone', 'tel', 24]].map(function(c) {
+            {CHAMPS_IDENTITE.map(function(c) {
               return <label key={c[0]} style={etiquette}>{t('actes.bail.' + c[0])}<input type={c[1]} maxLength={c[2]} value={identiteSign[c[0]]} onChange={function(e) { var v = e.target.value; setIdentiteSign(function(i) { return Object.assign({}, i, { [c[0]]: v }); }); }} style={champ} /></label>;
             })}
           </div>
+          {champsManquants().length > 0 && (
+            <p role="status" style={{ fontSize: 13, color: 'var(--warn)', background: 'var(--warn-soft)', borderRadius: 8, padding: '10px 12px', margin: '12px 0 0' }}>
+              {t('actes.bail.aCompleter', { champs: champsManquants().map(function(c) { return t('actes.bail.' + c).toLowerCase(); }).join(', ') })}
+            </p>
+          )}
         </div>
       )}
-      {modal === 'signer' && (a.type !== 'bail' || identiteComplete()) && <SignatureForm titre={t('actes.signature.titreSigner', { type: t('actes.type.' + a.type) })} nomCompte="" envoi={action} libelleBouton={t('edl.signature.signer')} onAnnuler={function() { setModal(null); }} onValider={signer} />}
+      {modal === 'signer' && (a.type !== 'bail' || champsManquants().length === 0) && <SignatureForm titre={t('actes.signature.titreSigner', { type: t('actes.type.' + a.type) })} nomCompte="" envoi={action} texteAccord={t('actes.signature.luEtApprouve')} libelleBouton={t('edl.signature.signer')} onAnnuler={function() { setModal(null); }} onValider={signer} />}
       {modal === 'corriger' && (
         <div style={carte}>
           <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>{t('edl.correction.titre')}</div>
